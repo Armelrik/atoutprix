@@ -11,12 +11,19 @@ Destination choisie le 13 novembre 2026 : nouveau dépôt **privé `atoutprix`**
 - Validation du schéma des commandes désormais effectuée sur le schéma principal approuvé.
 - 111 tests réussis, lint et build de production réussis.
 
-## À terminer
+## Publication confirmée
 
-Les deux accès sont confirmés. Dépôt privé créé : https://github.com/Armelrik/atoutprix. Projet Vercel : `prj_7inF72gFTUT0eRRvb7YQrTycobc3`, équipe `armelriks-projects`. Domaine attribué : https://atoutprix-app.vercel.app (le nom atoutprix.vercel.app est déjà utilisé ailleurs).
+- Dépôt privé : https://github.com/Armelrik/atoutprix ; branche `main`.
+- Projet Vercel : `prj_7inF72gFTUT0eRRvb7YQrTycobc3`, équipe `armelriks-projects`, fonctions à Francfort.
+- Site : https://atoutprix-app.vercel.app ; alias supplémentaire https://atoutprix.vercel.app également confirmé après déploiement.
+- Déploiement `dpl_3ScdZNiN6qbqwvHf4U3mDVCAF2t2`, commit `85bb2ff2729e09b75107e592e9591783465c762f`, statut READY.
+- Les huit variables privées ont été transférées en Production après accord explicite, sans être publiées dans GitHub. NEXTAUTH_URL utilise le domaine `atoutprix-app.vercel.app`.
+- CI GitHub `43504221581` : succès (Prisma, format, lint, types, tests, build, navigateur).
 
-Le transfert des huit variables privées en Production a été explicitement autorisé et effectué, sans les publier dans le dépôt. NEXTAUTH_URL est configuré avec le domaine Vercel attribué.
+## Recette distante
 
-Après authentification : terminer la refonte visuelle demandée, vérifier les parcours navigateur, créer le dépôt privé, transférer les variables serveur par un canal protégé, configurer l’URL de connexion avec le domaine Vercel réel, puis déployer et contrôler les routes publiques et les accès protégés.
+Accueil, comparaison, connexion et catalogue public : HTTP 200. API administrative sans session : HTTP 401. Lecture de démonstration sur Neon : 3 produits, 2 villes, 2 offres pour la référence testée, comparaison HTTP 200. Les champs légaux, immatriculation, identifiants d’organisation, SKU fournisseur, e-mail et stock brut sont absents de la réponse de comparaison testée.
+
+Aucun nouvel e-mail de connexion n’a été envoyé pendant cette recette ; le parcours connecté administrateur et le téléchargement privé S3 restent à contrôler depuis une session utilisateur Vercel. Les identifiants sont configurés, mais ceci ne vaut pas une nouvelle recette SMTP/S3 distante complète.
 
 Ne pas exécuter les migrations ou les seeds au build Vercel. La publication du catalogue réel reste une action administrative distincte.
