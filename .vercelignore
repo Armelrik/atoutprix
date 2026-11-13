@@ -1,0 +1,15 @@
+atp_olds/
+.git/
+.env*
+.neon/
+.agents/
+.codex/
+data/incoming/
+data/imports/
+data/reports/
+docs/legacy-scripts/
+test-results/
+playwright-report/
+coverage/
+
+.next-e2e/

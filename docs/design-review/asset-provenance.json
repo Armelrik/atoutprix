@@ -1,0 +1,8 @@
+{
+  "asset": "public/images/office-still-life.png",
+  "sha256": "49cc0242cd1938f301cd1e7a6d25fb6ea7e43e5a021f207acc36173d9ff1a753",
+  "kind": "generated-decorative-image",
+  "tool": "image_gen__imagegen",
+  "prompt": "docs/design-direction.md",
+  "productListing": false
+}

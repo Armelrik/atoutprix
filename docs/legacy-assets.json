@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-10",
+  "assets": [
+    {
+      "source": "atp_olds/atp/public/img/logo-atp-transparent.png",
+      "destination": "public/brand/atoutprix-original.png",
+      "sha256": "176e5a9a3d2bf33b4fb4623bbf381b091b53b3cd33c52da90e9fd7dd5e379136",
+      "treatment": "copie à l’identique",
+      "usage": "identité de marque Atoutprix"
+    },
+    {
+      "source": "atp_olds/atp/public/img/favico.png",
+      "destination": "public/brand/atoutprix-symbol.png",
+      "sha256": "a84a1e82906c2bfa1547acc84a14386a93665886ac6b4ee7a4db3314f2840c7d",
+      "treatment": "copie à l’identique",
+      "usage": "identité de marque Atoutprix"
+    }
+  ]
+}

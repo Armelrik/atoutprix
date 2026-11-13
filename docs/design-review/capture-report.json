@@ -1,0 +1,23 @@
+[
+  {
+    "name": "01-atoutprix-ancien",
+    "url": "http://127.0.0.1:3101",
+    "errors": [],
+    "missing": [],
+    "scrollWidth": 1440
+  },
+  {
+    "name": "02-boutique-ancienne",
+    "url": "http://127.0.0.1:3102",
+    "errors": [],
+    "missing": [],
+    "scrollWidth": 1440
+  },
+  {
+    "name": "03-atoutprix-actuel",
+    "url": "http://127.0.0.1:3000",
+    "errors": [],
+    "missing": [],
+    "scrollWidth": 1440
+  }
+]

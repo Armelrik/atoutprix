@@ -1,0 +1,327 @@
+@import "tailwindcss";
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--primary);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+:root {
+  --background: #ffffff;
+  --foreground: #173b37;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --muted: #f3f7f6;
+  --muted-foreground: #536963;
+  --border: #dce7e3;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+}
+@layer base {
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+  input,
+  select,
+  textarea {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    background: white;
+    width: 100%;
+    font: inherit;
+    color: var(--foreground);
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  select:disabled {
+    background: var(--muted);
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+}
+::selection {
+  background: #99f6e4;
+  color: #134e4a;
+}
+.hero-grid {
+  background-image:
+    linear-gradient(#0f766e08 1px, transparent 1px),
+    linear-gradient(90deg, #0f766e08 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.discovery-hero {
+  background:
+    radial-gradient(ellipse at 85% 90%, #c2e8d5, transparent 60%),
+    linear-gradient(125deg, #f3f8f4, #dcefe9);
+  position: relative;
+  overflow: hidden;
+}
+.discovery-hero::before {
+  content: "";
+  position: absolute;
+  width: 650px;
+  height: 650px;
+  border: 1px solid #ffffff0a;
+  border-radius: 50%;
+  right: -150px;
+  top: -360px;
+  pointer-events: none;
+}
+.hero-search input {
+  border: 0;
+  background: transparent;
+  padding-left: 0;
+  font-size: 14px;
+}
+.hero-search input:focus {
+  outline-offset: -2px;
+}
+.hero-search button:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 3px;
+}
+
+/* Gouttières communes : davantage de respiration sur les portables 13 pouces. */
+:root {
+  --page-gutter: clamp(24px, 5vw, 80px);
+}
+.site-container {
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.country-select {
+  width: auto;
+  max-width: 175px;
+  border: 0;
+  padding: 8px 3px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (max-width: 639px) {
+  header > .site-container {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  header > .site-container > div:last-child {
+    margin-left: auto;
+  }
+  .country-select {
+    max-width: 150px;
+  }
+}
+
+/* Espace de travail : cartes claires et navigation latérale, déclinaison teal. */
+.workspace-backdrop {
+  min-height: 100vh;
+  padding: clamp(20px, 4vw, 64px);
+  background:
+    radial-gradient(at 0 0, #d4e9e3, transparent 65%),
+    linear-gradient(135deg, #f1f5f4, #b9d7ce);
+}
+.workspace-frame {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  max-width: 1440px;
+  margin: auto;
+  min-height: 85vh;
+  border: 1px solid #ffffffc9;
+  border-radius: 28px;
+  background: #f7fbfae8;
+  box-shadow: 0 24px 80px #134e4a0d;
+  overflow: hidden;
+}
+.workspace-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  border-right: 1px solid #dce7e3;
+  background: #eaf3ef80;
+}
+.workspace-nav a {
+  color: #536963;
+}
+.workspace-nav a[aria-current="page"] {
+  background: #0f766e;
+  color: white;
+  box-shadow: 0 4px 12px #0f766e20;
+}
+.workspace-nav a:hover {
+  outline: 1px solid #9dcabe;
+}
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 32px;
+  border-bottom: 1px solid #e3ece8;
+}
+.workspace-content {
+  padding: 32px;
+}
+.workspace-content h1,
+.workspace-title {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.workspace-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin-bottom: 12px;
+  color: #0f766e;
+  font-weight: 600;
+}
+.workspace-content .border-border {
+  background: #ffffffb3;
+  box-shadow: 0 4px 24px #134e4a03;
+}
+.workspace-content .bg-teal-50 {
+  background: #e7f3ee;
+}
+.comparison-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+.metric-card {
+  border: 1px solid #e1ebe6;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff, #f0f7f3);
+  padding: 20px;
+}
+.metric-card p {
+  color: #627a72;
+  font-size: 11px;
+}
+.metric-card strong {
+  display: block;
+  margin-top: 14px;
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.public-header {
+  margin: 20px auto;
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: 1280px;
+  border: 1px solid #e1ebe6;
+  border-radius: 32px;
+  box-shadow: 0 4px 20px #134e4a08;
+}
+.public-header > .site-container {
+  width: calc(100% - 40px);
+}
+.discovery-hero h1 {
+  letter-spacing: -0.055em;
+}
+.discovery-hero figure > div:nth-child(2) {
+  border-radius: 100px 24px 100px 24px;
+  box-shadow: 0 24px 60px #173b3715;
+}
+.discovery-hero figure > div:nth-child(3) {
+  background: #ffffffe8;
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+}
+@media (max-width: 900px) {
+  .workspace-frame {
+    grid-template-columns: 1fr;
+  }
+  .workspace-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #dce7e3;
+    padding: 12px 20px;
+  }
+  .workspace-sidebar > p,
+  .workspace-sidebar > a:last-child {
+    display: none;
+  }
+  .workspace-nav {
+    display: flex;
+    overflow: auto;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .workspace-nav a {
+    white-space: nowrap;
+  }
+  .workspace-content,
+  .workspace-toolbar {
+    padding: 24px;
+  }
+  .comparison-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .workspace-backdrop {
+    padding: 12px;
+  }
+  .workspace-frame {
+    border-radius: 20px;
+  }
+  .workspace-content {
+    padding: 20px 16px;
+  }
+  .workspace-toolbar {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .public-header {
+    border-radius: 22px;
+  }
+}

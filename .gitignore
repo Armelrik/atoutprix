@@ -1,0 +1,27 @@
+# Sources commerciales et données personnelles
+/data/incoming/
+.env*
+!.env.example
+node_modules/
+.next/
+__pycache__/
+*.pyc
+/data/imports/*
+!/data/imports/.gitkeep
+/data/reports/
+/coverage/
+/playwright-report/
+/test-results/
+/src/generated/
+*.tsbuildinfo
+.DS_Store
+.neon
+
+# Archives locales et configuration des outils
+/atp_olds/
+/.vercel/
+/.agents/
+/.codex/
+/docs/legacy-scripts/
+
+.next-e2e/

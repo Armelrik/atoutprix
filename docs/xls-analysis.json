@@ -1,0 +1,8723 @@
+{
+  "file": "Bulletin Résult Bko21.xls",
+  "bytes": 1271296,
+  "sha256": "45be17f62b5ee281a21451638882757a2f18d192ea29bb128a0e8ace08efb765",
+  "format": "XLS OLE/BIFF",
+  "biff_version": 80,
+  "codepage": 1200,
+  "sheets": [
+    {
+      "name": "Intercalaire",
+      "rows": 34,
+      "columns": 7,
+      "merged_ranges": 1,
+      "hidden": 0,
+      "candidates": 0,
+      "structural_or_other": 1,
+      "blank_rows": 33,
+      "missing": {},
+      "price_types": {},
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": []
+    },
+    {
+      "name": "1Fournit. Bko",
+      "rows": 905,
+      "columns": 33,
+      "merged_ranges": 6,
+      "hidden": 0,
+      "candidates": 893,
+      "structural_or_other": 9,
+      "blank_rows": 3,
+      "missing": {},
+      "price_types": {
+        "float": 2679
+      },
+      "anomalies": [
+        {
+          "row": 131,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.123",
+            "Correcteur Blanc avec diluant rouge",
+            "Flacon",
+            750.0,
+            875.0,
+            750.0
+          ]
+        },
+        {
+          "row": 179,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.171",
+            "Journal international Marchés tropicaux",
+            "Unité",
+            3000.0,
+            3200.0,
+            3000.0
+          ]
+        },
+        {
+          "row": 187,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.179",
+            "Machine à relier (capacité de perforation 20 feuilles)",
+            "Unité",
+            50000.0,
+            62500.0,
+            50000.0
+          ]
+        },
+        {
+          "row": 189,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.181",
+            "Manifold autocarboné GF",
+            "Unité",
+            7000.0,
+            8000.0,
+            7000.0
+          ]
+        },
+        {
+          "row": 209,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.201",
+            "Papier auto collant GF",
+            "Rouleau ",
+            9000.0,
+            9500.0,
+            9000.0
+          ]
+        },
+        {
+          "row": 254,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.246",
+            "Registre de 1000 pages",
+            "Unité",
+            5000.0,
+            6250.0,
+            5000.0
+          ]
+        },
+        {
+          "row": 257,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "1.249",
+            "Ruban machine  AP RH 21",
+            "Unité",
+            6000.0,
+            7000.0,
+            6000.0
+          ]
+        },
+        {
+          "row": 302,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "2.19",
+            "Encre pour photocopieuse canon GPR  17",
+            "Unité",
+            40000.0,
+            49166.666666666664,
+            42500.0
+          ]
+        },
+        {
+          "row": 321,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "2.38",
+            "Encre Canon 6255i; ",
+            "Unité",
+            60000.0,
+            61666.666666666664,
+            60000.0
+          ]
+        },
+        {
+          "row": 352,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.6",
+            "Antivirus Norton 2017 pour 1 poste",
+            "Unité",
+            7000.0,
+            8500.0,
+            7000.0
+          ]
+        },
+        {
+          "row": 354,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.8",
+            "Bandes adhésives autocollant (NOIR ou DORE)",
+            "Unité",
+            6000.0,
+            7833.333333333333,
+            7500.0
+          ]
+        },
+        {
+          "row": 373,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.27",
+            "Carte mémoire SD 8GB ",
+            "Unité",
+            4000.0,
+            4500.0,
+            4000.0
+          ]
+        },
+        {
+          "row": 381,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.35",
+            "Cartouche d'encre canon t",
+            "Unité",
+            45000.0,
+            50000.0,
+            45000.0
+          ]
+        },
+        {
+          "row": 383,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.37",
+            "Cartouche d'encre hp 121 couleur",
+            "Unité",
+            12500.0,
+            15833.333333333334,
+            15000.0
+          ]
+        },
+        {
+          "row": 384,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.38",
+            "Cartouche d'encre hp 121 noir",
+            "Unité",
+            10000.0,
+            13000.0,
+            12500.0
+          ]
+        },
+        {
+          "row": 392,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.46",
+            "Cartouche d'encre hp 36a",
+            "Unité",
+            35000.0,
+            36666.666666666664,
+            35000.0
+          ]
+        },
+        {
+          "row": 399,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.53",
+            "Cartouche d'encre hp 78",
+            "Unité",
+            20000.0,
+            24166.666666666668,
+            22500.0
+          ]
+        },
+        {
+          "row": 402,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.56",
+            "Cartouche d'encre hp 901 couleur",
+            "Unité",
+            20000.0,
+            23750.0,
+            20000.0
+          ]
+        },
+        {
+          "row": 403,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.57",
+            "Cartouche d'encre hp 901 noir",
+            "Unité",
+            20000.0,
+            21250.0,
+            20000.0
+          ]
+        },
+        {
+          "row": 404,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.58",
+            "Cartouche d'encre hp 920 bleu",
+            "Unité",
+            20000.0,
+            23750.0,
+            20000.0
+          ]
+        },
+        {
+          "row": 405,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.59",
+            "Cartouche d'encre hp 920 jaune",
+            "Unité",
+            20250.0,
+            22916.666666666668,
+            21000.0
+          ]
+        },
+        {
+          "row": 406,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.60",
+            "Cartouche d'encre hp 920 noir",
+            "Unité",
+            20000.0,
+            22000.0,
+            21000.0
+          ]
+        },
+        {
+          "row": 407,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.61",
+            "Cartouche d'encre hp 920 rouge",
+            "Unité",
+            20250.0,
+            22625.0,
+            20250.0
+          ]
+        },
+        {
+          "row": 408,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.62",
+            "Cartouche d'encre hp 940 bleu",
+            "Unité",
+            20000.0,
+            22166.666666666668,
+            21500.0
+          ]
+        },
+        {
+          "row": 410,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.64",
+            "Cartouche d'encre hp 940 noir",
+            "Unité",
+            20000.0,
+            21750.0,
+            20250.0
+          ]
+        },
+        {
+          "row": 414,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.68",
+            "Cartouche d'encre hp ce 322a(128)",
+            "Unité",
+            36000.0,
+            45250.0,
+            45000.0
+          ]
+        },
+        {
+          "row": 456,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.110",
+            "Encre  Q 6001 A                                                                                 ",
+            "Unité",
+            45000.0,
+            52500.0,
+            45000.0
+          ]
+        },
+        {
+          "row": 457,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.111",
+            "Encre  Q 6002 A                                                                                 ",
+            "Paquet de 10",
+            45000.0,
+            53333.333333333336,
+            50000.0
+          ]
+        },
+        {
+          "row": 545,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.199",
+            "Encre pour imprimante  12A",
+            "Unité",
+            35000.0,
+            43333.333333333336,
+            40000.0
+          ]
+        },
+        {
+          "row": 549,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.203",
+            "Encre pour imprimante  42A",
+            "Unité",
+            35000.0,
+            46250.0,
+            45000.0
+          ]
+        },
+        {
+          "row": 561,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.215",
+            "Encre pour imprimante  Q2670A",
+            "Unité",
+            45000.0,
+            51666.666666666664,
+            50000.0
+          ]
+        },
+        {
+          "row": 581,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.235",
+            "Encre pour imprimante HP Laser jet HP Laser jet 1100",
+            "Unité",
+            35000.0,
+            42750.0,
+            40000.0
+          ]
+        },
+        {
+          "row": 629,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "3.283",
+            "Rouleau Fax",
+            "Unité",
+            10000.0,
+            12500.0,
+            10000.0
+          ]
+        },
+        {
+          "row": 659,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "4.8",
+            "Boite d'ardoisine",
+            "Paquet",
+            1500.0,
+            1812.5,
+            1750.0
+          ]
+        },
+        {
+          "row": 662,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "4.11",
+            "Cahier 400 pages ",
+            "Paquet",
+            4000.0,
+            4500.0,
+            4000.0
+          ]
+        },
+        {
+          "row": 679,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "4.28",
+            "Carte de l'Afrique Occidentale",
+            "Unité",
+            17500.0,
+            18750.0,
+            17500.0
+          ]
+        },
+        {
+          "row": 758,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "4.107",
+            "Livre   de La nature et les Hommes (V. Prevot Libraire Classique - Engene 1969)",
+            "Unité",
+            4500.0,
+            5666.666666666667,
+            5000.0
+          ]
+        },
+        {
+          "row": 883,
+          "kind": "price_order",
+          "values": [
+            1.0,
+            "4.232",
+            "Tableau avec chevalet",
+            "Unité",
+            25000.0,
+            30000.0,
+            25000.0
+          ]
+        }
+      ],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [],
+      "exact_duplicate_rows": [],
+      "similar_designations": [
+        {
+          "designation": "couverture plastique",
+          "units": [
+            "Carton",
+            "Paquet de 100"
+          ]
+        },
+        {
+          "designation": "papier photocopie a4",
+          "units": [
+            "Carton",
+            "Paquet"
+          ]
+        },
+        {
+          "designation": "feutre à polir",
+          "units": [
+            "Carton de 50 Paquets)",
+            "Paquet 10"
+          ]
+        },
+        {
+          "designation": "feutre à tableau",
+          "units": [
+            "Carton de 50 Paquets)",
+            "Paquet 10"
+          ]
+        },
+        {
+          "designation": "feutre pour transparent mine fine (lavable perm,)",
+          "units": [
+            "Carton de 50 Paquets)",
+            "Paquet de 12"
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "Groupe 1 : Fournitures ",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2MatConst. Bko",
+      "rows": 809,
+      "columns": 7,
+      "merged_ranges": 6,
+      "hidden": 0,
+      "candidates": 787,
+      "structural_or_other": 19,
+      "blank_rows": 3,
+      "missing": {},
+      "price_types": {
+        "float": 2361
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [
+        {
+          "key": [
+            "2.0",
+            "13.24"
+          ],
+          "rows": [
+            457,
+            458,
+            459
+          ]
+        },
+        {
+          "key": [
+            "2.0",
+            "13.34"
+          ],
+          "rows": [
+            469,
+            470,
+            471
+          ]
+        },
+        {
+          "key": [
+            "2.0",
+            "13.57"
+          ],
+          "rows": [
+            494,
+            495
+          ]
+        }
+      ],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "plafonnier petit moteur ( itc)",
+            "unité"
+          ],
+          "rows": [
+            572,
+            573
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [
+        {
+          "designation": "ciment cpa 45",
+          "units": [
+            "Sac",
+            "T"
+          ]
+        },
+        {
+          "designation": "ciment cpj 35",
+          "units": [
+            "Sac",
+            "T"
+          ]
+        },
+        {
+          "designation": "ciment m 32.5 r",
+          "units": [
+            "Sac",
+            "T"
+          ]
+        },
+        {
+          "designation": "ciment colle",
+          "units": [
+            "Sac",
+            "T"
+          ]
+        },
+        {
+          "designation": "sable du fleuve",
+          "units": [
+            "10 m3",
+            "7 m3"
+          ]
+        },
+        {
+          "designation": "terre (voyage camion )",
+          "units": [
+            "10 m3",
+            "7 m3"
+          ]
+        },
+        {
+          "designation": "terreau (voyage camion )",
+          "units": [
+            "10 m3",
+            "7 m3"
+          ]
+        },
+        {
+          "designation": "sable blanc de la coline",
+          "units": [
+            "10 m3",
+            "7 m3"
+          ]
+        },
+        {
+          "designation": "sable et graviers ( tout venant)",
+          "units": [
+            "10 m3",
+            "7 m3"
+          ]
+        },
+        {
+          "designation": "sable gros grain",
+          "units": [
+            "10 m3",
+            "7 m3"
+          ]
+        },
+        {
+          "designation": "baguettes de reliure de 12mm",
+          "units": [
+            "Grand Paquet",
+            "Petit paquet"
+          ]
+        },
+        {
+          "designation": "baguettes de reliure de 8mm",
+          "units": [
+            "Grand Paquet",
+            "Petit paquet"
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "Groupe 2 : Matériaux et produits de construction ",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3Aliment. Bko",
+      "rows": 335,
+      "columns": 7,
+      "merged_ranges": 6,
+      "hidden": 0,
+      "candidates": 325,
+      "structural_or_other": 7,
+      "blank_rows": 3,
+      "missing": {},
+      "price_types": {
+        "float": 975
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [],
+      "exact_duplicate_rows": [],
+      "similar_designations": [
+        {
+          "designation": "biscuit \" petit beurre\" 175 grammes",
+          "units": [
+            "Carton",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuit \" petit beurre\" 167grammes",
+          "units": [
+            "Carton",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuit fourre au lait 150 grammes",
+          "units": [
+            "Carton",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuit fourré (petit ourson) 500grammes",
+          "units": [
+            "Paquet 24",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuit kinder 43 grammes",
+          "units": [
+            "Carton",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuits <<fourrés au chocolat>> 110 grammes",
+          "units": [
+            "Paquet 24",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuits <<fourrés au chocolat>> 330 grammes",
+          "units": [
+            "Carton",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "biscuits <<fourrés au chocolat>> 500 grammes",
+          "units": [
+            "Carton",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "café cappuccino 70 grammes",
+          "units": [
+            "Carton",
+            "Douzaine"
+          ]
+        },
+        {
+          "designation": "chips fritelé 80gr (industriel)",
+          "units": [
+            "Carton",
+            "Paquet"
+          ]
+        },
+        {
+          "designation": "fromage « la vache qui rit »",
+          "units": [
+            "Paquet de 6",
+            "carton"
+          ]
+        },
+        {
+          "designation": "assiettes duralex",
+          "units": [
+            "Douzaine",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "fourchettes inox",
+          "units": [
+            "6 unités",
+            "Douzaine"
+          ]
+        },
+        {
+          "designation": "verre à boire ordinaire duralux 6 unités",
+          "units": [
+            "12 unités",
+            "6 unités"
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "Groupe 3 : Produits  d'alimentation, Matériel  pour alimentation  et  combustibles ",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4Artd'Hab. Bko",
+      "rows": 273,
+      "columns": 7,
+      "merged_ranges": 6,
+      "hidden": 0,
+      "candidates": 263,
+      "structural_or_other": 7,
+      "blank_rows": 3,
+      "missing": {},
+      "price_types": {
+        "float": 789
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "blouse (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            10,
+            87
+          ]
+        },
+        {
+          "key": [
+            "chevillère de chevaux",
+            "paire"
+          ],
+          "rows": [
+            15,
+            95
+          ]
+        },
+        {
+          "key": [
+            "collant / sous vêtement",
+            "unité"
+          ],
+          "rows": [
+            18,
+            97
+          ]
+        },
+        {
+          "key": [
+            "culotte simple (adulte)",
+            "unité"
+          ],
+          "rows": [
+            19,
+            99
+          ]
+        },
+        {
+          "key": [
+            "culotte (athlétisme)",
+            "unité"
+          ],
+          "rows": [
+            20,
+            100
+          ]
+        },
+        {
+          "key": [
+            "culotte (basket-ball)",
+            "unité"
+          ],
+          "rows": [
+            21,
+            101
+          ]
+        },
+        {
+          "key": [
+            "culotte (cyclisme)",
+            "unité"
+          ],
+          "rows": [
+            22,
+            102
+          ]
+        },
+        {
+          "key": [
+            "culotte (hand-ball)",
+            "unité"
+          ],
+          "rows": [
+            23,
+            103
+          ]
+        },
+        {
+          "key": [
+            "culotte (volley-ball)",
+            "unité"
+          ],
+          "rows": [
+            26,
+            105
+          ]
+        },
+        {
+          "key": [
+            "culotte de foot ball",
+            "unité"
+          ],
+          "rows": [
+            27,
+            106
+          ]
+        },
+        {
+          "key": [
+            "culottes (rugby)",
+            "unité"
+          ],
+          "rows": [
+            28,
+            107
+          ]
+        },
+        {
+          "key": [
+            "culottes gardien",
+            "unité"
+          ],
+          "rows": [
+            29,
+            108
+          ]
+        },
+        {
+          "key": [
+            "débardeurs (athlétisme)",
+            "unité"
+          ],
+          "rows": [
+            30,
+            109
+          ]
+        },
+        {
+          "key": [
+            "ensemble manches courtes (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            31,
+            114
+          ]
+        },
+        {
+          "key": [
+            "ensemble manches longues (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            32,
+            115
+          ]
+        },
+        {
+          "key": [
+            "flottant (tricot)",
+            "unité"
+          ],
+          "rows": [
+            33,
+            116
+          ]
+        },
+        {
+          "key": [
+            "gants simple (protège froid)",
+            "paire"
+          ],
+          "rows": [
+            34,
+            119
+          ]
+        },
+        {
+          "key": [
+            "gants pour gardien (hand-ball)",
+            "paire"
+          ],
+          "rows": [
+            36,
+            118
+          ]
+        },
+        {
+          "key": [
+            "impermeable 1 pièce (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            38,
+            120
+          ]
+        },
+        {
+          "key": [
+            "imperméable 2 pièces (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            39,
+            121
+          ]
+        },
+        {
+          "key": [
+            "kimono de taekwondo (grande taille)",
+            "unité"
+          ],
+          "rows": [
+            44,
+            122
+          ]
+        },
+        {
+          "key": [
+            "kimono king fu (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            45,
+            123
+          ]
+        },
+        {
+          "key": [
+            "kimono taiji ( taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            46,
+            124
+          ]
+        },
+        {
+          "key": [
+            "kimono aikido (aille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            47,
+            125
+          ]
+        },
+        {
+          "key": [
+            "kimono de judo (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            48,
+            129
+          ]
+        },
+        {
+          "key": [
+            "kimono de taekwondo (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            50,
+            130
+          ]
+        },
+        {
+          "key": [
+            "laine synthetique à tricoter",
+            "paquet de 12"
+          ],
+          "rows": [
+            51,
+            132
+          ]
+        },
+        {
+          "key": [
+            "maillot (cyclisme)",
+            "unité"
+          ],
+          "rows": [
+            52,
+            133
+          ]
+        },
+        {
+          "key": [
+            "maillot de basket (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            53,
+            136
+          ]
+        },
+        {
+          "key": [
+            "maillot de natation",
+            "unité"
+          ],
+          "rows": [
+            56,
+            143
+          ]
+        },
+        {
+          "key": [
+            "maillot de rugby",
+            "unité"
+          ],
+          "rows": [
+            57,
+            144
+          ]
+        },
+        {
+          "key": [
+            "maillot de volley ball (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            58,
+            145
+          ]
+        },
+        {
+          "key": [
+            "maillot gardien",
+            "unité"
+          ],
+          "rows": [
+            59,
+            147
+          ]
+        },
+        {
+          "key": [
+            "pyjama (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            71,
+            154
+          ]
+        },
+        {
+          "key": [
+            "survêtement (grande taille)",
+            "unité"
+          ],
+          "rows": [
+            74,
+            158
+          ]
+        },
+        {
+          "key": [
+            "tee-shirt (athlétisme)",
+            "unité"
+          ],
+          "rows": [
+            75,
+            159
+          ]
+        },
+        {
+          "key": [
+            "tenue claire veste avec manche courte , pantalon et chemise blanche ( pour remise de décoration)",
+            "unité"
+          ],
+          "rows": [
+            78,
+            164
+          ]
+        },
+        {
+          "key": [
+            "tenue de sortie (aïkido, karaté)",
+            "unité"
+          ],
+          "rows": [
+            79,
+            166
+          ]
+        },
+        {
+          "key": [
+            "tenue de tennis (taille moyenne)",
+            "unité"
+          ],
+          "rows": [
+            80,
+            167
+          ]
+        },
+        {
+          "key": [
+            "ténue de travail (pour des hydrauliciens)",
+            "unité"
+          ],
+          "rows": [
+            81,
+            168
+          ]
+        },
+        {
+          "key": [
+            "tenue traditionnelle de lutte",
+            "unité"
+          ],
+          "rows": [
+            83,
+            174
+          ]
+        },
+        {
+          "key": [
+            "training (lutte)",
+            "unité"
+          ],
+          "rows": [
+            84,
+            181
+          ]
+        },
+        {
+          "key": [
+            "tissu voile rouleau de 100 mètres",
+            "rouleau"
+          ],
+          "rows": [
+            179,
+            180
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [
+        {
+          "designation": "protège bras (taekwondo)",
+          "units": [
+            "Unité",
+            "paire"
+          ]
+        },
+        {
+          "designation": "protège tibia (taekwondo)",
+          "units": [
+            "Unité",
+            "paire"
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "Groupe 4 : Articles d'Habillement et articles chaussants",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.1Bko",
+      "rows": 411,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 396,
+      "structural_or_other": 13,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 1188
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "amortisseur av / ar, adaptable",
+            "unité"
+          ],
+          "rows": [
+            42,
+            105,
+            143,
+            213,
+            251,
+            315
+          ]
+        },
+        {
+          "key": [
+            "amortisseur av / ar, d'origine",
+            "unité"
+          ],
+          "rows": [
+            43,
+            106,
+            144,
+            214,
+            250,
+            313
+          ]
+        },
+        {
+          "key": [
+            "bielle, adaptable",
+            "unité"
+          ],
+          "rows": [
+            46,
+            108,
+            147,
+            215,
+            253,
+            321
+          ]
+        },
+        {
+          "key": [
+            "bielle, d'origine",
+            "unité"
+          ],
+          "rows": [
+            47,
+            109,
+            148,
+            216,
+            254,
+            322
+          ]
+        },
+        {
+          "key": [
+            "bol d'embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            48,
+            110,
+            149,
+            217,
+            255,
+            323
+          ]
+        },
+        {
+          "key": [
+            "bol d'embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            49,
+            111,
+            150,
+            218,
+            256,
+            324
+          ]
+        },
+        {
+          "key": [
+            "carburateur, adaptable",
+            "unité"
+          ],
+          "rows": [
+            54,
+            112,
+            154,
+            219,
+            260,
+            329
+          ]
+        },
+        {
+          "key": [
+            "carburateur, d'origine",
+            "unité"
+          ],
+          "rows": [
+            55,
+            113,
+            155,
+            220,
+            261,
+            330
+          ]
+        },
+        {
+          "key": [
+            "chaîne ....., d'origine complet",
+            "unité"
+          ],
+          "rows": [
+            57,
+            115
+          ]
+        },
+        {
+          "key": [
+            "chambre à air ....., adaptable",
+            "unité"
+          ],
+          "rows": [
+            59,
+            158,
+            223,
+            265
+          ]
+        },
+        {
+          "key": [
+            "chambre à air ....., d'origine",
+            "unité"
+          ],
+          "rows": [
+            60,
+            159,
+            224,
+            266
+          ]
+        },
+        {
+          "key": [
+            "cylindre, adaptable",
+            "unité"
+          ],
+          "rows": [
+            64,
+            120,
+            167,
+            227,
+            275,
+            343
+          ]
+        },
+        {
+          "key": [
+            "cylindre, d'origine",
+            "unité"
+          ],
+          "rows": [
+            65,
+            121,
+            168,
+            228,
+            276,
+            344
+          ]
+        },
+        {
+          "key": [
+            "garniture de frein (jeu complet), adaptable",
+            "unité"
+          ],
+          "rows": [
+            75,
+            124,
+            179
+          ]
+        },
+        {
+          "key": [
+            "garniture de frein (jeu complet), d'origine",
+            "unité"
+          ],
+          "rows": [
+            76,
+            125,
+            180
+          ]
+        },
+        {
+          "key": [
+            "phare complet, adaptable",
+            "unité"
+          ],
+          "rows": [
+            82,
+            128,
+            190,
+            235,
+            362,
+            405
+          ]
+        },
+        {
+          "key": [
+            "phare complet, d'origine",
+            "unité"
+          ],
+          "rows": [
+            83,
+            129,
+            191,
+            236,
+            294,
+            363,
+            406
+          ]
+        },
+        {
+          "key": [
+            "piston adaptable yamaha, adaptable",
+            "unité"
+          ],
+          "rows": [
+            84,
+            130,
+            192,
+            237,
+            295,
+            365
+          ]
+        },
+        {
+          "key": [
+            "piston d'origine yamaha, d'origine",
+            "unité"
+          ],
+          "rows": [
+            85,
+            131,
+            193,
+            238,
+            296,
+            366
+          ]
+        },
+        {
+          "key": [
+            "pneu ... av/ar, adaptable",
+            "unité"
+          ],
+          "rows": [
+            86,
+            132,
+            194,
+            239,
+            297
+          ]
+        },
+        {
+          "key": [
+            "pneu ... av/ar, d'origine",
+            "unité"
+          ],
+          "rows": [
+            87,
+            133,
+            195,
+            240,
+            298
+          ]
+        },
+        {
+          "key": [
+            "scelle ,adaptable",
+            "unité"
+          ],
+          "rows": [
+            97,
+            204
+          ]
+        },
+        {
+          "key": [
+            "segment, adaptable",
+            "unité"
+          ],
+          "rows": [
+            98,
+            138,
+            206,
+            245,
+            307,
+            380
+          ]
+        },
+        {
+          "key": [
+            "segment, d'origine",
+            "unité"
+          ],
+          "rows": [
+            99,
+            139,
+            207,
+            246,
+            308,
+            381
+          ]
+        },
+        {
+          "key": [
+            "vilebrequin, adaptable",
+            "unité"
+          ],
+          "rows": [
+            102,
+            140,
+            210,
+            247,
+            384
+          ]
+        },
+        {
+          "key": [
+            "vilebrequin, d'origine",
+            "unité"
+          ],
+          "rows": [
+            103,
+            141,
+            211,
+            248,
+            311,
+            385
+          ]
+        },
+        {
+          "key": [
+            "chaîne ....., adaptable",
+            "unité"
+          ],
+          "rows": [
+            114,
+            156,
+            221
+          ]
+        },
+        {
+          "key": [
+            "condensateur, adaptable",
+            "unité"
+          ],
+          "rows": [
+            118,
+            225,
+            272,
+            339
+          ]
+        },
+        {
+          "key": [
+            "condensateur, d'origine",
+            "unité"
+          ],
+          "rows": [
+            119,
+            226,
+            340
+          ]
+        },
+        {
+          "key": [
+            "embrayage, adaptable",
+            "unité"
+          ],
+          "rows": [
+            122,
+            172,
+            229,
+            280,
+            348
+          ]
+        },
+        {
+          "key": [
+            "rétroviseurs gauche / droite, adaptable",
+            "unité"
+          ],
+          "rows": [
+            134,
+            200,
+            241,
+            375
+          ]
+        },
+        {
+          "key": [
+            "rétroviseurs gauche / droite, d'origine",
+            "unité"
+          ],
+          "rows": [
+            135,
+            201,
+            242,
+            303,
+            376
+          ]
+        },
+        {
+          "key": [
+            "roulement moyeu complet avant/ar, adaptable",
+            "unité"
+          ],
+          "rows": [
+            136,
+            202,
+            243,
+            304,
+            378
+          ]
+        },
+        {
+          "key": [
+            "roulement moyeu complet avant/ar, d'origine",
+            "unité"
+          ],
+          "rows": [
+            137,
+            203,
+            244,
+            305
+          ]
+        },
+        {
+          "key": [
+            "batterie ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            146,
+            252
+          ]
+        },
+        {
+          "key": [
+            "câble d’embrayage ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            151,
+            257
+          ]
+        },
+        {
+          "key": [
+            "câble de frein ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            152,
+            258,
+            326
+          ]
+        },
+        {
+          "key": [
+            "cal pied ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            153,
+            259
+          ]
+        },
+        {
+          "key": [
+            "chaîne ....., d'origine",
+            "unité"
+          ],
+          "rows": [
+            157,
+            222
+          ]
+        },
+        {
+          "key": [
+            "clé de contact ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            160,
+            267,
+            337
+          ]
+        },
+        {
+          "key": [
+            "clignotant avant et arrière ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            161,
+            162,
+            163,
+            164,
+            268,
+            270
+          ]
+        },
+        {
+          "key": [
+            "couvre chaine ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            165,
+            273,
+            341
+          ]
+        },
+        {
+          "key": [
+            "couvre scelle ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            166,
+            274
+          ]
+        },
+        {
+          "key": [
+            "disque ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            169,
+            278
+          ]
+        },
+        {
+          "key": [
+            "disque de frein ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            170,
+            279
+          ]
+        },
+        {
+          "key": [
+            "embrayage, d'origine",
+            "unité"
+          ],
+          "rows": [
+            174,
+            230,
+            281,
+            349
+          ]
+        },
+        {
+          "key": [
+            "fer à dos ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            175,
+            282
+          ]
+        },
+        {
+          "key": [
+            "garde boue ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            176,
+            283
+          ]
+        },
+        {
+          "key": [
+            "garde boue avant arrière ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            177,
+            284
+          ]
+        },
+        {
+          "key": [
+            "guidon pour moto ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            181,
+            288
+          ]
+        },
+        {
+          "key": [
+            "jante avant et arrière, d'origine",
+            "unité"
+          ],
+          "rows": [
+            183,
+            232,
+            289
+          ]
+        },
+        {
+          "key": [
+            "jante simple + rayon ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            185,
+            291
+          ]
+        },
+        {
+          "key": [
+            "phare avant et arrière ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            188,
+            189,
+            292
+          ]
+        },
+        {
+          "key": [
+            "pose pied ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            196,
+            299
+          ]
+        },
+        {
+          "key": [
+            "rayon ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            197,
+            301
+          ]
+        },
+        {
+          "key": [
+            "réservoir ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            198,
+            302
+          ]
+        },
+        {
+          "key": [
+            "scelle ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            205,
+            306
+          ]
+        },
+        {
+          "key": [
+            "tige de frein ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            208,
+            309,
+            382
+          ]
+        },
+        {
+          "key": [
+            "tuyau d’échappement ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            209,
+            310
+          ]
+        },
+        {
+          "key": [
+            "chaîne complet (grande +petite), d'origine",
+            "unité"
+          ],
+          "rows": [
+            263,
+            332
+          ]
+        },
+        {
+          "key": [
+            "chaine moteur ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            264,
+            334
+          ]
+        },
+        {
+          "key": [
+            "clignotant avant et arrière ,adaptable",
+            "unité"
+          ],
+          "rows": [
+            269,
+            271
+          ]
+        },
+        {
+          "key": [
+            "démarreur ,d'origine",
+            "unité"
+          ],
+          "rows": [
+            277,
+            345
+          ]
+        },
+        {
+          "key": [
+            "garniture de frein, jeu av/ar, adaptable",
+            "unité"
+          ],
+          "rows": [
+            286,
+            356
+          ]
+        },
+        {
+          "key": [
+            "garniture de frein, jeu av/ar, d'origine",
+            "unité"
+          ],
+          "rows": [
+            287,
+            357
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   5:   MATERIEL  ROULANT, PIECES, CARBURANT ET HUILES",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 5.1 : Engins à deux roues et Pièces de rechanges",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.2Bko",
+      "rows": 622,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 611,
+      "structural_or_other": 9,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 1833
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "amortisseur arrière complet, adaptable",
+            "unité"
+          ],
+          "rows": [
+            9,
+            209,
+            395
+          ]
+        },
+        {
+          "key": [
+            "amortisseur arrière complet, d'origine",
+            "unité"
+          ],
+          "rows": [
+            10,
+            210,
+            396
+          ]
+        },
+        {
+          "key": [
+            "amortisseur complet avant, adaptable",
+            "unité"
+          ],
+          "rows": [
+            11,
+            211
+          ]
+        },
+        {
+          "key": [
+            "amortisseur complet avant, d'origine",
+            "unité"
+          ],
+          "rows": [
+            12,
+            212,
+            397
+          ]
+        },
+        {
+          "key": [
+            "amortisseur de direction, adaptable",
+            "unité"
+          ],
+          "rows": [
+            13,
+            213,
+            398
+          ]
+        },
+        {
+          "key": [
+            "amortisseur de direction, d'origine",
+            "unité"
+          ],
+          "rows": [
+            14,
+            214,
+            399
+          ]
+        },
+        {
+          "key": [
+            "antibrouillards pour les phares",
+            "unité"
+          ],
+          "rows": [
+            15,
+            215,
+            400
+          ]
+        },
+        {
+          "key": [
+            "appareil clignotant",
+            "unité"
+          ],
+          "rows": [
+            16,
+            216,
+            401
+          ]
+        },
+        {
+          "key": [
+            "appareil essuie-glace arrière",
+            "unité"
+          ],
+          "rows": [
+            17,
+            217,
+            402
+          ]
+        },
+        {
+          "key": [
+            "appareil essuie-glace avant",
+            "unité"
+          ],
+          "rows": [
+            18,
+            218,
+            403
+          ]
+        },
+        {
+          "key": [
+            "appareil feu rouge",
+            "unité"
+          ],
+          "rows": [
+            19,
+            219,
+            404
+          ]
+        },
+        {
+          "key": [
+            "bielle de bras, adaptable",
+            "unité"
+          ],
+          "rows": [
+            20,
+            220,
+            405,
+            579
+          ]
+        },
+        {
+          "key": [
+            "bielle de bras, d'origine",
+            "unité"
+          ],
+          "rows": [
+            21,
+            221,
+            406,
+            580
+          ]
+        },
+        {
+          "key": [
+            "bielle satabie, adaptable",
+            "unité"
+          ],
+          "rows": [
+            22,
+            222
+          ]
+        },
+        {
+          "key": [
+            "bielle satabie, d'origine",
+            "unité"
+          ],
+          "rows": [
+            23,
+            223
+          ]
+        },
+        {
+          "key": [
+            "biellette arrière, adaptable",
+            "unité"
+          ],
+          "rows": [
+            24,
+            224,
+            407,
+            581
+          ]
+        },
+        {
+          "key": [
+            "biellette arrière, d'origine",
+            "unité"
+          ],
+          "rows": [
+            25,
+            225,
+            408,
+            582
+          ]
+        },
+        {
+          "key": [
+            "boulons de tiroir , adaptable",
+            "unité"
+          ],
+          "rows": [
+            30,
+            226
+          ]
+        },
+        {
+          "key": [
+            "boulons de tiroir , d'origine",
+            "unité"
+          ],
+          "rows": [
+            31,
+            227,
+            409
+          ]
+        },
+        {
+          "key": [
+            "bouton à pression , adaptable",
+            "unité"
+          ],
+          "rows": [
+            32,
+            228
+          ]
+        },
+        {
+          "key": [
+            "bouton à pression , d'origine",
+            "unité"
+          ],
+          "rows": [
+            33,
+            229,
+            410
+          ]
+        },
+        {
+          "key": [
+            "bouton de vitre",
+            "unité"
+          ],
+          "rows": [
+            34,
+            230,
+            411
+          ]
+        },
+        {
+          "key": [
+            "bras complet avec la rotule avant droit , adaptable",
+            "unité"
+          ],
+          "rows": [
+            35,
+            231,
+            412
+          ]
+        },
+        {
+          "key": [
+            "bras complet avec la rotule avant droit , d'origine",
+            "unité"
+          ],
+          "rows": [
+            36,
+            232,
+            413
+          ]
+        },
+        {
+          "key": [
+            "bras de projection scamotable , adaptable",
+            "unité"
+          ],
+          "rows": [
+            37,
+            233
+          ]
+        },
+        {
+          "key": [
+            "bras de projection scamotable , d'origine",
+            "unité"
+          ],
+          "rows": [
+            38,
+            234
+          ]
+        },
+        {
+          "key": [
+            "butée d'embrayage, adaptable",
+            "unité"
+          ],
+          "rows": [
+            39,
+            235,
+            414
+          ]
+        },
+        {
+          "key": [
+            "butée d'embrayage, d'origine",
+            "unité"
+          ],
+          "rows": [
+            40,
+            236,
+            415
+          ]
+        },
+        {
+          "key": [
+            "carburateur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            41,
+            237
+          ]
+        },
+        {
+          "key": [
+            "carburateur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            42,
+            238
+          ]
+        },
+        {
+          "key": [
+            "commande essuie-glace",
+            "unité"
+          ],
+          "rows": [
+            43,
+            239
+          ]
+        },
+        {
+          "key": [
+            "commande phare",
+            "unité"
+          ],
+          "rows": [
+            44,
+            240,
+            416
+          ]
+        },
+        {
+          "key": [
+            "compresseur climatiseur",
+            "unité"
+          ],
+          "rows": [
+            45,
+            241,
+            417
+          ]
+        },
+        {
+          "key": [
+            "condensateur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            46,
+            242,
+            418
+          ]
+        },
+        {
+          "key": [
+            "condensateur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            47,
+            243,
+            419
+          ]
+        },
+        {
+          "key": [
+            "coussinet standart adaptable.",
+            "unité"
+          ],
+          "rows": [
+            48,
+            244,
+            420
+          ]
+        },
+        {
+          "key": [
+            "coussinet standart d'origine.",
+            "unité"
+          ],
+          "rows": [
+            49,
+            245,
+            421
+          ]
+        },
+        {
+          "key": [
+            "crémaillère de direction",
+            "unité"
+          ],
+          "rows": [
+            50,
+            246,
+            422
+          ]
+        },
+        {
+          "key": [
+            "croisions de cardan, adaptable",
+            "unité"
+          ],
+          "rows": [
+            51,
+            247,
+            423
+          ]
+        },
+        {
+          "key": [
+            "croisions de cardan, d'origine",
+            "unité"
+          ],
+          "rows": [
+            52,
+            248,
+            424
+          ]
+        },
+        {
+          "key": [
+            "cylindre de roue ou étriers , adaptable",
+            "unité"
+          ],
+          "rows": [
+            53,
+            249,
+            425
+          ]
+        },
+        {
+          "key": [
+            "cylindre de roue ou étriers , d'origine",
+            "unité"
+          ],
+          "rows": [
+            54,
+            250,
+            426
+          ]
+        },
+        {
+          "key": [
+            "cylindre émetteur embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            55,
+            251,
+            427
+          ]
+        },
+        {
+          "key": [
+            "cylindre émetteur embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            56,
+            252,
+            428
+          ]
+        },
+        {
+          "key": [
+            "cylindre récepteur embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            57,
+            253,
+            429
+          ]
+        },
+        {
+          "key": [
+            "cylindre récepteur embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            58,
+            254,
+            430
+          ]
+        },
+        {
+          "key": [
+            "démarreur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            59,
+            255,
+            431
+          ]
+        },
+        {
+          "key": [
+            "démarreur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            60,
+            256,
+            432
+          ]
+        },
+        {
+          "key": [
+            "dossiers avant et arriere",
+            "unité"
+          ],
+          "rows": [
+            61,
+            257,
+            433
+          ]
+        },
+        {
+          "key": [
+            "dynamo",
+            "unité"
+          ],
+          "rows": [
+            62,
+            258,
+            434
+          ]
+        },
+        {
+          "key": [
+            "feu anti-brouillage",
+            "unité"
+          ],
+          "rows": [
+            63,
+            259,
+            435
+          ]
+        },
+        {
+          "key": [
+            "feu arrière complet (gauche/droite) , adaptable",
+            "unité"
+          ],
+          "rows": [
+            64,
+            260,
+            436
+          ]
+        },
+        {
+          "key": [
+            "feu avant complet (gauche droite) , adaptable",
+            "unité"
+          ],
+          "rows": [
+            65,
+            261,
+            437
+          ]
+        },
+        {
+          "key": [
+            "feu clignotant arrière gauche/droite , adaptable",
+            "unité"
+          ],
+          "rows": [
+            66,
+            262,
+            438
+          ]
+        },
+        {
+          "key": [
+            "filtre à air , adaptable",
+            "unité"
+          ],
+          "rows": [
+            68,
+            264,
+            440
+          ]
+        },
+        {
+          "key": [
+            "filtre à air , d'origine",
+            "unité"
+          ],
+          "rows": [
+            69,
+            265,
+            441
+          ]
+        },
+        {
+          "key": [
+            "filtre à gasoil original",
+            "unité"
+          ],
+          "rows": [
+            70,
+            266,
+            442
+          ]
+        },
+        {
+          "key": [
+            "filtre à huile original",
+            "unité"
+          ],
+          "rows": [
+            71,
+            267,
+            443
+          ]
+        },
+        {
+          "key": [
+            "filtre déshydrater , adaptable",
+            "unité"
+          ],
+          "rows": [
+            72,
+            268,
+            444
+          ]
+        },
+        {
+          "key": [
+            "filtre déshydrater , d'origine",
+            "unité"
+          ],
+          "rows": [
+            73,
+            269,
+            445
+          ]
+        },
+        {
+          "key": [
+            "fuisible gro",
+            "unité"
+          ],
+          "rows": [
+            74,
+            270,
+            446
+          ]
+        },
+        {
+          "key": [
+            "fuisible petit",
+            "unité"
+          ],
+          "rows": [
+            75,
+            271,
+            447
+          ]
+        },
+        {
+          "key": [
+            "garniture complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            76,
+            272,
+            448
+          ]
+        },
+        {
+          "key": [
+            "garniture complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            77,
+            273,
+            449
+          ]
+        },
+        {
+          "key": [
+            "godes cardant , adaptable",
+            "unité"
+          ],
+          "rows": [
+            78,
+            274,
+            450
+          ]
+        },
+        {
+          "key": [
+            "godes cardant , d'origine",
+            "unité"
+          ],
+          "rows": [
+            79,
+            275,
+            451
+          ]
+        },
+        {
+          "key": [
+            "injecteur allumage",
+            "unité"
+          ],
+          "rows": [
+            80,
+            276,
+            452
+          ]
+        },
+        {
+          "key": [
+            "jante , adaptable",
+            "unité"
+          ],
+          "rows": [
+            81,
+            277,
+            453
+          ]
+        },
+        {
+          "key": [
+            "jante , d'origine",
+            "unité"
+          ],
+          "rows": [
+            82,
+            278,
+            454
+          ]
+        },
+        {
+          "key": [
+            "jeu d'amortisseur avant et arrière véhicule 4x4, adaptable",
+            "unité"
+          ],
+          "rows": [
+            83,
+            279,
+            455
+          ]
+        },
+        {
+          "key": [
+            "jeu d'amortisseur avant et arrière véhicule 4x4, origine",
+            "unité"
+          ],
+          "rows": [
+            84,
+            280,
+            456
+          ]
+        },
+        {
+          "key": [
+            "lame maitresse av , adaptable",
+            "unité"
+          ],
+          "rows": [
+            85,
+            281,
+            457
+          ]
+        },
+        {
+          "key": [
+            "lame maitresse av , d'origine",
+            "unité"
+          ],
+          "rows": [
+            86,
+            282,
+            458
+          ]
+        },
+        {
+          "key": [
+            "machine souleveur de vitre",
+            "unité"
+          ],
+          "rows": [
+            87,
+            283
+          ]
+        },
+        {
+          "key": [
+            "maître-cylindre de frein , adaptable",
+            "unité"
+          ],
+          "rows": [
+            88,
+            284,
+            459
+          ]
+        },
+        {
+          "key": [
+            "maître-cylindre de frein , d'origine",
+            "unité"
+          ],
+          "rows": [
+            89,
+            285,
+            460
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de cardan , adaptable",
+            "unité"
+          ],
+          "rows": [
+            90,
+            286,
+            461
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de cardan , d'origine",
+            "unité"
+          ],
+          "rows": [
+            91,
+            287,
+            462
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de crémaillère , adaptable",
+            "unité"
+          ],
+          "rows": [
+            92,
+            288,
+            463
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de crémaillère , d'origine",
+            "unité"
+          ],
+          "rows": [
+            93,
+            289,
+            464
+          ]
+        },
+        {
+          "key": [
+            "para buffes arrière complet",
+            "unité"
+          ],
+          "rows": [
+            96,
+            292,
+            467
+          ]
+        },
+        {
+          "key": [
+            "para buffes avant complet",
+            "unité"
+          ],
+          "rows": [
+            97,
+            293,
+            468
+          ]
+        },
+        {
+          "key": [
+            "para-choc , adaptable",
+            "unité"
+          ],
+          "rows": [
+            98,
+            294,
+            469
+          ]
+        },
+        {
+          "key": [
+            "para-choc , d'origine",
+            "unité"
+          ],
+          "rows": [
+            99,
+            295,
+            470
+          ]
+        },
+        {
+          "key": [
+            "pare brise , adaptable",
+            "unité"
+          ],
+          "rows": [
+            100,
+            296,
+            471
+          ]
+        },
+        {
+          "key": [
+            "pare brise , d'origine",
+            "unité"
+          ],
+          "rows": [
+            101,
+            297,
+            472
+          ]
+        },
+        {
+          "key": [
+            "pare-choc , adaptable",
+            "unité"
+          ],
+          "rows": [
+            102,
+            298
+          ]
+        },
+        {
+          "key": [
+            "pare-choc , d'origine",
+            "unité"
+          ],
+          "rows": [
+            103,
+            299
+          ]
+        },
+        {
+          "key": [
+            "petit cardon , adaptable",
+            "unité"
+          ],
+          "rows": [
+            104,
+            300,
+            473
+          ]
+        },
+        {
+          "key": [
+            "petit cardon , d'origine",
+            "unité"
+          ],
+          "rows": [
+            105,
+            301,
+            474
+          ]
+        },
+        {
+          "key": [
+            "petite silencieuse , adaptable",
+            "unité"
+          ],
+          "rows": [
+            106,
+            302,
+            475
+          ]
+        },
+        {
+          "key": [
+            "petite silencieuse , d'origine",
+            "unité"
+          ],
+          "rows": [
+            107,
+            303,
+            476
+          ]
+        },
+        {
+          "key": [
+            "phare rond complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            108,
+            304,
+            477
+          ]
+        },
+        {
+          "key": [
+            "phare rond complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            109,
+            305,
+            478
+          ]
+        },
+        {
+          "key": [
+            "plateau d'embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            110,
+            306,
+            479
+          ]
+        },
+        {
+          "key": [
+            "plateau d'embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            111,
+            307,
+            480
+          ]
+        },
+        {
+          "key": [
+            "pochette de joint complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            112,
+            308,
+            481
+          ]
+        },
+        {
+          "key": [
+            "pochette de joint complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            113,
+            309,
+            482
+          ]
+        },
+        {
+          "key": [
+            "pochette de joints de la pompe d'injection , adaptable",
+            "unité"
+          ],
+          "rows": [
+            114,
+            310,
+            483
+          ]
+        },
+        {
+          "key": [
+            "pochette de joints de la pompe d'injection , d'origine",
+            "unité"
+          ],
+          "rows": [
+            115,
+            311,
+            484
+          ]
+        },
+        {
+          "key": [
+            "pochette de la pompe à main, adaptable",
+            "unité"
+          ],
+          "rows": [
+            116,
+            312,
+            485
+          ]
+        },
+        {
+          "key": [
+            "pochette de la pompe à main, d'origine",
+            "unité"
+          ],
+          "rows": [
+            117,
+            313,
+            486
+          ]
+        },
+        {
+          "key": [
+            "pompe de direction , adaptable",
+            "unité"
+          ],
+          "rows": [
+            122,
+            314,
+            487
+          ]
+        },
+        {
+          "key": [
+            "pompe de direction , d'origine",
+            "unité"
+          ],
+          "rows": [
+            123,
+            315,
+            488
+          ]
+        },
+        {
+          "key": [
+            "pompe de direction électrique",
+            "unité"
+          ],
+          "rows": [
+            124,
+            316,
+            489
+          ]
+        },
+        {
+          "key": [
+            "pompe électrique véhicule 4x4, adaptable",
+            "unité"
+          ],
+          "rows": [
+            125,
+            317,
+            490
+          ]
+        },
+        {
+          "key": [
+            "pompe électrique véhicule 4x4, origine",
+            "unité"
+          ],
+          "rows": [
+            126,
+            318,
+            491
+          ]
+        },
+        {
+          "key": [
+            "pré filtre à gasoil , adaptable",
+            "unité"
+          ],
+          "rows": [
+            127,
+            319,
+            492
+          ]
+        },
+        {
+          "key": [
+            "pré filtre à gasoil , d'origine",
+            "unité"
+          ],
+          "rows": [
+            128,
+            320,
+            493
+          ]
+        },
+        {
+          "key": [
+            "prefitres , adaptable",
+            "unité"
+          ],
+          "rows": [
+            129,
+            321,
+            494
+          ]
+        },
+        {
+          "key": [
+            "prefitres , d'origine",
+            "unité"
+          ],
+          "rows": [
+            130,
+            322,
+            495
+          ]
+        },
+        {
+          "key": [
+            "raccord de refoulement de gaz climatisé , adaptable",
+            "unité"
+          ],
+          "rows": [
+            131,
+            323,
+            496
+          ]
+        },
+        {
+          "key": [
+            "raccord de refoulement de gaz climatisé , d'origine",
+            "unité"
+          ],
+          "rows": [
+            132,
+            324,
+            497
+          ]
+        },
+        {
+          "key": [
+            "radiateur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            133,
+            325,
+            498
+          ]
+        },
+        {
+          "key": [
+            "radiateur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            134,
+            326,
+            499
+          ]
+        },
+        {
+          "key": [
+            "relais , adaptable",
+            "unité"
+          ],
+          "rows": [
+            135,
+            327,
+            500
+          ]
+        },
+        {
+          "key": [
+            "relais , d'origine",
+            "unité"
+          ],
+          "rows": [
+            136,
+            328,
+            501
+          ]
+        },
+        {
+          "key": [
+            "relais de demareur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            137,
+            329,
+            502
+          ]
+        },
+        {
+          "key": [
+            "relais de demareur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            138,
+            330,
+            503
+          ]
+        },
+        {
+          "key": [
+            "relais de phare , adaptable",
+            "unité"
+          ],
+          "rows": [
+            139,
+            331,
+            504
+          ]
+        },
+        {
+          "key": [
+            "relais de phare , d'origine",
+            "unité"
+          ],
+          "rows": [
+            140,
+            332,
+            505
+          ]
+        },
+        {
+          "key": [
+            "relais de préchauffage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            141,
+            333,
+            506
+          ]
+        },
+        {
+          "key": [
+            "relais de préchauffage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            142,
+            334,
+            507
+          ]
+        },
+        {
+          "key": [
+            "resistance de ventilateur",
+            "unité"
+          ],
+          "rows": [
+            143,
+            335
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur av/ ar , adaptable",
+            "unité"
+          ],
+          "rows": [
+            144,
+            336,
+            508
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur av/ ar , d'origine",
+            "unité"
+          ],
+          "rows": [
+            145,
+            337,
+            509
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            146,
+            338,
+            510
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            147,
+            339,
+            511
+          ]
+        },
+        {
+          "key": [
+            "rotule barre d'accouplement , adaptable",
+            "unité"
+          ],
+          "rows": [
+            148,
+            340,
+            512
+          ]
+        },
+        {
+          "key": [
+            "rotule barre d'accouplement , d'origine",
+            "unité"
+          ],
+          "rows": [
+            149,
+            341,
+            513
+          ]
+        },
+        {
+          "key": [
+            "rotule inférieur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            150,
+            342,
+            514
+          ]
+        },
+        {
+          "key": [
+            "rotule inférieur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            151,
+            343,
+            515
+          ]
+        },
+        {
+          "key": [
+            "rotule supérieur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            152,
+            344,
+            516
+          ]
+        },
+        {
+          "key": [
+            "rotule supérieur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            153,
+            345,
+            517
+          ]
+        },
+        {
+          "key": [
+            "rouleau magnétique pour 6307 , adaptable",
+            "unité"
+          ],
+          "rows": [
+            154,
+            346,
+            518
+          ]
+        },
+        {
+          "key": [
+            "rouleau magnétique pour 6307 , d'origine",
+            "unité"
+          ],
+          "rows": [
+            155,
+            347,
+            519
+          ]
+        },
+        {
+          "key": [
+            "roulement arbre arrière , adaptable",
+            "unité"
+          ],
+          "rows": [
+            156,
+            348,
+            520
+          ]
+        },
+        {
+          "key": [
+            "roulement arbre arrière , d'origine",
+            "unité"
+          ],
+          "rows": [
+            157,
+            349,
+            521
+          ]
+        },
+        {
+          "key": [
+            "roulement avec courroie , adaptable",
+            "unité"
+          ],
+          "rows": [
+            158,
+            350,
+            522
+          ]
+        },
+        {
+          "key": [
+            "roulement avec courroie , d'origine",
+            "unité"
+          ],
+          "rows": [
+            159,
+            351,
+            523
+          ]
+        },
+        {
+          "key": [
+            "roulement central , adaptable",
+            "unité"
+          ],
+          "rows": [
+            160,
+            352,
+            524
+          ]
+        },
+        {
+          "key": [
+            "roulement central , d'origine",
+            "unité"
+          ],
+          "rows": [
+            161,
+            353,
+            525
+          ]
+        },
+        {
+          "key": [
+            "roulement de piket , adaptable",
+            "unité"
+          ],
+          "rows": [
+            162,
+            526
+          ]
+        },
+        {
+          "key": [
+            "roulement de piket , d'origine",
+            "unité"
+          ],
+          "rows": [
+            163,
+            527
+          ]
+        },
+        {
+          "key": [
+            "roulement de pivot , adaptable",
+            "unité"
+          ],
+          "rows": [
+            164,
+            354,
+            528
+          ]
+        },
+        {
+          "key": [
+            "roulement de pivot , d'origine",
+            "unité"
+          ],
+          "rows": [
+            165,
+            355,
+            529
+          ]
+        },
+        {
+          "key": [
+            "roulement moyeu av / ar , adaptable",
+            "unité"
+          ],
+          "rows": [
+            166,
+            356,
+            530
+          ]
+        },
+        {
+          "key": [
+            "roulement moyeu av / ar , d'origine",
+            "unité"
+          ],
+          "rows": [
+            167,
+            357,
+            531
+          ]
+        },
+        {
+          "key": [
+            "roulement pignon attaque , adaptable",
+            "unité"
+          ],
+          "rows": [
+            168,
+            358,
+            532
+          ]
+        },
+        {
+          "key": [
+            "roulement pignon attaque , d'origine",
+            "unité"
+          ],
+          "rows": [
+            169,
+            359,
+            533
+          ]
+        },
+        {
+          "key": [
+            "roulement tendeur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            170,
+            360,
+            534
+          ]
+        },
+        {
+          "key": [
+            "roulement tendeur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            171,
+            361,
+            535
+          ]
+        },
+        {
+          "key": [
+            "segment, adaptable",
+            "unité"
+          ],
+          "rows": [
+            172,
+            362,
+            536
+          ]
+        },
+        {
+          "key": [
+            "segment, d'origine",
+            "unité"
+          ],
+          "rows": [
+            173,
+            363,
+            537
+          ]
+        },
+        {
+          "key": [
+            "silentbloc court , adaptable",
+            "unité"
+          ],
+          "rows": [
+            174,
+            364,
+            538
+          ]
+        },
+        {
+          "key": [
+            "silentbloc court , d'origine",
+            "unité"
+          ],
+          "rows": [
+            175,
+            365,
+            539
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de bras av / ar , adaptable",
+            "unité"
+          ],
+          "rows": [
+            176,
+            366,
+            540
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de bras av / ar , d'origine",
+            "unité"
+          ],
+          "rows": [
+            177,
+            367,
+            541
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de palier , adaptable",
+            "unité"
+          ],
+          "rows": [
+            178,
+            368,
+            542
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de palier , d'origine",
+            "unité"
+          ],
+          "rows": [
+            179,
+            369,
+            543
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de ressort avant , adaptable",
+            "unité"
+          ],
+          "rows": [
+            180,
+            370,
+            544
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de ressort avant , d'origine",
+            "unité"
+          ],
+          "rows": [
+            181,
+            371,
+            545
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de tuyau , adaptable",
+            "unité"
+          ],
+          "rows": [
+            182,
+            372,
+            546
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de tuyau , d'origine",
+            "unité"
+          ],
+          "rows": [
+            183,
+            373,
+            547
+          ]
+        },
+        {
+          "key": [
+            "silentbloc inférieur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            184,
+            374,
+            548
+          ]
+        },
+        {
+          "key": [
+            "silentbloc inférieur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            185,
+            375,
+            549
+          ]
+        },
+        {
+          "key": [
+            "silicone , adaptable",
+            "unité"
+          ],
+          "rows": [
+            186,
+            376,
+            550
+          ]
+        },
+        {
+          "key": [
+            "silicone , d'origine",
+            "unité"
+          ],
+          "rows": [
+            187,
+            377,
+            551
+          ]
+        },
+        {
+          "key": [
+            "sillent barre stabilisatrice , adaptable",
+            "unité"
+          ],
+          "rows": [
+            188,
+            378,
+            552
+          ]
+        },
+        {
+          "key": [
+            "sillent barre stabilisatrice , d'origine",
+            "unité"
+          ],
+          "rows": [
+            189,
+            379,
+            553
+          ]
+        },
+        {
+          "key": [
+            "soufflets de cardan , adaptable",
+            "unité"
+          ],
+          "rows": [
+            192,
+            380,
+            554
+          ]
+        },
+        {
+          "key": [
+            "soufflets de cardan , d'origine",
+            "unité"
+          ],
+          "rows": [
+            193,
+            381,
+            555
+          ]
+        },
+        {
+          "key": [
+            "soupapes , adaptable",
+            "unité"
+          ],
+          "rows": [
+            194,
+            382,
+            556
+          ]
+        },
+        {
+          "key": [
+            "soupapes , d'origine",
+            "unité"
+          ],
+          "rows": [
+            195,
+            383,
+            557
+          ]
+        },
+        {
+          "key": [
+            "support de phare droit et gauche , adaptable",
+            "unité"
+          ],
+          "rows": [
+            196,
+            384,
+            558
+          ]
+        },
+        {
+          "key": [
+            "support de phare droit et gauche , d'origine",
+            "unité"
+          ],
+          "rows": [
+            197,
+            385,
+            559
+          ]
+        },
+        {
+          "key": [
+            "tête hydraulique de la pompe d'injection , adaptable",
+            "unité"
+          ],
+          "rows": [
+            198,
+            386,
+            560
+          ]
+        },
+        {
+          "key": [
+            "tête hydraulique de la pompe d'injection , d'origine",
+            "unité"
+          ],
+          "rows": [
+            199,
+            387,
+            561
+          ]
+        },
+        {
+          "key": [
+            "ventilateur evaporisateur",
+            "unité"
+          ],
+          "rows": [
+            202,
+            388,
+            562
+          ]
+        },
+        {
+          "key": [
+            "ventilateur radiateur",
+            "unité"
+          ],
+          "rows": [
+            203,
+            389,
+            563
+          ]
+        },
+        {
+          "key": [
+            "vilebrequin , adaptable",
+            "unité"
+          ],
+          "rows": [
+            204,
+            390,
+            564
+          ]
+        },
+        {
+          "key": [
+            "vilebrequin , d'origine",
+            "unité"
+          ],
+          "rows": [
+            205,
+            391,
+            565
+          ]
+        },
+        {
+          "key": [
+            "vis platiné , adaptable",
+            "unité"
+          ],
+          "rows": [
+            206,
+            392
+          ]
+        },
+        {
+          "key": [
+            "vis platiné , d'origine",
+            "unité"
+          ],
+          "rows": [
+            207,
+            393
+          ]
+        },
+        {
+          "key": [
+            "feu clignotant avant gauche/droite , adaptable",
+            "unité"
+          ],
+          "rows": [
+            263,
+            439
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de pompe de direction , adaptable",
+            "unité"
+          ],
+          "rows": [
+            290,
+            465
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de pompe de direction , d'origine",
+            "unité"
+          ],
+          "rows": [
+            291,
+            466
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   5:   MATERIEL  ROULANT, PIECES, CARBURANT ET HUILES",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 5.2 :   Pièces pour véhicule tout  terrain ",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.3Bko",
+      "rows": 1072,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 1059,
+      "structural_or_other": 11,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 3177
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "amortisseur arrière complet, adaptable",
+            "unité"
+          ],
+          "rows": [
+            9,
+            189,
+            369,
+            572,
+            773
+          ]
+        },
+        {
+          "key": [
+            "amortisseur arrière complet, d'origine",
+            "unité"
+          ],
+          "rows": [
+            10,
+            190,
+            370,
+            573,
+            774
+          ]
+        },
+        {
+          "key": [
+            "amortisseur complet avant, adaptable",
+            "unité"
+          ],
+          "rows": [
+            11,
+            191,
+            371,
+            574,
+            775
+          ]
+        },
+        {
+          "key": [
+            "amortisseur complet avant, d'origine",
+            "unité"
+          ],
+          "rows": [
+            12,
+            192,
+            372,
+            575,
+            776
+          ]
+        },
+        {
+          "key": [
+            "amortisseur de direction, adaptable",
+            "unité"
+          ],
+          "rows": [
+            13,
+            193,
+            373,
+            576,
+            777
+          ]
+        },
+        {
+          "key": [
+            "amortisseur de direction, d'origine",
+            "unité"
+          ],
+          "rows": [
+            14,
+            194,
+            374,
+            577,
+            778
+          ]
+        },
+        {
+          "key": [
+            "appareil central-bloc",
+            "unité"
+          ],
+          "rows": [
+            16,
+            196,
+            376,
+            579,
+            780
+          ]
+        },
+        {
+          "key": [
+            "appareil clignotant",
+            "unité"
+          ],
+          "rows": [
+            17,
+            197,
+            377,
+            580,
+            781
+          ]
+        },
+        {
+          "key": [
+            "appareil essuie-glace arrière",
+            "unité"
+          ],
+          "rows": [
+            18,
+            198,
+            378,
+            581,
+            782
+          ]
+        },
+        {
+          "key": [
+            "appareil feu rouge",
+            "unité"
+          ],
+          "rows": [
+            19,
+            200,
+            380,
+            583,
+            784
+          ]
+        },
+        {
+          "key": [
+            "bielle de bras, adaptable",
+            "unité"
+          ],
+          "rows": [
+            20,
+            201,
+            381,
+            584,
+            785,
+            991
+          ]
+        },
+        {
+          "key": [
+            "bielle de bras, d'origine",
+            "unité"
+          ],
+          "rows": [
+            21,
+            202,
+            382,
+            585,
+            786,
+            992
+          ]
+        },
+        {
+          "key": [
+            "bielle satabie, adaptable",
+            "unité"
+          ],
+          "rows": [
+            22,
+            203,
+            383,
+            586,
+            787,
+            993
+          ]
+        },
+        {
+          "key": [
+            "bielle satabie, d'origine",
+            "unité"
+          ],
+          "rows": [
+            23,
+            204,
+            384,
+            587,
+            788,
+            994
+          ]
+        },
+        {
+          "key": [
+            "biellette arrière, adaptable",
+            "unité"
+          ],
+          "rows": [
+            24,
+            205,
+            385,
+            588,
+            789,
+            995
+          ]
+        },
+        {
+          "key": [
+            "biellette arrière, d'origine",
+            "unité"
+          ],
+          "rows": [
+            25,
+            206,
+            386,
+            589,
+            790,
+            996
+          ]
+        },
+        {
+          "key": [
+            "boîte carona de transport , adaptable",
+            "unité"
+          ],
+          "rows": [
+            26,
+            387,
+            590,
+            791,
+            997
+          ]
+        },
+        {
+          "key": [
+            "boite cerveau allumage",
+            "unité"
+          ],
+          "rows": [
+            27,
+            208,
+            389,
+            592,
+            793
+          ]
+        },
+        {
+          "key": [
+            "boulons de tiroir , adaptable",
+            "unité"
+          ],
+          "rows": [
+            28,
+            209,
+            390,
+            593,
+            794
+          ]
+        },
+        {
+          "key": [
+            "boulons de tiroir , d'origine",
+            "unité"
+          ],
+          "rows": [
+            29,
+            210,
+            391,
+            594,
+            795
+          ]
+        },
+        {
+          "key": [
+            "bouton à pression , adaptable",
+            "unité"
+          ],
+          "rows": [
+            30,
+            392,
+            595,
+            796
+          ]
+        },
+        {
+          "key": [
+            "bouton à pression , d'origine",
+            "unité"
+          ],
+          "rows": [
+            31,
+            211,
+            393,
+            596,
+            797
+          ]
+        },
+        {
+          "key": [
+            "bouton de vitre",
+            "unité"
+          ],
+          "rows": [
+            32,
+            212,
+            394,
+            597,
+            798
+          ]
+        },
+        {
+          "key": [
+            "bras complet avec la rotule avant droit , adaptable",
+            "unité"
+          ],
+          "rows": [
+            33,
+            213,
+            395,
+            598,
+            799
+          ]
+        },
+        {
+          "key": [
+            "bras complet avec la rotule avant droit , d'origine",
+            "unité"
+          ],
+          "rows": [
+            34,
+            214,
+            396,
+            599,
+            800
+          ]
+        },
+        {
+          "key": [
+            "bras de projection scamotable , adaptable",
+            "unité"
+          ],
+          "rows": [
+            35,
+            397,
+            600,
+            801
+          ]
+        },
+        {
+          "key": [
+            "bras de projection scamotable , d'origine",
+            "unité"
+          ],
+          "rows": [
+            36,
+            215,
+            398,
+            601,
+            802
+          ]
+        },
+        {
+          "key": [
+            "butée d'embrayage, adaptable",
+            "unité"
+          ],
+          "rows": [
+            37,
+            216,
+            399,
+            602,
+            803
+          ]
+        },
+        {
+          "key": [
+            "butée d'embrayage, d'origine",
+            "unité"
+          ],
+          "rows": [
+            38,
+            217,
+            400,
+            603,
+            804
+          ]
+        },
+        {
+          "key": [
+            "cabine complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            39,
+            219,
+            402,
+            605,
+            806
+          ]
+        },
+        {
+          "key": [
+            "capteur de roues",
+            "unité"
+          ],
+          "rows": [
+            40,
+            221,
+            404,
+            607,
+            808
+          ]
+        },
+        {
+          "key": [
+            "carburateur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            41,
+            222,
+            405,
+            608,
+            809
+          ]
+        },
+        {
+          "key": [
+            "carburateur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            42,
+            223,
+            406,
+            609,
+            810
+          ]
+        },
+        {
+          "key": [
+            "commande essuie-glace",
+            "unité"
+          ],
+          "rows": [
+            43,
+            224,
+            407,
+            610,
+            811
+          ]
+        },
+        {
+          "key": [
+            "compresseur climatiseur",
+            "unité"
+          ],
+          "rows": [
+            44,
+            226,
+            409,
+            612,
+            813
+          ]
+        },
+        {
+          "key": [
+            "condensateur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            45,
+            227,
+            411,
+            614,
+            815
+          ]
+        },
+        {
+          "key": [
+            "coussinet standart adaptable.",
+            "unité"
+          ],
+          "rows": [
+            46,
+            412,
+            615,
+            816
+          ]
+        },
+        {
+          "key": [
+            "coussinet standart d'origine.",
+            "unité"
+          ],
+          "rows": [
+            47,
+            413,
+            616,
+            817
+          ]
+        },
+        {
+          "key": [
+            "crémaillère de direction",
+            "unité"
+          ],
+          "rows": [
+            48,
+            228,
+            414,
+            617,
+            818
+          ]
+        },
+        {
+          "key": [
+            "croisions de cardan, adaptable",
+            "unité"
+          ],
+          "rows": [
+            49,
+            229,
+            415,
+            618,
+            819
+          ]
+        },
+        {
+          "key": [
+            "croisions de cardan, d'origine",
+            "unité"
+          ],
+          "rows": [
+            50,
+            230,
+            416,
+            619,
+            820
+          ]
+        },
+        {
+          "key": [
+            "cylindre de roue ou étriers , adaptable",
+            "unité"
+          ],
+          "rows": [
+            51,
+            231,
+            417,
+            620,
+            821
+          ]
+        },
+        {
+          "key": [
+            "cylindre de roue ou étriers , d'origine",
+            "unité"
+          ],
+          "rows": [
+            52,
+            232,
+            418,
+            621,
+            822
+          ]
+        },
+        {
+          "key": [
+            "cylindre émetteur embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            53,
+            233,
+            419,
+            823
+          ]
+        },
+        {
+          "key": [
+            "cylindre émetteur embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            54,
+            234,
+            420,
+            622,
+            824
+          ]
+        },
+        {
+          "key": [
+            "cylindre récepteur embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            55,
+            235,
+            421,
+            623,
+            825
+          ]
+        },
+        {
+          "key": [
+            "cylindre récepteur embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            56,
+            236,
+            422,
+            624,
+            826
+          ]
+        },
+        {
+          "key": [
+            "delco",
+            "unité"
+          ],
+          "rows": [
+            57,
+            237,
+            423,
+            625,
+            827
+          ]
+        },
+        {
+          "key": [
+            "démarreur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            58,
+            238,
+            424,
+            626,
+            828
+          ]
+        },
+        {
+          "key": [
+            "démarreur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            59,
+            239,
+            425,
+            627,
+            829
+          ]
+        },
+        {
+          "key": [
+            "dynamo",
+            "unité"
+          ],
+          "rows": [
+            60,
+            241,
+            427,
+            629,
+            831
+          ]
+        },
+        {
+          "key": [
+            "feu anti-brouillage",
+            "unité"
+          ],
+          "rows": [
+            61,
+            242,
+            428,
+            630,
+            832
+          ]
+        },
+        {
+          "key": [
+            "feu arrière complet (gauche/droite) , adaptable",
+            "unité"
+          ],
+          "rows": [
+            62,
+            243,
+            429,
+            631,
+            833
+          ]
+        },
+        {
+          "key": [
+            "feu avant complet (gauche droite) , adaptable",
+            "unité"
+          ],
+          "rows": [
+            63,
+            244,
+            430,
+            834
+          ]
+        },
+        {
+          "key": [
+            "feu clignotant arrière gauche/droite , adaptable",
+            "unité"
+          ],
+          "rows": [
+            64,
+            245,
+            431,
+            632,
+            835
+          ]
+        },
+        {
+          "key": [
+            "feu clignotant avant gauche/droite , adaptable",
+            "unité"
+          ],
+          "rows": [
+            65,
+            246,
+            432,
+            633,
+            836
+          ]
+        },
+        {
+          "key": [
+            "filtre à air , adaptable",
+            "unité"
+          ],
+          "rows": [
+            66,
+            247,
+            433,
+            634,
+            837
+          ]
+        },
+        {
+          "key": [
+            "filtre à air , d'origine",
+            "unité"
+          ],
+          "rows": [
+            67,
+            248,
+            434,
+            635,
+            838
+          ]
+        },
+        {
+          "key": [
+            "filtre à gasoil original",
+            "unité"
+          ],
+          "rows": [
+            68,
+            435,
+            636,
+            839
+          ]
+        },
+        {
+          "key": [
+            "filtre à huile original",
+            "unité"
+          ],
+          "rows": [
+            69,
+            436,
+            637,
+            840
+          ]
+        },
+        {
+          "key": [
+            "filtre déshydrater , adaptable",
+            "unité"
+          ],
+          "rows": [
+            70,
+            249,
+            437,
+            638,
+            841
+          ]
+        },
+        {
+          "key": [
+            "filtre déshydrater , d'origine",
+            "unité"
+          ],
+          "rows": [
+            71,
+            250,
+            438,
+            639,
+            842
+          ]
+        },
+        {
+          "key": [
+            "fuisible gro",
+            "unité"
+          ],
+          "rows": [
+            72,
+            251,
+            439,
+            843
+          ]
+        },
+        {
+          "key": [
+            "fuisible petit",
+            "unité"
+          ],
+          "rows": [
+            73,
+            252,
+            440,
+            640,
+            844
+          ]
+        },
+        {
+          "key": [
+            "garniture complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            74,
+            253,
+            441,
+            845
+          ]
+        },
+        {
+          "key": [
+            "garniture complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            75,
+            254,
+            442,
+            641,
+            846
+          ]
+        },
+        {
+          "key": [
+            "godes cardant , adaptable",
+            "unité"
+          ],
+          "rows": [
+            76,
+            255,
+            443,
+            642,
+            847
+          ]
+        },
+        {
+          "key": [
+            "godes cardant , d'origine",
+            "unité"
+          ],
+          "rows": [
+            77,
+            256,
+            444,
+            643,
+            848
+          ]
+        },
+        {
+          "key": [
+            "injecteur allumage",
+            "unité"
+          ],
+          "rows": [
+            78,
+            257,
+            445,
+            849
+          ]
+        },
+        {
+          "key": [
+            "jante , adaptable",
+            "unité"
+          ],
+          "rows": [
+            79,
+            446,
+            644,
+            850
+          ]
+        },
+        {
+          "key": [
+            "jeu d'amortisseur avant et arrière véhicule 4x4, adaptable",
+            "unité"
+          ],
+          "rows": [
+            80,
+            259,
+            448,
+            646,
+            852
+          ]
+        },
+        {
+          "key": [
+            "jeu d'amortisseur avant et arrière véhicule 4x4, origine",
+            "unité"
+          ],
+          "rows": [
+            81,
+            260,
+            449,
+            647,
+            853
+          ]
+        },
+        {
+          "key": [
+            "lame maitresse av , adaptable",
+            "unité"
+          ],
+          "rows": [
+            82,
+            261,
+            450,
+            648,
+            854
+          ]
+        },
+        {
+          "key": [
+            "lame maitresse av , d'origine",
+            "unité"
+          ],
+          "rows": [
+            83,
+            262,
+            451,
+            649,
+            855
+          ]
+        },
+        {
+          "key": [
+            "machine souleveur de vitre",
+            "unité"
+          ],
+          "rows": [
+            84,
+            263,
+            452,
+            650,
+            856
+          ]
+        },
+        {
+          "key": [
+            "maître-cylindre de frein , adaptable",
+            "unité"
+          ],
+          "rows": [
+            85,
+            264,
+            453,
+            651,
+            857
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de cardan , adaptable",
+            "unité"
+          ],
+          "rows": [
+            86,
+            266,
+            455,
+            653,
+            859
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de cardan , d'origine",
+            "unité"
+          ],
+          "rows": [
+            87,
+            267,
+            456,
+            654,
+            860
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de crémaillère , adaptable",
+            "unité"
+          ],
+          "rows": [
+            88,
+            268,
+            457,
+            655,
+            861
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de crémaillère , d'origine",
+            "unité"
+          ],
+          "rows": [
+            89,
+            269,
+            458,
+            656,
+            862
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de pompe de direction , adaptable",
+            "unité"
+          ],
+          "rows": [
+            90,
+            270,
+            459,
+            657,
+            863
+          ]
+        },
+        {
+          "key": [
+            "nécessaire de pompe de direction , d'origine",
+            "unité"
+          ],
+          "rows": [
+            91,
+            460,
+            658,
+            864
+          ]
+        },
+        {
+          "key": [
+            "para buffes arrière complet",
+            "unité"
+          ],
+          "rows": [
+            92,
+            271,
+            461,
+            659,
+            865
+          ]
+        },
+        {
+          "key": [
+            "para buffes avant complet",
+            "unité"
+          ],
+          "rows": [
+            93,
+            272,
+            462,
+            660,
+            866
+          ]
+        },
+        {
+          "key": [
+            "para-choc , adaptable",
+            "unité"
+          ],
+          "rows": [
+            94,
+            273,
+            463,
+            661,
+            867
+          ]
+        },
+        {
+          "key": [
+            "para-choc , d'origine",
+            "unité"
+          ],
+          "rows": [
+            95,
+            274,
+            464,
+            662,
+            868
+          ]
+        },
+        {
+          "key": [
+            "pare brise , adaptable",
+            "unité"
+          ],
+          "rows": [
+            96,
+            275,
+            465,
+            663,
+            869
+          ]
+        },
+        {
+          "key": [
+            "pare brise , d'origine",
+            "unité"
+          ],
+          "rows": [
+            97,
+            276,
+            466,
+            664,
+            870
+          ]
+        },
+        {
+          "key": [
+            "petite silencieuse , adaptable",
+            "unité"
+          ],
+          "rows": [
+            98,
+            277,
+            469,
+            666,
+            873
+          ]
+        },
+        {
+          "key": [
+            "phare rond complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            99,
+            278,
+            471,
+            668,
+            875
+          ]
+        },
+        {
+          "key": [
+            "phare rond complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            100,
+            279,
+            472,
+            669,
+            876
+          ]
+        },
+        {
+          "key": [
+            "pistolet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            101,
+            280,
+            473,
+            670,
+            877
+          ]
+        },
+        {
+          "key": [
+            "pistolet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            102,
+            474,
+            671,
+            878
+          ]
+        },
+        {
+          "key": [
+            "plateau d'embrayage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            103,
+            281,
+            475,
+            672,
+            879
+          ]
+        },
+        {
+          "key": [
+            "plateau d'embrayage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            104,
+            282,
+            476,
+            673,
+            880
+          ]
+        },
+        {
+          "key": [
+            "pochette de joint complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            105,
+            283,
+            477,
+            674,
+            881
+          ]
+        },
+        {
+          "key": [
+            "pochette de joint complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            106,
+            284,
+            478,
+            675,
+            882
+          ]
+        },
+        {
+          "key": [
+            "pochette de joints de la pompe d'injection , adaptable",
+            "unité"
+          ],
+          "rows": [
+            107,
+            285,
+            479,
+            676,
+            883
+          ]
+        },
+        {
+          "key": [
+            "pochette de joints de la pompe d'injection , d'origine",
+            "unité"
+          ],
+          "rows": [
+            108,
+            286,
+            480,
+            677,
+            884
+          ]
+        },
+        {
+          "key": [
+            "pochette de la pompe à main, adaptable",
+            "unité"
+          ],
+          "rows": [
+            109,
+            287,
+            481,
+            678,
+            885
+          ]
+        },
+        {
+          "key": [
+            "pochette de la pompe à main, d'origine",
+            "unité"
+          ],
+          "rows": [
+            110,
+            288,
+            482,
+            679,
+            886
+          ]
+        },
+        {
+          "key": [
+            "poignet de pompe à huile , adaptable",
+            "unité"
+          ],
+          "rows": [
+            111,
+            289,
+            483,
+            680,
+            887
+          ]
+        },
+        {
+          "key": [
+            "poignet de pompe à huile , d'origine",
+            "unité"
+          ],
+          "rows": [
+            112,
+            290,
+            484,
+            681,
+            888
+          ]
+        },
+        {
+          "key": [
+            "pôles plates 4,5 vts , adaptable",
+            "unité"
+          ],
+          "rows": [
+            113,
+            291,
+            485,
+            682,
+            889
+          ]
+        },
+        {
+          "key": [
+            "pompe d'amorçage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            114,
+            293,
+            488,
+            685,
+            892
+          ]
+        },
+        {
+          "key": [
+            "pompe de direction , adaptable",
+            "unité"
+          ],
+          "rows": [
+            115,
+            294,
+            489,
+            686,
+            893
+          ]
+        },
+        {
+          "key": [
+            "pompe de direction , d'origine",
+            "unité"
+          ],
+          "rows": [
+            116,
+            490,
+            687,
+            894
+          ]
+        },
+        {
+          "key": [
+            "pompe électrique véhicule 4x4, adaptable",
+            "unité"
+          ],
+          "rows": [
+            117,
+            296,
+            492,
+            689,
+            896
+          ]
+        },
+        {
+          "key": [
+            "pré filtre à gasoil , adaptable",
+            "unité"
+          ],
+          "rows": [
+            118,
+            298,
+            494,
+            691,
+            898
+          ]
+        },
+        {
+          "key": [
+            "pré filtre à gasoil , d'origine",
+            "unité"
+          ],
+          "rows": [
+            119,
+            495,
+            692,
+            899
+          ]
+        },
+        {
+          "key": [
+            "prefitres , adaptable",
+            "unité"
+          ],
+          "rows": [
+            120,
+            299,
+            496,
+            693,
+            900
+          ]
+        },
+        {
+          "key": [
+            "prefitres , d'origine",
+            "unité"
+          ],
+          "rows": [
+            121,
+            694,
+            901
+          ]
+        },
+        {
+          "key": [
+            "raccord de refoulement de gaz climatisé , adaptable",
+            "unité"
+          ],
+          "rows": [
+            122,
+            300,
+            497,
+            695,
+            902
+          ]
+        },
+        {
+          "key": [
+            "radiateur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            123,
+            302,
+            499,
+            697,
+            904
+          ]
+        },
+        {
+          "key": [
+            "radiateur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            124,
+            303,
+            500,
+            698,
+            905
+          ]
+        },
+        {
+          "key": [
+            "relais , adaptable",
+            "unité"
+          ],
+          "rows": [
+            125,
+            304,
+            501,
+            699,
+            906
+          ]
+        },
+        {
+          "key": [
+            "relais , d'origine",
+            "unité"
+          ],
+          "rows": [
+            126,
+            502,
+            700,
+            907
+          ]
+        },
+        {
+          "key": [
+            "relais de demareur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            127,
+            305,
+            503,
+            701,
+            908
+          ]
+        },
+        {
+          "key": [
+            "relais de demareur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            128,
+            504,
+            702,
+            909
+          ]
+        },
+        {
+          "key": [
+            "relais de phare , adaptable",
+            "unité"
+          ],
+          "rows": [
+            129,
+            306,
+            505,
+            703,
+            910
+          ]
+        },
+        {
+          "key": [
+            "relais de phare , d'origine",
+            "unité"
+          ],
+          "rows": [
+            130,
+            506,
+            704,
+            911
+          ]
+        },
+        {
+          "key": [
+            "relais de préchauffage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            131,
+            307,
+            507,
+            705,
+            912
+          ]
+        },
+        {
+          "key": [
+            "relais de préchauffage , d'origine",
+            "unité"
+          ],
+          "rows": [
+            132,
+            308,
+            508,
+            706,
+            913
+          ]
+        },
+        {
+          "key": [
+            "resistance de ventilateur",
+            "unité"
+          ],
+          "rows": [
+            133,
+            309,
+            509,
+            707,
+            914
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur av/ ar , d'origine",
+            "unité"
+          ],
+          "rows": [
+            134,
+            311,
+            511,
+            709,
+            916
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            135,
+            312,
+            512,
+            710,
+            917
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur complet , d'origine",
+            "unité"
+          ],
+          "rows": [
+            136,
+            313,
+            513,
+            711,
+            918
+          ]
+        },
+        {
+          "key": [
+            "rotule barre d'accouplement , d'origine",
+            "unité"
+          ],
+          "rows": [
+            137,
+            315,
+            515,
+            713,
+            920
+          ]
+        },
+        {
+          "key": [
+            "rotule inférieur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            138,
+            316,
+            516,
+            714,
+            921
+          ]
+        },
+        {
+          "key": [
+            "rotule inférieur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            139,
+            317,
+            517,
+            715,
+            922
+          ]
+        },
+        {
+          "key": [
+            "rotule supérieur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            140,
+            318,
+            518,
+            716,
+            923
+          ]
+        },
+        {
+          "key": [
+            "rotule supérieur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            141,
+            319,
+            519,
+            717,
+            924
+          ]
+        },
+        {
+          "key": [
+            "rouleau magnétique pour 6307 , adaptable",
+            "unité"
+          ],
+          "rows": [
+            142,
+            320,
+            520,
+            718,
+            925
+          ]
+        },
+        {
+          "key": [
+            "roulement arbre arrière , adaptable",
+            "unité"
+          ],
+          "rows": [
+            143,
+            322,
+            522,
+            720,
+            927
+          ]
+        },
+        {
+          "key": [
+            "roulement arbre arrière , d'origine",
+            "unité"
+          ],
+          "rows": [
+            144,
+            721,
+            928
+          ]
+        },
+        {
+          "key": [
+            "roulement avec courroie , adaptable",
+            "unité"
+          ],
+          "rows": [
+            145,
+            323,
+            523,
+            722,
+            929
+          ]
+        },
+        {
+          "key": [
+            "roulement avec courroie , d'origine",
+            "unité"
+          ],
+          "rows": [
+            146,
+            324,
+            524,
+            723,
+            930
+          ]
+        },
+        {
+          "key": [
+            "roulement central , adaptable",
+            "unité"
+          ],
+          "rows": [
+            147,
+            525,
+            724,
+            931
+          ]
+        },
+        {
+          "key": [
+            "roulement central , d'origine",
+            "unité"
+          ],
+          "rows": [
+            148,
+            325,
+            526,
+            725,
+            932
+          ]
+        },
+        {
+          "key": [
+            "roulement de piket , adaptable",
+            "unité"
+          ],
+          "rows": [
+            149,
+            326,
+            527,
+            726,
+            933
+          ]
+        },
+        {
+          "key": [
+            "roulement de piket , d'origine",
+            "unité"
+          ],
+          "rows": [
+            150,
+            327,
+            528,
+            727
+          ]
+        },
+        {
+          "key": [
+            "roulement de pivot , adaptable",
+            "unité"
+          ],
+          "rows": [
+            151,
+            328,
+            529,
+            728,
+            934
+          ]
+        },
+        {
+          "key": [
+            "roulement de pivot , d'origine",
+            "unité"
+          ],
+          "rows": [
+            152,
+            530,
+            729,
+            935
+          ]
+        },
+        {
+          "key": [
+            "roulement moyeu av / ar , adaptable",
+            "unité"
+          ],
+          "rows": [
+            153,
+            329,
+            531,
+            730,
+            936
+          ]
+        },
+        {
+          "key": [
+            "roulement moyeu av / ar , d'origine",
+            "unité"
+          ],
+          "rows": [
+            154,
+            532,
+            731,
+            937
+          ]
+        },
+        {
+          "key": [
+            "roulement pignon attaque , adaptable",
+            "unité"
+          ],
+          "rows": [
+            155,
+            330,
+            533,
+            732,
+            938
+          ]
+        },
+        {
+          "key": [
+            "roulement pignon attaque , d'origine",
+            "unité"
+          ],
+          "rows": [
+            156,
+            534,
+            733,
+            939
+          ]
+        },
+        {
+          "key": [
+            "roulement tendeur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            157,
+            331,
+            535,
+            734,
+            940
+          ]
+        },
+        {
+          "key": [
+            "segment, adaptable",
+            "unité"
+          ],
+          "rows": [
+            158,
+            333,
+            537,
+            736,
+            942
+          ]
+        },
+        {
+          "key": [
+            "segment, d'origine",
+            "unité"
+          ],
+          "rows": [
+            159,
+            334,
+            538,
+            737,
+            943
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de bras av / ar , d'origine",
+            "unité"
+          ],
+          "rows": [
+            160,
+            337,
+            542,
+            741,
+            947
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de palier , adaptable",
+            "unité"
+          ],
+          "rows": [
+            161,
+            338,
+            543,
+            742,
+            948
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de palier , d'origine",
+            "unité"
+          ],
+          "rows": [
+            162,
+            339,
+            544,
+            743,
+            949
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de ressort avant , adaptable",
+            "unité"
+          ],
+          "rows": [
+            163,
+            340,
+            545,
+            744,
+            950
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de ressort avant , d'origine",
+            "unité"
+          ],
+          "rows": [
+            164,
+            341,
+            546,
+            745,
+            951
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de tuyau , adaptable",
+            "unité"
+          ],
+          "rows": [
+            165,
+            342,
+            547,
+            746,
+            952
+          ]
+        },
+        {
+          "key": [
+            "silentbloc inférieur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            166,
+            344,
+            549,
+            748,
+            954
+          ]
+        },
+        {
+          "key": [
+            "silicone , adaptable",
+            "unité"
+          ],
+          "rows": [
+            167,
+            346,
+            750,
+            956
+          ]
+        },
+        {
+          "key": [
+            "silicone , d'origine",
+            "unité"
+          ],
+          "rows": [
+            168,
+            347,
+            551,
+            751,
+            957
+          ]
+        },
+        {
+          "key": [
+            "sillent barre stabilisatrice , adaptable",
+            "unité"
+          ],
+          "rows": [
+            169,
+            348,
+            552,
+            752,
+            958
+          ]
+        },
+        {
+          "key": [
+            "sillent barre stabilisatrice , d'origine",
+            "unité"
+          ],
+          "rows": [
+            170,
+            349,
+            553,
+            753,
+            959
+          ]
+        },
+        {
+          "key": [
+            "sondes de température , adaptable",
+            "unité"
+          ],
+          "rows": [
+            171,
+            350,
+            554,
+            754,
+            960
+          ]
+        },
+        {
+          "key": [
+            "sondes de température , d'origine",
+            "unité"
+          ],
+          "rows": [
+            172,
+            351,
+            555,
+            755,
+            961
+          ]
+        },
+        {
+          "key": [
+            "soufflets de cardan , adaptable",
+            "unité"
+          ],
+          "rows": [
+            173,
+            352,
+            556,
+            756,
+            962
+          ]
+        },
+        {
+          "key": [
+            "soufflets de cardan , d'origine",
+            "unité"
+          ],
+          "rows": [
+            174,
+            353,
+            557,
+            757,
+            963
+          ]
+        },
+        {
+          "key": [
+            "soupapes , adaptable",
+            "unité"
+          ],
+          "rows": [
+            175,
+            354,
+            558,
+            758,
+            964
+          ]
+        },
+        {
+          "key": [
+            "soupapes , d'origine",
+            "unité"
+          ],
+          "rows": [
+            176,
+            355,
+            559,
+            759,
+            965
+          ]
+        },
+        {
+          "key": [
+            "support de phare droit et gauche , adaptable",
+            "unité"
+          ],
+          "rows": [
+            177,
+            356,
+            560,
+            760,
+            966
+          ]
+        },
+        {
+          "key": [
+            "support de phare droit et gauche , d'origine",
+            "unité"
+          ],
+          "rows": [
+            178,
+            357,
+            561,
+            761,
+            967
+          ]
+        },
+        {
+          "key": [
+            "tête hydraulique de la pompe d'injection , adaptable",
+            "unité"
+          ],
+          "rows": [
+            179,
+            358,
+            562,
+            762,
+            968
+          ]
+        },
+        {
+          "key": [
+            "tête hydraulique de la pompe d'injection , d'origine",
+            "unité"
+          ],
+          "rows": [
+            180,
+            359,
+            563,
+            763,
+            969
+          ]
+        },
+        {
+          "key": [
+            "tubes de colle carter , adaptable",
+            "unité"
+          ],
+          "rows": [
+            181,
+            360,
+            564,
+            764,
+            970
+          ]
+        },
+        {
+          "key": [
+            "tubes de colle carter , d'origine",
+            "unité"
+          ],
+          "rows": [
+            182,
+            361,
+            565,
+            765,
+            971
+          ]
+        },
+        {
+          "key": [
+            "ventilateur radiateur",
+            "unité"
+          ],
+          "rows": [
+            183,
+            363,
+            767,
+            973
+          ]
+        },
+        {
+          "key": [
+            "vilebrequin , adaptable",
+            "unité"
+          ],
+          "rows": [
+            184,
+            364,
+            567,
+            768,
+            974
+          ]
+        },
+        {
+          "key": [
+            "vilebrequin , d'origine",
+            "unité"
+          ],
+          "rows": [
+            185,
+            365,
+            568,
+            769,
+            975
+          ]
+        },
+        {
+          "key": [
+            "vis platiné , adaptable",
+            "unité"
+          ],
+          "rows": [
+            186,
+            366,
+            569,
+            770,
+            976
+          ]
+        },
+        {
+          "key": [
+            "vis platiné , d'origine",
+            "unité"
+          ],
+          "rows": [
+            187,
+            367,
+            570,
+            771,
+            977
+          ]
+        },
+        {
+          "key": [
+            "antibruillards pour les phares",
+            "unité"
+          ],
+          "rows": [
+            195,
+            375,
+            578,
+            779
+          ]
+        },
+        {
+          "key": [
+            "appareil essuie-glace avant",
+            "unité"
+          ],
+          "rows": [
+            199,
+            379,
+            582,
+            783
+          ]
+        },
+        {
+          "key": [
+            "boîte carona de transport , d'origine",
+            "unité"
+          ],
+          "rows": [
+            207,
+            388,
+            591,
+            792,
+            998
+          ]
+        },
+        {
+          "key": [
+            "cabine complet , adaptable",
+            "unité"
+          ],
+          "rows": [
+            218,
+            401,
+            604,
+            805
+          ]
+        },
+        {
+          "key": [
+            "capteur de moteur",
+            "unité"
+          ],
+          "rows": [
+            220,
+            403,
+            606,
+            807
+          ]
+        },
+        {
+          "key": [
+            "commande phare",
+            "unité"
+          ],
+          "rows": [
+            225,
+            408,
+            611,
+            812
+          ]
+        },
+        {
+          "key": [
+            "dossiers avant et arriere",
+            "unité"
+          ],
+          "rows": [
+            240,
+            426,
+            628,
+            830
+          ]
+        },
+        {
+          "key": [
+            "jante , d'origine",
+            "unité"
+          ],
+          "rows": [
+            258,
+            447,
+            645,
+            851
+          ]
+        },
+        {
+          "key": [
+            "maître-cylindre de frein , d'origine",
+            "unité"
+          ],
+          "rows": [
+            265,
+            454,
+            652,
+            858
+          ]
+        },
+        {
+          "key": [
+            "pompe d'amorçage , adaptable",
+            "unité"
+          ],
+          "rows": [
+            292,
+            487,
+            684,
+            891
+          ]
+        },
+        {
+          "key": [
+            "pompe de direction électrique",
+            "unité"
+          ],
+          "rows": [
+            295,
+            491,
+            688,
+            895
+          ]
+        },
+        {
+          "key": [
+            "pompe électrique véhicule 4x4, origine",
+            "unité"
+          ],
+          "rows": [
+            297,
+            493,
+            690,
+            897
+          ]
+        },
+        {
+          "key": [
+            "raccord de refoulement de gaz climatisé , d'origine",
+            "unité"
+          ],
+          "rows": [
+            301,
+            498,
+            696,
+            903
+          ]
+        },
+        {
+          "key": [
+            "rétroviseur av/ ar , adaptable",
+            "unité"
+          ],
+          "rows": [
+            310,
+            510,
+            708,
+            915
+          ]
+        },
+        {
+          "key": [
+            "rotule barre d'accouplement , adaptable",
+            "unité"
+          ],
+          "rows": [
+            314,
+            514,
+            712,
+            919
+          ]
+        },
+        {
+          "key": [
+            "rouleau magnétique pour 6307 , d'origine",
+            "unité"
+          ],
+          "rows": [
+            321,
+            521,
+            719,
+            926
+          ]
+        },
+        {
+          "key": [
+            "roulement tendeur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            332,
+            536,
+            735,
+            941
+          ]
+        },
+        {
+          "key": [
+            "silentbloc court , adaptable",
+            "unité"
+          ],
+          "rows": [
+            335,
+            539,
+            738,
+            944
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de bras av / ar , adaptable",
+            "unité"
+          ],
+          "rows": [
+            336,
+            541,
+            740,
+            946
+          ]
+        },
+        {
+          "key": [
+            "silentbloc de tuyau , d'origine",
+            "unité"
+          ],
+          "rows": [
+            343,
+            548,
+            747,
+            953
+          ]
+        },
+        {
+          "key": [
+            "silentbloc inférieur , d'origine",
+            "unité"
+          ],
+          "rows": [
+            345,
+            550,
+            749,
+            955
+          ]
+        },
+        {
+          "key": [
+            "ventilateur evaporisateur",
+            "unité"
+          ],
+          "rows": [
+            362,
+            566,
+            766,
+            972
+          ]
+        },
+        {
+          "key": [
+            "condensateur , adaptable",
+            "unité"
+          ],
+          "rows": [
+            410,
+            613,
+            814
+          ]
+        },
+        {
+          "key": [
+            "petit cardon , adaptable",
+            "unité"
+          ],
+          "rows": [
+            467,
+            871
+          ]
+        },
+        {
+          "key": [
+            "petit cardon , d'origine",
+            "unité"
+          ],
+          "rows": [
+            468,
+            665,
+            872
+          ]
+        },
+        {
+          "key": [
+            "petite silencieuse , d'origine",
+            "unité"
+          ],
+          "rows": [
+            470,
+            667,
+            874
+          ]
+        },
+        {
+          "key": [
+            "pôles plates 4,5 vts , d'origine",
+            "unité"
+          ],
+          "rows": [
+            486,
+            683,
+            890
+          ]
+        },
+        {
+          "key": [
+            "silentbloc court , d'origine",
+            "unité"
+          ],
+          "rows": [
+            540,
+            739,
+            945
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   5:   MATERIEL  ROULANT, PIECES, CARBURANT ET HUILES",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 5.3 :  Pièces pour  véhicule  léger Berline/Break",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.4Bko",
+      "rows": 48,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 36,
+      "structural_or_other": 10,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 108
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "tôlerie complet",
+            "le service"
+          ],
+          "rows": [
+            42,
+            46
+          ]
+        },
+        {
+          "key": [
+            "entretien complet",
+            "le service"
+          ],
+          "rows": [
+            43,
+            47
+          ]
+        },
+        {
+          "key": [
+            "vidange",
+            "le service"
+          ],
+          "rows": [
+            44,
+            48
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [
+        {
+          "designation": "huile 50 (essence)",
+          "units": [
+            "Bidon (4L)",
+            "Bidon (5L)"
+          ]
+        },
+        {
+          "designation": "huile 50 diesel",
+          "units": [
+            "Bidon (4L)",
+            "Bidon (5L)"
+          ]
+        },
+        {
+          "designation": "liquide refroidissant",
+          "units": [
+            "Bidon (1L)",
+            "Bidon (4L)"
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   5:   MATERIEL  ROULANT, PIECES, CARBURANT ET HUILES",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 5.4 : Carburants,Huiles et Autres",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.5 AUTO",
+      "rows": 144,
+      "columns": 256,
+      "merged_ranges": 12,
+      "hidden": 0,
+      "candidates": 127,
+      "structural_or_other": 13,
+      "blank_rows": 4,
+      "missing": {
+        "group": 127,
+        "code": 127,
+        "unit": 127
+      },
+      "price_types": {
+        "float": 381
+      },
+      "anomalies": [],
+      "notes": [
+        {
+          "row": 144,
+          "cells": [
+            "NB: * prix 2020",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      ],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "land cruiser pick-up/hard top — land cruiser hard top 4dstd diesel ac/rc/da",
+            ""
+          ],
+          "rows": [
+            22,
+            23
+          ]
+        },
+        {
+          "key": [
+            "pick up — l200 4x4 sc 2.5d5mt",
+            ""
+          ],
+          "rows": [
+            48,
+            92
+          ]
+        },
+        {
+          "key": [
+            "pick up — l200 4x4 dc 2.5 5mt",
+            ""
+          ],
+          "rows": [
+            49,
+            93
+          ]
+        },
+        {
+          "key": [
+            "pick up — l200 4x4 dc gls 2,4d 6mt",
+            ""
+          ],
+          "rows": [
+            50,
+            94
+          ]
+        },
+        {
+          "key": [
+            "pick up — l200 4x4 dc gls 2.4d 6at",
+            ""
+          ],
+          "rows": [
+            51,
+            95
+          ]
+        },
+        {
+          "key": [
+            "minibus — rosa/34 places",
+            ""
+          ],
+          "rows": [
+            52,
+            96
+          ]
+        },
+        {
+          "key": [
+            "suv — mitsubishi asx 4x2 glx 2.05mt",
+            ""
+          ],
+          "rows": [
+            53,
+            97
+          ]
+        },
+        {
+          "key": [
+            "suv — mitsubishi asx 4x4 gls 2.0 bva",
+            ""
+          ],
+          "rows": [
+            54,
+            98
+          ]
+        },
+        {
+          "key": [
+            "suv — xpanter 4x2 1.5 5mt",
+            ""
+          ],
+          "rows": [
+            55,
+            99
+          ]
+        },
+        {
+          "key": [
+            "suv — xpanter 4x2 1.5 4 at",
+            ""
+          ],
+          "rows": [
+            56,
+            100
+          ]
+        },
+        {
+          "key": [
+            "suv — mitsubishi eclipse cross 4x2 gls 2.0 bva",
+            ""
+          ],
+          "rows": [
+            57,
+            101
+          ]
+        },
+        {
+          "key": [
+            "suv — mitsubishi eclipse cross 4x4 gls 2.0 bva",
+            ""
+          ],
+          "rows": [
+            58,
+            102
+          ]
+        },
+        {
+          "key": [
+            "station wagon — mitsubishi pajero sport 4*4 2.5 td glx 5mt",
+            ""
+          ],
+          "rows": [
+            59,
+            103
+          ]
+        },
+        {
+          "key": [
+            "station wagon — mitsubishi pajero sport 2.5 td glx 5at",
+            ""
+          ],
+          "rows": [
+            60,
+            104
+          ]
+        },
+        {
+          "key": [
+            "station wagon — mitsubishi pajero sport 2.4 hp gls 8at",
+            ""
+          ],
+          "rows": [
+            61,
+            105
+          ]
+        },
+        {
+          "key": [
+            "station wagon — mitsubishi pajero gls sl 3.2 td gls",
+            ""
+          ],
+          "rows": [
+            62,
+            106
+          ]
+        },
+        {
+          "key": [
+            "station wagon — canter plateau",
+            ""
+          ],
+          "rows": [
+            63,
+            107
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [
+        {
+          "key": [
+            "",
+            "",
+            "PICK UP — L200 4x4 SC 2.5D5MT",
+            "",
+            "22864765.0",
+            "22864765.0",
+            "22864765.0"
+          ],
+          "rows": [
+            48,
+            92
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "PICK UP — L200 4x4 DC  2.5 5MT",
+            "",
+            "24425820.0",
+            "24425820.0",
+            "24425820.0"
+          ],
+          "rows": [
+            49,
+            93
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "PICK UP — L200 4x4 DC GLS 2,4D 6MT",
+            "",
+            "32210510.0",
+            "32210510.0",
+            "32210510.0"
+          ],
+          "rows": [
+            50,
+            94
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "PICK UP — L200 4x4 DC GLS  2.4D 6AT ",
+            "",
+            "36080485.0",
+            "36080485.0",
+            "36080485.0"
+          ],
+          "rows": [
+            51,
+            95
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "MINIBUS — ROSA/34 PLACES",
+            "",
+            "58352435.0",
+            "58352435.0",
+            "58352435.0"
+          ],
+          "rows": [
+            52,
+            96
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "SUV — MITSUBISHI ASX 4x2 GLX 2.05MT",
+            "",
+            "21315065.0",
+            "21315065.0",
+            "21315065.0"
+          ],
+          "rows": [
+            53,
+            97
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "SUV — MITSUBISHI ASX 4x4 GLS 2.0 BVA",
+            "",
+            "26759630.0",
+            "26759630.0",
+            "26759630.0"
+          ],
+          "rows": [
+            54,
+            98
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "SUV —  XPANTER  4x2 1.5 5MT",
+            "",
+            "18418405.0",
+            "18418405.0",
+            "18418405.0"
+          ],
+          "rows": [
+            55,
+            99
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "SUV —  XPANTER  4x2 1.5 4 AT",
+            "",
+            "20809845.0",
+            "20809845.0",
+            "20809845.0"
+          ],
+          "rows": [
+            56,
+            100
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "SUV — MITSUBISHI ECLIPSE CROSS 4x2 GLS 2.0 BVA",
+            "",
+            "28488385.0",
+            "28488385.0",
+            "28488385.0"
+          ],
+          "rows": [
+            57,
+            101
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "SUV — MITSUBISHI ECLIPSE CROSS 4x4 GLS 2.0 BVA",
+            "",
+            "30087470.0",
+            "30087470.0",
+            "30087470.0"
+          ],
+          "rows": [
+            58,
+            102
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "STATION WAGON — MITSUBISHI PAJERO SPORT 4*4 2.5 TD GLX 5MT",
+            "",
+            "33472950.0",
+            "33472950.0",
+            "33472950.0"
+          ],
+          "rows": [
+            59,
+            103
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "STATION WAGON — MITSUBISHI PAJERO SPORT 2.5 TD  GLX 5AT",
+            "",
+            "35288140.0",
+            "35288140.0",
+            "35288140.0"
+          ],
+          "rows": [
+            60,
+            104
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "STATION WAGON — MITSUBISHI PAJERO SPORT 2.4 HP  GLS 8AT",
+            "",
+            "40949800.0",
+            "40949800.0",
+            "40949800.0"
+          ],
+          "rows": [
+            61,
+            105
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "STATION WAGON — MITSUBISHI PAJERO GLS SL 3.2 TD GLS ",
+            "",
+            "45127615.0",
+            "45127615.0",
+            "45127615.0"
+          ],
+          "rows": [
+            62,
+            106
+          ]
+        },
+        {
+          "key": [
+            "",
+            "",
+            "STATION WAGON — CANTER PLATEAU ",
+            "",
+            "26023840.0",
+            "26023840.0",
+            "26023840.0"
+          ],
+          "rows": [
+            63,
+            107
+          ]
+        }
+      ],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   5:   MATERIEL  ROULANT, PIECES, CARBURANT ET HUILES",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 5,
+          "cells": [
+            "Sous - Groupe 5.5 : VEHICULES NEUFS",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "Désignation",
+            "Caracteristiques",
+            "Min",
+            "Moyenne",
+            "Max",
+            "",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6Serv.d'Ent. Bko",
+      "rows": 149,
+      "columns": 7,
+      "merged_ranges": 6,
+      "hidden": 0,
+      "candidates": 139,
+      "structural_or_other": 7,
+      "blank_rows": 3,
+      "missing": {},
+      "price_types": {
+        "float": 417
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [],
+      "exact_duplicate_rows": [],
+      "similar_designations": [
+        {
+          "designation": "savon liquide",
+          "units": [
+            "Flacon",
+            "Litre"
+          ]
+        },
+        {
+          "designation": "savon ménage gros morceau",
+          "units": [
+            "Carton de 16 Unités",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "savon ménage petit morceau",
+          "units": [
+            "Carton de 24 Unités",
+            "Unité"
+          ]
+        },
+        {
+          "designation": "engrais complexe coton (rouge, blanc, noir)",
+          "units": [
+            "100 kg",
+            "50 kg"
+          ]
+        },
+        {
+          "designation": "engrais dap sous forme de mil",
+          "units": [
+            "100 kg",
+            "50 kg"
+          ]
+        },
+        {
+          "designation": "engrais urée (blanc)",
+          "units": [
+            "100 kg",
+            "50 kg"
+          ]
+        },
+        {
+          "designation": "engrais npkdap di ammoninum de phosphate 50kg",
+          "units": [
+            "50 kg",
+            "51 kg"
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "     Groupe 6 : Services,  Produits d'entretien et Produits chimiques",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7.1 Prod. Pharma.Mali ",
+      "rows": 2684,
+      "columns": 8,
+      "merged_ranges": 6,
+      "hidden": 0,
+      "candidates": 2674,
+      "structural_or_other": 7,
+      "blank_rows": 3,
+      "missing": {},
+      "price_types": {
+        "float": 8022
+      },
+      "anomalies": [
+        {
+          "row": 21,
+          "kind": "price_order",
+          "values": [
+            7.0,
+            "1.14",
+            "ACIDE FOLIQUE CRE 5MG CP 5X20 ",
+            "Unité",
+            1595.0,
+            1600.0,
+            1595.0
+          ]
+        }
+      ],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "diclopar+ cp b/30",
+            "unité"
+          ],
+          "rows": [
+            824,
+            868
+          ]
+        },
+        {
+          "key": [
+            "diclowal 100mg suppo b/10",
+            "unité"
+          ],
+          "rows": [
+            825,
+            869
+          ]
+        },
+        {
+          "key": [
+            "diclowal 50mg cp/20",
+            "unité"
+          ],
+          "rows": [
+            826,
+            870
+          ]
+        },
+        {
+          "key": [
+            "dicynone 250mg amp inj b/4",
+            "unité"
+          ],
+          "rows": [
+            827,
+            871
+          ]
+        },
+        {
+          "key": [
+            "dicynone 500mg gel b/20",
+            "unité"
+          ],
+          "rows": [
+            828,
+            872
+          ]
+        },
+        {
+          "key": [
+            "difenasol cy fl/5ml 734",
+            "unité"
+          ],
+          "rows": [
+            829,
+            873
+          ]
+        },
+        {
+          "key": [
+            "diflammex 50mg b/40",
+            "unité"
+          ],
+          "rows": [
+            831,
+            875
+          ]
+        },
+        {
+          "key": [
+            "diflucan 150mg gelule b/1",
+            "unité"
+          ],
+          "rows": [
+            832,
+            876
+          ]
+        },
+        {
+          "key": [
+            "diflucan 150mg gelule b/4",
+            "unité"
+          ],
+          "rows": [
+            833,
+            877
+          ]
+        },
+        {
+          "key": [
+            "difrarel e cp b/24",
+            "unité"
+          ],
+          "rows": [
+            834,
+            878
+          ]
+        },
+        {
+          "key": [
+            "difrarel 100 cp b/20",
+            "unité"
+          ],
+          "rows": [
+            835,
+            879
+          ]
+        },
+        {
+          "key": [
+            "digoxine nati iv 0,50mg 2ml/6",
+            "unité"
+          ],
+          "rows": [
+            836,
+            880
+          ]
+        },
+        {
+          "key": [
+            "dihydan 100mg cp b/60",
+            "unité"
+          ],
+          "rows": [
+            837,
+            881
+          ]
+        },
+        {
+          "key": [
+            "dilatrane 100 lp gelu/30",
+            "unité"
+          ],
+          "rows": [
+            838,
+            882
+          ]
+        },
+        {
+          "key": [
+            "diltigesic 2% gel t/30g",
+            "unité"
+          ],
+          "rows": [
+            840,
+            884
+          ]
+        },
+        {
+          "key": [
+            "dimetane ss suc fl/200ml",
+            "unité"
+          ],
+          "rows": [
+            841,
+            885
+          ]
+        },
+        {
+          "key": [
+            "diprolene 0,05% pom t/15g",
+            "unité"
+          ],
+          "rows": [
+            844,
+            887
+          ]
+        },
+        {
+          "key": [
+            "diprosalic pom t/30g",
+            "unité"
+          ],
+          "rows": [
+            845,
+            888
+          ]
+        },
+        {
+          "key": [
+            "diprosone 0.05% pom t/30g",
+            "unité"
+          ],
+          "rows": [
+            847,
+            889
+          ]
+        },
+        {
+          "key": [
+            "diprostene susp inj ser b/1",
+            "unité"
+          ],
+          "rows": [
+            848,
+            890
+          ]
+        },
+        {
+          "key": [
+            "dislep 25mg b/20",
+            "unité"
+          ],
+          "rows": [
+            849,
+            891
+          ]
+        },
+        {
+          "key": [
+            "dislep 25mg inj b/6",
+            "unité"
+          ],
+          "rows": [
+            850,
+            892
+          ]
+        },
+        {
+          "key": [
+            "dismatex 4mg caps b/30",
+            "unité"
+          ],
+          "rows": [
+            851,
+            893
+          ]
+        },
+        {
+          "key": [
+            "distem cp b/50",
+            "unité"
+          ],
+          "rows": [
+            852,
+            894
+          ]
+        },
+        {
+          "key": [
+            "ditropan 5mg cp b/60",
+            "unité"
+          ],
+          "rows": [
+            853,
+            895
+          ]
+        },
+        {
+          "key": [
+            "dogmatil fort 200mg comp b/12",
+            "unité"
+          ],
+          "rows": [
+            854,
+            896
+          ]
+        },
+        {
+          "key": [
+            "dogmatil 50mg gelule b/30",
+            "unité"
+          ],
+          "rows": [
+            855,
+            897
+          ]
+        },
+        {
+          "key": [
+            "dolimex rhume cp b/10",
+            "unité"
+          ],
+          "rows": [
+            857,
+            898
+          ]
+        },
+        {
+          "key": [
+            "doliprane vit c eff cp/16 afr",
+            "unité"
+          ],
+          "rows": [
+            858,
+            899
+          ]
+        },
+        {
+          "key": [
+            "doliprane 1g comp b/8 839",
+            "unité"
+          ],
+          "rows": [
+            859,
+            900
+          ]
+        },
+        {
+          "key": [
+            "doliprane 1g comp eff b/8 858",
+            "unité"
+          ],
+          "rows": [
+            860,
+            901
+          ]
+        },
+        {
+          "key": [
+            "doliprane 100mg bb suppo b/10 858",
+            "unité"
+          ],
+          "rows": [
+            861,
+            902
+          ]
+        },
+        {
+          "key": [
+            "doliprane 100mg enf sach/12 943",
+            "unité"
+          ],
+          "rows": [
+            862,
+            903
+          ]
+        },
+        {
+          "key": [
+            "doliprane 150mg enf sach/12 943",
+            "unité"
+          ],
+          "rows": [
+            863,
+            904
+          ]
+        },
+        {
+          "key": [
+            "doliprane 150mg enf suppo b/10 858",
+            "unité"
+          ],
+          "rows": [
+            864,
+            905
+          ]
+        },
+        {
+          "key": [
+            "doliprane 2,4% sp fl/60ml 867",
+            "unité"
+          ],
+          "rows": [
+            865,
+            906
+          ]
+        },
+        {
+          "key": [
+            "doliprane 200mg enf sach/12 943",
+            "unité"
+          ],
+          "rows": [
+            867,
+            907
+          ]
+        },
+        {
+          "key": [
+            "orelox 200mg cp b/10",
+            "unité"
+          ],
+          "rows": [
+            1772,
+            1780
+          ]
+        },
+        {
+          "key": [
+            "accu chek activ bandelet b/50",
+            "unité"
+          ],
+          "rows": [
+            2478,
+            2479
+          ]
+        },
+        {
+          "key": [
+            "band platr cello 20cmx2m",
+            "unité"
+          ],
+          "rows": [
+            2490,
+            2491
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "Groupe 7 : Produits  Pharmaceutiques ",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "PRODUITS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8.1EquipemBureau. Bko",
+      "rows": 652,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 637,
+      "structural_or_other": 13,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 1911
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "téléphonique sam sum galaxy j7 prime",
+            "unité"
+          ],
+          "rows": [
+            221,
+            222
+          ]
+        },
+        {
+          "key": [
+            "groupe électrogène 66 kva (sdmo)",
+            "unité"
+          ],
+          "rows": [
+            647,
+            649
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   8:   EQUIPEMENTS",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 8.1 : Equipement de bureau",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8.2  équip Salon  Bko",
+      "rows": 22,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 12,
+      "structural_or_other": 8,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 36
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [
+        {
+          "key": [
+            "salon complet: mini salon",
+            "unité"
+          ],
+          "rows": [
+            15,
+            19
+          ]
+        },
+        {
+          "key": [
+            "salon complet: salon avec table",
+            "unité"
+          ],
+          "rows": [
+            16,
+            20
+          ]
+        },
+        {
+          "key": [
+            "salon complet: salon importé",
+            "unité"
+          ],
+          "rows": [
+            17,
+            21
+          ]
+        }
+      ],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   8:   EQUIPEMENTS",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 8.2 : Equipement de Salon",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8.3  ordinat Bko",
+      "rows": 50,
+      "columns": 7,
+      "merged_ranges": 7,
+      "hidden": 0,
+      "candidates": 40,
+      "structural_or_other": 8,
+      "blank_rows": 2,
+      "missing": {},
+      "price_types": {
+        "float": 120
+      },
+      "anomalies": [],
+      "notes": [],
+      "duplicate_keys": [],
+      "duplicate_designation_unit": [],
+      "exact_duplicate_rows": [],
+      "similar_designations": [],
+      "titles": [
+        {
+          "row": 1,
+          "cells": [
+            "PRIX DE VENTE AU DETAIL DE CERTAINS PRODUITS ( Année 2021 )",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "GROUPE   8:   EQUIPEMENTS",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Sous - Groupe 8.3 : Equipement de Ordinateurs-Portables et Tablettes",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 6,
+          "cells": [
+            "Codes",
+            "",
+            "DESIGNATIONS",
+            "Unité",
+            "Prix TTC, Bamako, 2021",
+            "",
+            ""
+          ]
+        },
+        {
+          "row": 7,
+          "cells": [
+            "",
+            "",
+            "",
+            "",
+            "Minimum",
+            "Moyen",
+            "Maximum"
+          ]
+        }
+      ]
+    }
+  ]
+}

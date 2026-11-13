@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { accountAccess } from "@/lib/permissions/account";
+import { SignOutButton } from "./sign-out";
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Mon compte",
+  robots: { index: false, follow: false },
+};
+export default async function AccountPage() {
+  const access = await accountAccess();
+  return (
+    <DashboardShell active="account" admin={access.canReviewImports}>
+      <main id="contenu" className="workspace-content">
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-primary">
+          Votre espace Atoutprix
+        </p>
+        <h1 className="text-3xl font-bold">Mon compte</h1>
+        {!access.authenticated ? (
+          <div className="mt-8 rounded-2xl border border-border p-6">
+            <p>Connectez-vous pour accéder à votre espace.</p>
+            <Link
+              className="mt-4 inline-block text-primary underline"
+              href="/connexion"
+            >
+              Se connecter par e-mail
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-8 space-y-6">
+            <p className="text-muted-foreground">
+              Votre connexion est active. Retrouvez les espaces auxquels votre
+              compte est autorisé.
+            </p>
+            <div className="grid gap-5 md:grid-cols-2">
+              <Link
+                className="rounded-2xl border border-border p-6 hover:border-primary"
+                href="/comparaison"
+              >
+                <h2 className="font-bold">Comparer les offres</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Choisissez votre destination et votre quantité.
+                </p>
+              </Link>
+              {access.canReviewImports && (
+                <Link
+                  className="rounded-2xl border border-teal-200 bg-teal-50 p-6"
+                  href="/admin"
+                >
+                  <h2 className="font-bold">Administration</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Examiner les imports
+                    {access.canPublishCatalog ? " et publier le catalogue" : ""}
+                    .
+                  </p>
+                </Link>
+              )}
+            </div>
+            <SignOutButton />
+          </div>
+        )}
+      </main>
+    </DashboardShell>
+  );
+}

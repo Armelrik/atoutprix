@@ -1,0 +1,82 @@
+// Fragment proposé : assembler avec scripts/check-order-schema.ts, sans modifier schema.prisma.
+model PurchaseOrder {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  buyerOrganizationId String? @db.Uuid
+  cityId String @db.Uuid
+  zoneId String @db.Uuid
+  idempotencyKey String @db.VarChar(120)
+  seedTag String? @db.VarChar(80)
+  status String @default("DRAFT") @db.VarChar(16)
+  currency String @default("XOF") @db.Char(3)
+  total Decimal @db.Decimal(20,0)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  buyer Organization? @relation("BuyerOrders",fields:[buyerOrganizationId],references:[id],onDelete:Restrict)
+  city City @relation(fields:[cityId],references:[id],onDelete:Restrict)
+  zone DeliveryZone @relation(fields:[zoneId,cityId],references:[id,cityId],onDelete:Restrict)
+  supplierOrders SupplierOrder[]
+  @@unique([userId,idempotencyKey])
+  @@index([userId,createdAt])
+  @@index([status,expiresAt])
+  @@index([seedTag])
+  @@index([buyerOrganizationId])
+  @@index([cityId])
+  @@index([zoneId,cityId])
+  @@map("purchase_orders")
+}
+model SupplierOrder {
+  id String @id @default(uuid()) @db.Uuid
+  orderId String @db.Uuid
+  organizationId String @db.Uuid
+  total Decimal @db.Decimal(20,0)
+  order PurchaseOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Restrict)
+  lines PurchaseOrderLine[]
+  @@unique([orderId,organizationId])
+  @@index([organizationId])
+  @@map("supplier_orders")
+}
+model PurchaseOrderLine {
+  id String @id @default(uuid()) @db.Uuid
+  supplierOrderId String @db.Uuid
+  offerId String @db.Uuid
+  productName String
+  variantLabel String
+  unit String
+  packSize Int
+  quantity Int
+  unitNet Decimal @db.Decimal(20,6)
+  taxRate Decimal @db.Decimal(9,6)
+  deliveryFixedNet Decimal @db.Decimal(20,6)
+  deliveryPerUnitNet Decimal @db.Decimal(20,6)
+  deliveryTaxRate Decimal @db.Decimal(9,6)
+  merchandiseNet Decimal @db.Decimal(20,0)
+  merchandiseTax Decimal @db.Decimal(20,0)
+  deliveryNet Decimal @db.Decimal(20,0)
+  deliveryTax Decimal @db.Decimal(20,0)
+  total Decimal @db.Decimal(20,0)
+  supplierOrder SupplierOrder @relation(fields:[supplierOrderId],references:[id],onDelete:Restrict)
+  offer SupplierOffer @relation(fields:[offerId],references:[id],onDelete:Restrict)
+  reservation StockReservation?
+  @@unique([supplierOrderId,offerId])
+  @@unique([id,offerId])
+  @@index([offerId])
+  @@map("purchase_order_lines")
+}
+model StockReservation {
+  id String @id @default(uuid()) @db.Uuid
+  lineId String @unique @db.Uuid
+  offerId String @db.Uuid
+  quantity Int
+  status String @default("ACTIVE") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  line PurchaseOrderLine @relation(fields:[lineId,offerId],references:[id,offerId],onDelete:Restrict)
+  inventory SupplierInventory @relation(fields:[offerId],references:[offerId],onDelete:Restrict)
+  @@unique([lineId,offerId])
+  @@index([offerId,status])
+  @@index([status,expiresAt])
+  @@map("stock_reservations")
+}
