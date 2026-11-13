@@ -102,3 +102,11 @@ Le lot informatique est toujours READY au contrôle de cette tranche, avec zéro
 ## Proposition commandes — 13 novembre 2026
 
 Quatre tables et leurs contraintes préparées dans `prisma/proposals/orders/`, hors des migrations exécutables : commande principale, sous-commandes fournisseur, snapshots de lignes et réservations. Aucun changement de production. Fragment Prisma validé par assemblage temporaire. Quatre tests PostgreSQL embarqués passent ; trois brouillons du seed Faker/XLS enregistrés puis réutilisés sans doublon uniquement en base isolée. Pas de paiement, checkout public, réservation de production ni expédition. Voir `orders-proposal.md` pour l’accord attendu et les limites avant utilisation commerciale.
+
+## Interface et préparation de publication — 13 novembre 2026
+
+L’accueil adopte un fond clair menthe/teal, une navigation arrondie et des cartes translucides autour du visuel existant. Un espace de travail commun avec navigation latérale équipe `/comparaison`, `/compte` et `/admin`. Le comparateur présente quatre indicateurs calculés sur les offres reçues : nombre, minimum livré, écart de prix et délai maximum le plus court. Aucun chiffre commercial inventé.
+
+Les quatre modèles de commandes approuvés figurent désormais dans le schéma principal et dans la migration `202611130001_orders`. L’ancienne proposition isDemo reste hors des migrations déployables. Les tests du seed utilisent une fixture autonome pour fonctionner sur GitHub sans les fichiers XLS privés ; la génération réelle continue d’utiliser les sources locales vérifiées.
+
+Validation locale : 111 tests réussis, 10 parcours navigateur réussis, lint et build réussis. Les tests navigateur disposent d’un port configurable et d’un dossier `.next-e2e` distinct, afin de conserver le serveur de développement ouvert. Contrôle visuel de l’accueil à 1280 px et vérification automatique du débordement mobile. La publication distante est suivie dans `deployment.md`.
