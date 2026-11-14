@@ -116,3 +116,7 @@ Validation locale : 111 tests réussis, 10 parcours navigateur réussis, lint et
 Diagnostic en production : la recherche simple retourne les références publiées, mais cherchait une expression contiguë uniquement dans le titre. Le catalogue et le comparateur utilisent maintenant chaque mot séparément dans le titre ou la description publique. Le formulaire affiche le nombre de références et propose des cartes de sélection. Les villes/zones vides et le bouton de comparaison sont explicitement désactivés tant qu’aucune destination n’est disponible.
 
 L’API des destinations réelles retourne une liste vide : aucune ville/zone réelle n’est configurée. La liste des destinations effectivement desservies a été demandée à l’utilisateur ; aucune couverture de livraison n’est déduite des XLS historiques. Les destinations de démonstration restent séparées. Validation : 112 tests, lint, types, build et 10 parcours navigateur réussis.
+
+### Villes issues des XLS
+
+Sur demande de l’utilisateur, ajout audité des 15 villes présentes dans les bulletins : Bamako, Bougouni, Dioïla, Gao, Kayes, Kidal, Koulikoro, Koutiala, Ménaka, Mopti, Nioro, Ségou, Sikasso, Taoudéni et Tombouctou. Le script `scripts/import-xls-cities.ts` vérifie les empreintes des XLS et refuse les noms inconnus ou les rapprochements ambigus. Première exécution : 15 créations ; répétition : 0 création, 15 réutilisations. Aucune zone, offre ou couverture fournisseur inventée. Bamako est sélectionné au chargement du formulaire réel pour le Mali ; les autres pays et le mode démo restent indépendants.

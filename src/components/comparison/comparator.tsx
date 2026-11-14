@@ -113,6 +113,12 @@ export function Comparator({
         setOrganizations(account.organizations);
         setProducts(catalog.products);
         setCities(locations.cities);
+        if (country === "ML" && !demo) {
+          const bamako = (locations.cities as City[]).find(
+            (city) => city.name.toLocaleLowerCase("fr") === "bamako",
+          );
+          if (bamako) setValue("cityId", bamako.id);
+        }
         setConfigured(catalog.configured && locations.configured);
       } catch (e) {
         if (!abort.signal.aborted)
@@ -123,7 +129,7 @@ export function Comparator({
     }
     void load();
     return () => abort.abort();
-  }, [initialSearch, country, demo]);
+  }, [initialSearch, country, demo, setValue]);
   useEffect(() => {
     if (loading) return;
     const abort = new AbortController();
@@ -394,6 +400,15 @@ export function Comparator({
                       </option>
                     ))}
                 </select>
+                {cityId && !selectedZones.length && (
+                  <p
+                    role="status"
+                    className="mt-2 text-xs text-muted-foreground"
+                  >
+                    Les zones desservies dans cette ville restent à confirmer.
+                    La recherche de produits est disponible.
+                  </p>
+                )}
                 {errors.zoneId && (
                   <p role="alert" className="mt-1 text-xs text-red-700">
                     {errors.zoneId.message}

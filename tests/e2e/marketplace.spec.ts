@@ -334,3 +334,40 @@ test("marges de portable et espaces de compte protégés", async ({ page }) => {
     page.getByRole("link", { name: "Gérer les imports CSV" }),
   ).toHaveCount(0);
 });
+
+test("sélectionne Bamako par défaut et conserve le changement de ville pendant la recherche", async ({
+  page,
+}) => {
+  await page.route("**/api/public/catalog*", (route) =>
+    route.fulfill({ json: { configured: true, products: [] } }),
+  );
+  await page.route("**/api/public/locations", (route) =>
+    route.fulfill({
+      json: {
+        configured: true,
+        cities: [
+          {
+            id: "00000000-0000-4000-8000-000000000011",
+            name: "Bamako",
+            zones: [],
+          },
+          {
+            id: "00000000-0000-4000-8000-000000000012",
+            name: "Sikasso",
+            zones: [],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/comparaison");
+  const city = page.getByLabel("Ville de livraison");
+  await expect(city).toHaveValue("00000000-0000-4000-8000-000000000011");
+  await expect(page.getByLabel("Zone de livraison")).toBeDisabled();
+  await city.selectOption("00000000-0000-4000-8000-000000000012");
+  await page.getByLabel("Rechercher un produit").fill("HP");
+  await expect(
+    page.getByText("Recherche en cours…", { exact: true }).first(),
+  ).not.toBeVisible();
+  await expect(city).toHaveValue("00000000-0000-4000-8000-000000000012");
+});
