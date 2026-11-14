@@ -73,6 +73,7 @@ export function Comparator({
     },
   });
   const cityId = useWatch({ control, name: "cityId" });
+  const selectedZones = cities.find((city) => city.id === cityId)?.zones ?? [];
   const buyerType = useWatch({ control, name: "buyerType" });
   useEffect(() => {
     const abort = new AbortController();
@@ -267,10 +268,53 @@ export function Comparator({
                 />
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Affinez votre recherche pour trouver le produit et le format
-                adaptés.
+                Recherchez plusieurs mots, par exemple « ordinateur HP ».
+                Choisissez ensuite une référence parmi les résultats.
               </p>
             </div>
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-sm text-muted-foreground"
+            >
+              {catalogSearching
+                ? "Recherche en cours…"
+                : `${products.length}${products.length === 50 ? "+" : ""} référence${products.length > 1 ? "s" : ""} trouvée${products.length > 1 ? "s" : ""}`}
+              {!catalogSearching &&
+                !products.length &&
+                search.trim() &&
+                " — essayez une marque ou un autre mot. Certains produits ne sont pas encore publiés."}
+            </div>
+            {!catalogSearching && search.trim() && products.length > 0 && (
+              <div
+                className="grid gap-2 sm:grid-cols-2"
+                aria-label="Résultats de recherche"
+              >
+                {products.slice(0, 6).flatMap((product) =>
+                  product.variants.map((variant) => (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      className="rounded-xl border border-border p-3 text-left text-sm hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
+                      onClick={() => {
+                        setValue("variantId", variant.id, {
+                          shouldValidate: true,
+                        });
+                        setOffers(null);
+                        document.getElementById("variant")?.focus();
+                      }}
+                    >
+                      <span className="line-clamp-2 font-medium">
+                        {product.name}
+                      </span>
+                      <span className="mt-2 block text-xs text-primary">
+                        Choisir · {variant.unit} × {variant.packSize}
+                      </span>
+                    </button>
+                  )),
+                )}
+              </div>
+            )}
             <div>
               <label htmlFor="variant">Produit et conditionnement</label>
               <select
@@ -308,11 +352,16 @@ export function Comparator({
                 <label htmlFor="city">Ville de livraison</label>
                 <select
                   id="city"
+                  disabled={!cities.length}
                   {...register("cityId", {
                     onChange: () => setValue("zoneId", ""),
                   })}
                 >
-                  <option value="">Choisir une ville</option>
+                  <option value="">
+                    {cities.length
+                      ? "Choisir une ville"
+                      : "Aucune ville configurée"}
+                  </option>
                   {cities.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -327,8 +376,16 @@ export function Comparator({
               </div>
               <div>
                 <label htmlFor="zone">Zone de livraison</label>
-                <select id="zone" disabled={!cityId} {...register("zoneId")}>
-                  <option value="">Choisir une zone</option>
+                <select
+                  id="zone"
+                  disabled={!cityId || !selectedZones.length}
+                  {...register("zoneId")}
+                >
+                  <option value="">
+                    {cityId && !selectedZones.length
+                      ? "Aucune zone configurée pour cette ville"
+                      : "Choisir une zone"}
+                  </option>
                   {cities
                     .find((c) => c.id === cityId)
                     ?.zones.map((z) => (
@@ -371,6 +428,8 @@ export function Comparator({
                   isSubmitting ||
                   catalogSearching ||
                   !products.length ||
+                  !cities.length ||
+                  (Boolean(cityId) && !selectedZones.length) ||
                   (buyerType === "PROFESSIONAL" && !organizations.length)
                 }
               >

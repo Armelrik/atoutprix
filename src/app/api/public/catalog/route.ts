@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
+import { catalogSearch } from "@/features/catalog/search";
 import { rateLimit } from "@/lib/rate-limit";
 export async function GET(request: NextRequest) {
   try {
@@ -36,9 +37,7 @@ export async function GET(request: NextRequest) {
           : { active: true, NOT: { name: { startsWith: "DÉMO" } } }),
         deletedAt: null,
         variants: { some: demo ? {} : { active: true } },
-        ...(q
-          ? { AND: { name: { contains: q, mode: "insensitive" as const } } }
-          : {}),
+        ...catalogSearch(q),
       },
       select: {
         id: true,

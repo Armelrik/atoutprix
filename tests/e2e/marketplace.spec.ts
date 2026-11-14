@@ -189,7 +189,14 @@ test("la recherche interroge tout le catalogue et retrouve un produit absent de 
   );
   await page.getByLabel("Rechercher un produit").fill("Imprimante");
   await searched;
-  await page.getByLabel("Produit et conditionnement").selectOption(variantId);
+  await expect(
+    page.getByText("1 référence trouvée", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Imprimante de test Choisir · Unité × 1" })
+    .click();
+  await expect(page.getByLabel("Ville de livraison")).toBeDisabled();
+  await expect(page.getByLabel("Zone de livraison")).toBeDisabled();
   await expect(page.getByLabel("Produit et conditionnement")).toHaveValue(
     variantId,
   );

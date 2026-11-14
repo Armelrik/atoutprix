@@ -31,3 +31,7 @@ Les tests locaux couvrent le mapping, les refus d’accès, les décisions péri
 Les 16 classeurs de `data/incoming/` ont été analysés et convertis en 330 lots de 250 lignes maximum dans `data/imports/xls/`. Voir [le rapport XLS](incoming-xls.md) et `data/reports/xls/inventory.json` pour retrouver chaque fichier par ville et onglet. Les CSV conservent les prix historiques et la provenance en colonnes privées ; leur analyse ne constitue pas une validation commerciale.
 
 Premier lot court pour examiner le matériel informatique de Bamako : `data/imports/xls/45be17f62b5e-efcdb5efdb90-001.csv` (40 lignes). Dans l’administration, mapper `designation` et `unite`, choisir explicitement la catégorie publique et le conditionnement. Ne pas utiliser les statistiques de prix de 2021 comme tarifs actuels. Les descriptions techniques et les rapprochements doivent être revus avant publication.
+
+## Publication réelle — 13 novembre 2026
+
+Après accord explicite de l’utilisateur, le lot `b63d0191-7006-43d3-ae41-5b73fa2e7dd5` (Bamako informatique, 40 références issues des XLS) est passé de READY révision 42 à APPLIED révision 43 via le service transactionnel audité : 40 créations, 0 rapprochement, 0 ligne ignorée. Les démos restent exclues du catalogue public. Aucun prix historique converti en offre : 0 offre commerciale active. Vérification sur Vercel : API publique HTTP 200, 40 références, aucune référence DÉMO ni champ fournisseur confidentiel recherché dans la réponse.

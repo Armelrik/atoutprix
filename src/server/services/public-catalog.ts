@@ -1,4 +1,5 @@
 import "server-only";
+import { catalogSearch } from "@/features/catalog/search";
 import { z } from "zod";
 import { databaseConfigured, getDb } from "@/lib/db";
 export async function browseCatalog(input: Record<string, unknown>) {
@@ -15,9 +16,7 @@ export async function browseCatalog(input: Record<string, unknown>) {
       NOT: { name: { startsWith: "DÉMO" } },
       deletedAt: null,
       variants: { some: { active: true } },
-      ...(query.q
-        ? { name: { contains: query.q, mode: "insensitive" as const } }
-        : {}),
+      ...catalogSearch(query.q),
     },
     select: {
       id: true,

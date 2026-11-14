@@ -18,7 +18,14 @@ it("exclut les produits non publiés et ne sélectionne aucune donnée fournisse
     NOT: { name: { startsWith: "DÉMO" } },
     deletedAt: null,
     variants: { some: { active: true } },
-    name: { contains: "HP", mode: "insensitive" },
+    AND: [
+      {
+        OR: [
+          { name: { contains: "HP", mode: "insensitive" } },
+          { description: { contains: "HP", mode: "insensitive" } },
+        ],
+      },
+    ],
   });
   expect(args.select).toEqual({
     id: true,

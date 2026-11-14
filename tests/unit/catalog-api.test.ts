@@ -22,7 +22,14 @@ describe("recherche catalogue publique", () => {
       active: true,
       deletedAt: null,
       variants: { some: { active: true } },
-      AND: { name: { contains: "Imprimante", mode: "insensitive" } },
+      AND: [
+        {
+          OR: [
+            { name: { contains: "Imprimante", mode: "insensitive" } },
+            { description: { contains: "Imprimante", mode: "insensitive" } },
+          ],
+        },
+      ],
       NOT: { name: { startsWith: "DÉMO" } },
     });
     expect(query.take).toBe(50);
@@ -38,4 +45,24 @@ describe("recherche catalogue publique", () => {
     expect(response.status).toBe(400);
     expect(mocks.findMany).not.toHaveBeenCalled();
   });
+});
+
+it("recherche chaque mot séparément dans les contenus publics", async () => {
+  await GET(
+    new NextRequest("http://localhost/api/public/catalog?q=ordinateur%20HP"),
+  );
+  expect(mocks.findMany.mock.calls[0][0].where.AND).toEqual([
+    {
+      OR: [
+        { name: { contains: "ordinateur", mode: "insensitive" } },
+        { description: { contains: "ordinateur", mode: "insensitive" } },
+      ],
+    },
+    {
+      OR: [
+        { name: { contains: "HP", mode: "insensitive" } },
+        { description: { contains: "HP", mode: "insensitive" } },
+      ],
+    },
+  ]);
 });

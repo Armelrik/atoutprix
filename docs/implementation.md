@@ -110,3 +110,9 @@ L’accueil adopte un fond clair menthe/teal, une navigation arrondie et des car
 Les quatre modèles de commandes approuvés figurent désormais dans le schéma principal et dans la migration `202611130001_orders`. L’ancienne proposition isDemo reste hors des migrations déployables. Les tests du seed utilisent une fixture autonome pour fonctionner sur GitHub sans les fichiers XLS privés ; la génération réelle continue d’utiliser les sources locales vérifiées.
 
 Validation locale : 111 tests réussis, 10 parcours navigateur réussis, lint et build réussis. Les tests navigateur disposent d’un port configurable et d’un dossier `.next-e2e` distinct, afin de conserver le serveur de développement ouvert. Contrôle visuel de l’accueil à 1280 px et vérification automatique du débordement mobile. La publication distante est suivie dans `deployment.md`.
+
+## Recherche et destinations — 14 novembre 2026
+
+Diagnostic en production : la recherche simple retourne les références publiées, mais cherchait une expression contiguë uniquement dans le titre. Le catalogue et le comparateur utilisent maintenant chaque mot séparément dans le titre ou la description publique. Le formulaire affiche le nombre de références et propose des cartes de sélection. Les villes/zones vides et le bouton de comparaison sont explicitement désactivés tant qu’aucune destination n’est disponible.
+
+L’API des destinations réelles retourne une liste vide : aucune ville/zone réelle n’est configurée. La liste des destinations effectivement desservies a été demandée à l’utilisateur ; aucune couverture de livraison n’est déduite des XLS historiques. Les destinations de démonstration restent séparées. Validation : 112 tests, lint, types, build et 10 parcours navigateur réussis.
