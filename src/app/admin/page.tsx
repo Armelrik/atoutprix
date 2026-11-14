@@ -23,6 +23,12 @@ export default async function AdminPage() {
           Espace de gestion
         </p>
         <h1 className="text-3xl font-bold">Administration</h1>
+        <Link
+          href="/admin/entreprises"
+          className="mt-4 inline-block text-primary underline"
+        >
+          Gestion des entreprises
+        </Link>
         {counts ? (
           <>
             <div className="my-8 grid gap-4 sm:grid-cols-3">

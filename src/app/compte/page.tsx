@@ -56,6 +56,12 @@ export default async function AccountPage() {
                 </Link>
               )}
             </div>
+            <Link
+              href="/entreprise"
+              className="inline-block text-primary underline"
+            >
+              Mes entreprises et approbations
+            </Link>
             <SignOutButton />
           </div>
         )}

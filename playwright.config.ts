@@ -11,6 +11,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       PLAYWRIGHT_ISOLATED: "1",
+      PROCUREMENT_ENABLED: "true",
       NEXTAUTH_URL: baseURL,
       DATABASE_URL: "",
       DIRECT_URL: "",

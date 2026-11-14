@@ -96,8 +96,12 @@ model VerificationToken {
 }
 
 model Organization {
-  purchaseOrders PurchaseOrder[] @relation("BuyerOrders")
-  supplierOrders SupplierOrder[]
+  departments      Department[]
+  invitations      OrganizationInvitation[]
+  approvalPolicies ApprovalPolicy[]
+  approvalRequests ApprovalRequest[]
+  purchaseOrders   PurchaseOrder[]          @relation("BuyerOrders")
+  supplierOrders   SupplierOrder[]
 
   id                 String               @id @default(uuid()) @db.Uuid
   legalName          String
@@ -115,34 +119,44 @@ model Organization {
 }
 
 model OrganizationMember {
-  id             String       @id @default(uuid()) @db.Uuid
-  organizationId String       @db.Uuid
-  userId         String       @db.Uuid
-  active         Boolean      @default(true)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roles          MemberRole[]
+  departmentId      String?            @db.Uuid
+  approvalLimit     Decimal?           @db.Decimal(20, 0)
+  revision          Int                @default(0)
+  department        Department?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  overrides         MemberPermission[]
+  approvalRequests  ApprovalRequest[]  @relation("ApprovalRequester")
+  approvalDecisions ApprovalDecision[]
+  id                String             @id @default(uuid()) @db.Uuid
+  organizationId    String             @db.Uuid
+  userId            String             @db.Uuid
+  active            Boolean            @default(true)
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles             MemberRole[]
 
+  @@unique([organizationId, id])
   @@unique([organizationId, userId])
   @@index([userId, active])
   @@map("organization_members")
 }
 
 model Role {
-  id          String             @id @default(uuid()) @db.Uuid
-  key         String             @unique
-  platform    Boolean            @default(false)
-  permissions RolePermission[]
-  members     MemberRole[]
-  users       PlatformUserRole[]
+  approvalSteps ApprovalStep[]
+  id            String             @id @default(uuid()) @db.Uuid
+  key           String             @unique
+  platform      Boolean            @default(false)
+  permissions   RolePermission[]
+  members       MemberRole[]
+  users         PlatformUserRole[]
 
   @@map("roles")
 }
 
 model Permission {
-  id    String           @id @default(uuid()) @db.Uuid
-  key   String           @unique
-  roles RolePermission[]
+  memberOverrides MemberPermission[]
+  id              String             @id @default(uuid()) @db.Uuid
+  key             String             @unique
+  roles           RolePermission[]
 
   @@map("permissions")
 }
@@ -170,10 +184,11 @@ model MemberRole {
 }
 
 model PlatformUserRole {
-  userId String @db.Uuid
-  roleId String @db.Uuid
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  countryGrants PlatformCountryGrant[]
+  userId        String                 @db.Uuid
+  roleId        String                 @db.Uuid
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role          Role                   @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
   @@id([userId, roleId])
   @@index([roleId])
@@ -642,4 +657,136 @@ model StockReservation {
   @@index([offerId, status])
   @@index([status, expiresAt])
   @@map("stock_reservations")
+}
+
+model Department {
+  id             String               @id @default(uuid()) @db.Uuid
+  organizationId String               @db.Uuid
+  name           String               @db.VarChar(120)
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  members        OrganizationMember[]
+  policies       ApprovalPolicy[]
+  requests       ApprovalRequest[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+  @@map("departments")
+}
+
+model MemberPermission {
+  memberId     String             @db.Uuid
+  permissionId String             @db.Uuid
+  effect       String             @db.VarChar(5)
+  member       OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  permission   Permission         @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([memberId, permissionId])
+  @@index([permissionId])
+  @@map("member_permissions")
+}
+
+model OrganizationInvitation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  email          String       @db.VarChar(254)
+  roleKeys       Json
+  createdById    String       @db.Uuid
+  status         String       @default("PENDING") @db.VarChar(12)
+  expiresAt      DateTime     @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@index([email, status])
+  @@map("organization_invitations")
+}
+
+model ApprovalPolicy {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  departmentId   String?           @db.Uuid
+  name           String            @db.VarChar(120)
+  minimum        Decimal           @db.Decimal(20, 0)
+  maximum        Decimal?          @db.Decimal(20, 0)
+  currency       String            @default("XOF") @db.Char(3)
+  active         Boolean           @default(true)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  department     Department?       @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  steps          ApprovalStep[]
+  requests       ApprovalRequest[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, active])
+  @@index([organizationId, departmentId])
+  @@map("approval_policies")
+}
+
+model ApprovalStep {
+  id       String         @id @default(uuid()) @db.Uuid
+  policyId String         @db.Uuid
+  position Int
+  roleId   String         @db.Uuid
+  policy   ApprovalPolicy @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  role     Role           @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([policyId, position])
+  @@index([roleId])
+  @@map("approval_steps")
+}
+
+model ApprovalRequest {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  requesterId    String             @db.Uuid
+  departmentId   String?            @db.Uuid
+  policyId       String             @db.Uuid
+  title          String             @db.VarChar(160)
+  description    String             @db.VarChar(2000)
+  amount         Decimal            @db.Decimal(20, 0)
+  currency       String             @default("XOF") @db.Char(3)
+  status         String             @default("IN_REVIEW") @db.VarChar(20)
+  currentStep    Int                @default(1)
+  revision       Int                @default(0)
+  idempotencyKey String             @db.Uuid
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requester      OrganizationMember @relation("ApprovalRequester", fields: [organizationId, requesterId], references: [organizationId, id], onDelete: Restrict)
+  department     Department?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  policy         ApprovalPolicy     @relation(fields: [organizationId, policyId], references: [organizationId, id], onDelete: Restrict)
+  decisions      ApprovalDecision[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, requesterId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, policyId])
+  @@map("approval_requests")
+}
+
+model ApprovalDecision {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  requestId      String             @db.Uuid
+  memberId       String             @db.Uuid
+  step           Int
+  decision       String             @db.VarChar(20)
+  reason         String             @db.VarChar(1000)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  request        ApprovalRequest    @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  member         OrganizationMember @relation(fields: [organizationId, memberId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([requestId, step])
+  @@index([organizationId, memberId])
+  @@map("approval_decisions")
+}
+
+model PlatformCountryGrant {
+  userId      String           @db.Uuid
+  roleId      String           @db.Uuid
+  countryCode String           @db.Char(2)
+  assignment  PlatformUserRole @relation(fields: [userId, roleId], references: [userId, roleId], onDelete: Cascade)
+
+  @@id([userId, roleId, countryCode])
+  @@map("platform_country_grants")
 }

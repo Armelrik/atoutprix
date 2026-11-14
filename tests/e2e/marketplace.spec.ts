@@ -371,3 +371,33 @@ test("sélectionne Bamako par défaut et conserve le changement de ville pendant
   ).not.toBeVisible();
   await expect(city).toHaveValue("00000000-0000-4000-8000-000000000012");
 });
+
+test("les espaces entreprise et leurs API exigent une session", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/entreprise");
+  await expect(
+    page.getByRole("heading", { name: "Mes entreprises" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: "Se connecter pour accéder aux entreprises",
+    }),
+  ).toBeVisible();
+  for (const path of [
+    "/api/organizations",
+    "/api/organizations/20000000-0000-4000-8000-000000000001",
+  ]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(401);
+    expect(await response.json()).toEqual({ error: "Connexion requise" });
+  }
+  await page.goto("/admin/entreprises");
+  await expect(
+    page.getByText("Accès réservé aux opérateurs autorisés", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Créer l’entreprise" }),
+  ).toHaveCount(0);
+});
