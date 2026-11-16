@@ -98,7 +98,15 @@ function decode(buffer: Buffer) {
     };
   }
 }
-export function analyzeCsv(buffer: Buffer, fileName: string): CsvAnalysis {
+/**
+ * Lecture sûre d'un CSV (taille, signature, encodage, séparateur, en-têtes),
+ * partagée par la prévisualisation catalogue et l'import des offres.
+ */
+export function readCsvTable(
+  buffer: Buffer,
+  fileName: string,
+  maxRows = MAX_ROWS,
+) {
   if (!buffer.length || buffer.length > MAX_FILE_BYTES)
     throw new CsvAnalysisError(
       "Le fichier doit contenir entre 1 octet et 5 Mo.",
@@ -134,7 +142,7 @@ export function analyzeCsv(buffer: Buffer, fileName: string): CsvAnalysis {
         bom: true,
         skip_empty_lines: true,
         max_record_size: 100_000,
-        to: MAX_ROWS + 2,
+        to: maxRows + 2,
       }) as string[][];
       if (
         records.length > 1 &&
@@ -151,9 +159,9 @@ export function analyzeCsv(buffer: Buffer, fileName: string): CsvAnalysis {
       "Séparateur ambigu, en-tête seul ou structure irrégulière. Confirmez le format avant import.",
     );
   const { delimiter, rows: records } = candidates[0];
-  if (records.length - 1 > MAX_ROWS)
+  if (records.length - 1 > maxRows)
     throw new CsvAnalysisError(
-      "Limite de 10 000 lignes dépassée. Scindez le fichier.",
+      `Limite de ${maxRows.toLocaleString("fr-FR")} lignes dépassée. Scindez le fichier.`,
     );
   const headers = records[0].map(normalize);
   if (
@@ -167,6 +175,14 @@ export function analyzeCsv(buffer: Buffer, fileName: string): CsvAnalysis {
     headers.some((h) => ["__proto__", "constructor", "prototype"].includes(h))
   )
     throw new CsvAnalysisError("En-tête réservé non autorisé.");
+  return { decoded, delimiter, headers, records };
+}
+export { headerKey as csvHeaderKey, normalize as csvNormalize };
+export function analyzeCsv(buffer: Buffer, fileName: string): CsvAnalysis {
+  const { decoded, delimiter, headers, records } = readCsvTable(
+    buffer,
+    fileName,
+  );
   const mapping = headers.map((column) => ({
     column,
     target:

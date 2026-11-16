@@ -25,7 +25,10 @@ export default async function OffersPage() {
         <h1 className="my-4 text-3xl font-bold">Fournisseurs et offres</h1>
         <p className="mb-8 text-muted-foreground">
           Gérez les fournisseurs, leurs tarifs et les zones réellement
-          desservies. Les identités fournisseurs restent privées.
+          desservies. Les identités fournisseurs restent privées.{" "}
+          <Link href="/admin/offres/import" className="text-primary underline">
+            Importer un fichier d’offres
+          </Link>
         </p>
         {allowed ? (
           <CommercePanel />

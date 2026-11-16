@@ -21,6 +21,7 @@ export async function browseCatalog(input: Record<string, unknown>) {
     select: {
       id: true,
       name: true,
+      slug: true,
       description: true,
       category: { select: { name: true } },
     },
@@ -33,4 +34,43 @@ export async function browseCatalog(input: Record<string, unknown>) {
     products: products.slice(0, 12),
     hasNext: products.length > 12,
   };
+}
+
+const publicProduct = {
+  active: true,
+  deletedAt: null,
+  NOT: { name: { startsWith: "DÉMO" } },
+  variants: { some: { active: true } },
+} as const;
+
+/** Fiche produit publique : jamais de prix ni d'identité fournisseur ici. */
+export async function getPublicProduct(slug: string) {
+  if (!databaseConfigured() || slug.length > 200) return null;
+  return getDb().product.findFirst({
+    where: { slug, ...publicProduct },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
+      createdAt: true,
+      category: { select: { name: true } },
+      brand: { select: { name: true } },
+      variants: {
+        where: { active: true },
+        select: { id: true, label: true, unit: true, packSize: true },
+        orderBy: { label: "asc" },
+      },
+    },
+  });
+}
+
+export async function listPublicProductSlugs() {
+  if (!databaseConfigured()) return [];
+  return getDb().product.findMany({
+    where: publicProduct,
+    select: { slug: true, createdAt: true },
+    orderBy: { slug: "asc" },
+    take: 5000,
+  });
 }
