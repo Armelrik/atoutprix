@@ -15,8 +15,8 @@ export interface Plan {
   sources: { file: string; sha256: string; sheet: string; row: string }[];
 }
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex");
-export const uid = (key: string) => {
-  const h = hash(TAG + ":" + key);
+export const uid = (key: string, tag = TAG) => {
+  const h = hash(tag + ":" + key);
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 export async function readSources(root = process.cwd()) {

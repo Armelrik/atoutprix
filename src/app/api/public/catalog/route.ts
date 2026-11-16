@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
         ...(demo
           ? {
               name: { startsWith: "DÉMO" },
-              slug: { startsWith: "atp-seed-ml-v1" },
+              slug: { startsWith: "atp-seed-ml-" },
             }
           : { active: true, NOT: { name: { startsWith: "DÉMO" } } }),
         deletedAt: null,

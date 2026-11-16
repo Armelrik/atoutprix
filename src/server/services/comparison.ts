@@ -30,7 +30,7 @@ export async function getComparison(query: ComparisonQuery) {
     where: {
       variantId: query.variantId,
       ...(query.demo
-        ? { supplierSku: { startsWith: "ATP-SEED-ML-V1" } }
+        ? { supplierSku: { startsWith: "ATP-SEED-ML-" } }
         : { active: true }),
       deletedAt: null,
       organization: {

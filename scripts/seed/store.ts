@@ -58,7 +58,7 @@ export async function applyPlan(db: Sql, plan: Plan, actorId: string) {
   const digest = hash(JSON.stringify(plan));
   const existing = await db.query(
     "SELECT metadata FROM audit_logs WHERE id=$1",
-    [uid("manifest")],
+    [uid("manifest", plan.tag)],
   );
   if (existing.rows.length) {
     const metadata = existing.rows[0].metadata as { planHash: string };
@@ -67,7 +67,7 @@ export async function applyPlan(db: Sql, plan: Plan, actorId: string) {
         "Seed différent pour ce tag ; utiliser une nouvelle version.",
       );
     const archived = await db.query("SELECT id FROM audit_logs WHERE id=$1", [
-      uid("archive"),
+      uid("archive", plan.tag),
     ]);
     if (archived.rows.length)
       throw new Error("Ce tag a été archivé ; restauration non automatique.");
@@ -120,9 +120,9 @@ export async function applyPlan(db: Sql, plan: Plan, actorId: string) {
   await db.query(
     'INSERT INTO audit_logs (id,action,"entityId",metadata,"createdAt","actorId") VALUES ($1,$2,$3,$4::jsonb,$5,$6)',
     [
-      uid("manifest"),
+      uid("manifest", plan.tag),
       "seed.created",
-      uid("manifest"),
+      uid("manifest", plan.tag),
       JSON.stringify(manifest),
       new Date().toISOString(),
       actorId,
@@ -136,11 +136,11 @@ export async function applyPlan(db: Sql, plan: Plan, actorId: string) {
 }
 export async function archivePlan(db: Sql, plan: Plan, actorId: string) {
   const m = await db.query("SELECT metadata FROM audit_logs WHERE id=$1", [
-    uid("manifest"),
+    uid("manifest", plan.tag),
   ]);
   if (!m.rows.length) throw new Error("Tag absent");
   const a = await db.query("SELECT id FROM audit_logs WHERE id=$1", [
-    uid("archive"),
+    uid("archive", plan.tag),
   ]);
   if (a.rows.length) return { archived: true, reused: true };
   await verifyPlan(db, plan);
@@ -154,26 +154,32 @@ export async function archivePlan(db: Sql, plan: Plan, actorId: string) {
   ])
     await db.query(
       `UPDATE ${quote(table)} SET active=false WHERE id=ANY($1::uuid[])`,
-      [plan.tables[table].map((r: Row) => r.id)],
+      [(plan.tables[table] ?? []).map((r: Row) => r.id)],
     );
   for (const table of ["products", "organizations"])
     await db.query(
       `UPDATE ${quote(table)} SET "deletedAt"=$1 WHERE id=ANY($2::uuid[])`,
-      [new Date().toISOString(), plan.tables[table].map((r: Row) => r.id)],
+      [
+        new Date().toISOString(),
+        (plan.tables[table] ?? []).map((r: Row) => r.id),
+      ],
     );
   await db.query(
     'UPDATE supplier_profiles SET status=$1 WHERE "organizationId"=ANY($2::uuid[])',
-    ["SUSPENDED", plan.tables.supplier_profiles.map((r) => r.organizationId)],
+    [
+      "SUSPENDED",
+      (plan.tables.supplier_profiles ?? []).map((r) => r.organizationId),
+    ],
   );
   await db.query(
     'INSERT INTO audit_logs (id,action,"entityId",metadata,"createdAt","actorId") VALUES ($1,$2,$3,$4::jsonb,$5,$6)',
     [
-      uid("archive"),
+      uid("archive", plan.tag),
       "seed.archived",
-      uid("manifest"),
+      uid("manifest", plan.tag),
       JSON.stringify({
         tag: plan.tag,
-        manifestId: uid("manifest"),
+        manifestId: uid("manifest", plan.tag),
         softArchive: true,
       }),
       new Date().toISOString(),
