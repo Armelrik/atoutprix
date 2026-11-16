@@ -25,7 +25,9 @@
     "auth:check": "node --import tsx scripts/check-email.ts",
     "seed:preview": "node --import tsx scripts/seed-atoutprix.ts",
     "seed:apply": "node --import tsx scripts/seed-atoutprix.ts --apply",
-    "seed:archive": "node --import tsx scripts/seed-atoutprix.ts --archive"
+    "seed:archive": "node --import tsx scripts/seed-atoutprix.ts --archive",
+    "seed:comparison:preview": "node --import tsx scripts/seed-atoutprix.ts --set=comparison",
+    "seed:comparison:apply": "node --import tsx scripts/seed-atoutprix.ts --set=comparison --apply"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1166.0",

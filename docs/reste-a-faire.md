@@ -1,4 +1,4 @@
-# Audit et roadmap du reste à faire — 16 novembre 2026
+# Audit et roadmap du reste à faire — 16 novembre 2026 (mis à jour le soir)
 
 Point de reprise unique. Remplace la numérotation de `archive/roadmap.md` (ancienne) en s'appuyant sur le plan Procurement (`procurement/implementation-plan.md`) et les arbitrages ouverts de `decisions.md`.
 
@@ -21,20 +21,20 @@ Point de reprise unique. Remplace la numérotation de `archive/roadmap.md` (anci
 | --- | --- | --- |
 | Socle (Next 16, Prisma 7, Neon, Auth.js e-mail Brevo, RBAC, S3 privé, CI GitHub, Vercel) | Livré | Oui |
 | Catalogue : import CSV, mapping, CREATE/MATCH/SKIP, publication atomique, `/catalogue`, `/admin/catalogue` | Livré | Oui (43 produits, lot informatique Bamako) |
-| Comparateur (TTC Decimal, paliers, zones, public/pro, anonymisation) | Livré | Oui, mais **aucune offre réelle active** (6 offres démo inactives) |
+| Comparateur (TTC Decimal, paliers, zones, public/pro, anonymisation) | Livré | Oui, mais **aucune offre réelle active**. Jeu de démo `ATP-SEED-ML-V2` chargé (5 fournisseurs, 12 produits, 48 offres inactives), visible dans `/demo` après fusion de la PR #2 |
 | Administration offres/prix/stock (`/admin/offres`) | Livré, côté plateforme uniquement | Oui |
-| Villes : 15 villes XLS du Mali | Livré | Oui, **aucune zone de livraison** |
+| Villes : 15 villes XLS du Mali | Livré | Oui : zone « Toute la ville » active pour chacune (16 nov.), **sans règle de livraison fournisseur** |
 | Commandes : 4 tables, triggers, réservations | Schéma uniquement | Migration appliquée, **aucun service, API ni écran** |
 | Procurement phase 1 (entreprises, membres, invitations, départements, politiques, approbations) | Livré | Oui (`PROCUREMENT_ENABLED=true`), zéro entreprise cliente |
-| Procurement phase 2 (listes de besoins, caractéristiques, CSV, matching) | Livré localement, recetté sur branche jetable | **Non** : non commité, migration `202611140002` non appliquée, drapeau désactivé |
+| Procurement phase 2 (listes de besoins, caractéristiques, CSV, matching) | Livré (PR #1), recetté sur branche jetable | **Oui** depuis le 16 nov. : migration `202611140002` appliquée, `PURCHASE_REQUESTS_ENABLED=true` |
 
 ### Constats de l'audit
 
 1. **Phase 2 non commitée** : 9 fichiers modifiés et 10 nouveaux (migration, services, routes, tests). Risque de perte et CI non exécutée dessus.
 2. **Branche Neon de sauvegarde** `atoutprix-before-procurement-20261114` expire le **22 novembre**. Décider de la prolonger ou d'accepter son expiration avant d'appliquer la migration phase 2.
 3. **Pas de limitation de débit sur les API `/api/organizations/**`** (7 routes) alors que les routes publiques, auth et import en ont une (`src/lib/rate-limit.ts`). Les mutations sont protégées par origine, taille et révision, mais l'import CSV et le matching sont coûteux.
-4. **En-têtes de sécurité incomplets** : pas de `Content-Security-Policy` dans `next.config.ts` (HSTS est fourni par Vercel).
-5. **Pas d'observabilité** : aucune instrumentation, suivi d'erreurs ou alerte. Les incidents en production ne seront vus que par les utilisateurs.
+4. ~~En-têtes de sécurité incomplets~~ : CSP bloquante avec rapports de violation depuis le 16 nov. (HSTS fourni par Vercel).
+5. ~~Pas d'observabilité~~ : journal structuré des erreurs et des violations CSP, sonde de disponibilité GitHub Actions (16 nov.). Pas encore de suivi d'erreurs agrégé (Sentry) ni de rétention longue des logs (offre Vercel Hobby).
 6. **SEO de base absent** : pas de `robots`, `sitemap`, ni d'images Open Graph ; 13 pages seulement définissent des métadonnées.
 7. **Dette documentaire** : `roadmap.md`, `orders-proposal.md` et `commercial-handoff.md` étaient obsolètes ; déplacés dans `archive/` le 16 novembre. `prisma/proposals/orders` est encore lu par `tests/integration/orders-proposal.test.ts` et `scripts/check-order-seed.ts` : le conserver tant qu'ils ne sont pas migrés vers le schéma principal.
 8. **Listes plafonnées à 100 éléments** sans pagination (membres, demandes, politiques).
@@ -66,12 +66,16 @@ Estimations indicatives pour un développeur, hors attente des décisions client
 
 ### Jalon 0 — Sécuriser l'existant (immédiat, 1–2 jours)
 
-- [ ] Relire puis commiter la phase 2 ; laisser la CI passer (build + Playwright inclus).
-- [ ] Décider du sort de la branche Neon de sauvegarde avant le 22 novembre.
-- [ ] Appliquer `202611140002_purchase_requests` : branche jetable → recette `check-purchase-requests.ts` → production, avec nouvelle branche de sauvegarde. Activer `PURCHASE_REQUESTS_ENABLED` sur Vercel seulement ensuite.
+- [x] Phase 2 commitée et fusionnée (PR #1) — 16 nov.
+- [x] Nouvelle sauvegarde Neon `atoutprix-before-purchase-requests-20261116` (expire le 30 nov.) ; l'ancienne `atoutprix-before-procurement-20261114` peut expirer le 21 nov. — 16 nov.
+- [x] `202611140002_purchase_requests` : recette `check-purchase-requests.ts` OK sur `atoutprix-needs-check-20261116`, appliquée en production, drapeau activé et production redéployée — 16 nov.
+- [ ] Fusionner la PR #2 (zones par défaut, présélection de zone, démo V2, CSP bloquante, sonde) puis vérifier `/demo` en production et le premier passage de la sonde dans l'onglet Actions.
+- [x] Branches Neon jetables `atoutprix-needs-check-20261116` et `atoutprix-commerce-check-20261112` supprimées — 16 nov.
 - [x] Limite par utilisateur sur les 7 routes `/api/organizations/**` (`limitSignedInUser` dans `src/lib/http.ts`, réponse 429 + `Retry-After`) — 16 nov.
-- [x] CSP en `Report-Only` dans `next.config.ts` ; test Playwright sans violation — 16 nov. **Reste** : passer en mode bloquant après quelques jours sans violation en production.
-- [x] Journal structuré des erreurs serveur (`src/instrumentation.ts`, logs Vercel, sans données sensibles) — 16 nov. **Reste** : service de suivi d'erreurs (Sentry ou équivalent, compte à créer) et alerte de disponibilité.
+- [x] CSP **bloquante** dans `next.config.ts` (politique sans nonce recommandée par Next pour garder les pages statiques ; aucune ressource externe) ; violations journalisées par `/api/csp-report` (`atoutprix.csp_violation`, sans paramètres d'URL) ; test Playwright sans violation — 16 nov.
+- [x] Journal structuré des erreurs serveur (`src/instrumentation.ts`, logs Vercel, sans données sensibles) — 16 nov.
+- [x] Alerte de disponibilité : `.github/workflows/uptime.yml` sonde l'accueil et `/api/public/locations` toutes les 15 min, ouvre un ticket `incident` (e-mail GitHub) et le ferme au retour — 16 nov. Active une fois fusionnée sur `main` ; URL réglable par la variable de dépôt `PRODUCTION_URL`.
+- Optionnel, reporté au jalon 7 : suivi d'erreurs agrégé (Sentry ou équivalent), qui demande un compte et un DSN côté client.
 - [x] Docs obsolètes déplacées dans `docs/archive/` ; README pointe vers ce fichier — 16 nov.
 
 ### Jalon 1 — Pilote commercial vendable (2–3 semaines, dépend de D1, D2, D7)
@@ -137,6 +141,7 @@ Le schéma existe ; tout le reste est à faire.
 ### Jalon 7 — Mise en production complète (2 semaines, en continu dès le jalon 3)
 
 - [ ] E2E authentifiés multi-comptes en CI (base Neon de branche par PR ou PGlite).
+- [ ] Suivi d'erreurs agrégé (Sentry ou équivalent) et rétention des logs.
 - [ ] Audit d'accessibilité (clavier, contrastes, lecteurs d'écran) et performance (Core Web Vitals).
 - [ ] Sauvegarde/restauration documentée et testée ; runbook d'incident.
 - [ ] Politique de confidentialité, CGU/CGV, mentions légales (dépend de D3, D10).
@@ -150,7 +155,7 @@ Le schéma existe ; tout le reste est à faire.
 
 ## 4. Ordre recommandé
 
-1. **Jalon 0 cette semaine** (perte de travail et branche de sauvegarde datée).
+1. **Jalon 0 terminé** côté technique : il reste à fusionner la PR #2 et à surveiller les logs `atoutprix.csp_violation` les premiers jours. Faire une première recette réelle des listes de besoins avec une entreprise pilote (D9).
 2. **Jalon 1 dès réception de D1/D2** : c'est lui qui rend le produit démontrable au client ; sans offres réelles, tout le reste est invisible.
 3. Puis **jalon 2 ou 3** selon la cible du pilote : entreprises (devis/approbations) → jalon 2 ; particuliers et achat direct → jalon 3.
 4. Jalons 4, 5, 6 ensuite ; jalon 7 en continu.

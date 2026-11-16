@@ -1,10 +1,16 @@
 import "./load-env";
 import { mkdir, writeFile } from "node:fs/promises";
 import pg from "pg";
-import { generatePlan, readSources, TAG, SEED, hash } from "./seed/plan";
+import { generatePlan, readSources, hash } from "./seed/plan";
+import { generateComparisonPlan } from "./seed/comparison-plan";
 import { applyPlan, archivePlan } from "./seed/store";
 const args = new Set(process.argv.slice(2));
-const plan = generatePlan(await readSources());
+// --set=comparison : jeu de démonstration de comparaison (ATP-SEED-ML-V2).
+const comparison = process.argv.includes("--set=comparison");
+const plan = comparison
+  ? generateComparisonPlan()
+  : generatePlan(await readSources());
+const TAG = plan.tag;
 await mkdir("data/reports/seed", { recursive: true });
 await writeFile(
   `data/reports/seed/${TAG}.json`,
@@ -13,7 +19,7 @@ await writeFile(
 );
 const report = {
   tag: TAG,
-  seed: SEED,
+  seed: plan.seed,
   planHash: hash(JSON.stringify(plan)),
   counts: Object.fromEntries(
     Object.entries(plan.tables).map(([t, r]) => [t, r.length]),

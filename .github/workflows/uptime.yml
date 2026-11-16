@@ -1,0 +1,60 @@
+name: Disponibilité production
+# Sonde toutes les 15 minutes la page d'accueil et une API publique lue en base.
+# En cas d'échec, ouvre (ou complète) un ticket « incident » : GitHub notifie
+# alors le propriétaire du dépôt par e-mail. Le ticket est fermé au retour.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+env:
+  BASE_URL: ${{ vars.PRODUCTION_URL || 'https://atoutprix-app.vercel.app' }}
+  TITLE: "Incident : production indisponible"
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sonder la production
+        id: probe
+        run: |
+          set +e
+          fail=""
+          home=$(curl -sS -o /dev/null -w "%{http_code}" --retry 2 --retry-delay 10 --max-time 20 "$BASE_URL/")
+          [ "$home" = "200" ] || fail="Accueil : HTTP $home"
+          api=$(curl -sS --retry 2 --retry-delay 10 --max-time 20 -w "\n%{http_code}" "$BASE_URL/api/public/locations?country=ML")
+          code=$(echo "$api" | tail -n1)
+          if [ "$code" != "200" ]; then
+            fail="$fail API villes : HTTP $code"
+          elif ! echo "$api" | head -n -1 | jq -e '.cities | length > 0' >/dev/null; then
+            fail="$fail API villes : aucune ville (base injoignable ?)"
+          fi
+          echo "failure=$fail" >> "$GITHUB_OUTPUT"
+          [ -z "$fail" ] || { echo "::error::$fail"; exit 1; }
+      - name: Signaler l'incident
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILURE: ${{ steps.probe.outputs.failure }}
+        run: |
+          gh label create incident --color B60205 --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          body="$(date -u +%FT%TZ) — $FAILURE — $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label incident --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --label incident --title "$TITLE" --body "$body"
+          fi
+      - name: Clore l'incident résolu
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --label incident --state open --json number --jq '.[].number' 2>/dev/null || true); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Production de nouveau disponible ($(date -u +%FT%TZ))."
+          done

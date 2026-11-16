@@ -68,3 +68,29 @@ Test PostgreSQL embarqué (PGlite), avec exactement les deux migrations présent
 Chargement réel réussi : `production: true`, `reused: false`, `checked: 90`, `schemaChanges: 0`. Une seconde exécution vérifie la réutilisation du même manifeste.
 
 Plan et brouillons de commandes : `data/reports/seed/ATP-SEED-ML-V1.json`. Dernier bilan : `data/reports/seed/ATP-SEED-ML-V1-validation.json`. Hash déterministe du plan : `927a981ccd4b300c82336202aaa2363f06b2f19017268ed47ded1e9c06ee4613`.
+
+## Jeu de comparaison ATP-SEED-ML-V2 — 16 novembre 2026
+
+Demandé par l’utilisateur pour tester les comparaisons fournisseurs. Générateur : `scripts/seed/comparison-plan.ts` (graine `20261116`, sans source XLS). Même stockage, vérification et archivage que V1 ; les identifiants V1 sont inchangés (hash `927a98…` vérifié).
+
+| Entité | Nombre |
+|---|---:|
+| Villes / zones de démo (Bamako Centre et Périphérie, Sikasso, Ségou) | 3 / 4 |
+| Catégories (informatique, fournitures de bureau) | 2 |
+| Fournisseurs | 5 |
+| Produits / variantes | 12 / 12 |
+| Offres / stocks | 48 / 48 |
+| Tarifs | 411 |
+| Règles de livraison | 162 |
+
+Cas couverts : 4 fournisseurs sur 5 par produit ; profils « prix bas, délai long », « express, plus cher », « forte dégressivité » (palier 50), « stock limité » (3 à 8 unités) et « Bamako Centre uniquement » ; paliers publics 1/10, tarif professionnel ; frais majorés en périphérie et hors Bamako ; un tarif expiré très bas que le moteur doit ignorer. Taxe simulée de 18 %, non validée.
+
+Toutes les lignes sont inactives et marquées DÉMO : elles n’apparaissent que dans le mode démo (`/demo`, `demo=true`), dont les filtres acceptent désormais le préfixe `ATP-SEED-ML-` (V1 et V2). Le comparateur réel, le catalogue public et le décompte d’offres actives ne sont pas affectés (contrôle après chargement : 0 offre active). Le mode démo n’affiche pas les tarifs professionnels sans adhésion réelle à une entreprise DÉMO vérifiée.
+
+```sh
+npm run seed:comparison:preview
+npm run seed:comparison:apply -- --production --actor ADRESSE_ADMIN_VERIFIEE
+npm run seed:archive -- --set=comparison --production --actor ADRESSE_ADMIN_VERIFIEE
+```
+
+Chargement en production réussi : `reused: false`, `checked: 761`, `schemaChanges: 0`, hash `15bba12d…`. Visible dans `/demo` après déploiement des filtres élargis.

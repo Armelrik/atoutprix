@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       where: {
         countryCode: country,
         ...(demo
-          ? { code: { startsWith: "ATP-SEED-ML-V1" } }
+          ? { code: { startsWith: "ATP-SEED-ML-" } }
           : { active: true, NOT: { name: { contains: "DÉMO" } } }),
       },
       select: {

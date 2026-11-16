@@ -402,6 +402,51 @@ test("les espaces entreprise et leurs API exigent une session", async ({
   ).toHaveCount(0);
 });
 
+test("présélectionne la zone unique d’une ville et laisse choisir sinon", async ({
+  page,
+}) => {
+  await page.route("**/api/public/catalog*", (route) =>
+    route.fulfill({ json: { configured: true, products: [] } }),
+  );
+  await page.route("**/api/public/locations", (route) =>
+    route.fulfill({
+      json: {
+        configured: true,
+        cities: [
+          {
+            id: "00000000-0000-4000-8000-000000000021",
+            name: "Bamako",
+            zones: [
+              {
+                id: "00000000-0000-4000-8000-000000000031",
+                name: "Toute la ville",
+              },
+            ],
+          },
+          {
+            id: "00000000-0000-4000-8000-000000000022",
+            name: "Ségou",
+            zones: [
+              { id: "00000000-0000-4000-8000-000000000032", name: "Centre" },
+              { id: "00000000-0000-4000-8000-000000000033", name: "Pélengana" },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/comparaison");
+  const city = page.getByLabel("Ville de livraison");
+  const zone = page.getByLabel("Zone de livraison");
+  await expect(city).toHaveValue("00000000-0000-4000-8000-000000000021");
+  await expect(zone).toBeEnabled();
+  await expect(zone).toHaveValue("00000000-0000-4000-8000-000000000031");
+  await city.selectOption("00000000-0000-4000-8000-000000000022");
+  await expect(zone).toHaveValue("");
+  await city.selectOption("00000000-0000-4000-8000-000000000021");
+  await expect(zone).toHaveValue("00000000-0000-4000-8000-000000000031");
+});
+
 test("les listes de besoins restent privées sans session", async ({
   page,
   request,
@@ -427,7 +472,7 @@ test("les listes de besoins restent privées sans session", async ({
   ).toHaveCount(0);
 });
 
-test("la politique CSP observée ne signale aucune violation", async ({
+test("la politique CSP bloquante ne signale aucune violation", async ({
   page,
 }) => {
   const violations: string[] = [];
@@ -437,10 +482,17 @@ test("la politique CSP observée ne signale aucune violation", async ({
   });
   for (const path of ["/", "/catalogue", "/comparaison", "/connexion"]) {
     const response = await page.goto(path);
-    expect(
-      response?.headers()["content-security-policy-report-only"],
-    ).toContain("frame-ancestors 'none'");
+    expect(response?.headers()["content-security-policy"]).toContain(
+      "frame-ancestors 'none'",
+    );
     await page.waitForLoadState("networkidle");
   }
   expect(violations).toEqual([]);
+  const report = await page.request.post("/api/csp-report", {
+    headers: { "content-type": "application/csp-report" },
+    data: JSON.stringify({
+      "csp-report": { "violated-directive": "img-src", "blocked-uri": "data" },
+    }),
+  });
+  expect(report.status()).toBe(204);
 });

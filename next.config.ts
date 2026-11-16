@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 // Aucune ressource externe : tout est servi depuis l'origine. Politique
-// observée (Report-Only) avant passage en mode bloquant.
+// bloquante sans nonce (pages statiques conservées) ; les violations sont
+// journalisées par /api/csp-report.
 const isDev = process.env.NODE_ENV === "development";
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -13,6 +14,8 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
+  "report-uri /api/csp-report",
+  "report-to csp",
 ].join("; ");
 const config: NextConfig = {
   poweredByHeader: false,
@@ -25,10 +28,8 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
-          {
-            key: "Content-Security-Policy-Report-Only",
-            value: contentSecurityPolicy,
-          },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
