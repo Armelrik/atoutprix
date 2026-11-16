@@ -27,3 +27,9 @@ Accueil, comparaison, connexion et catalogue public : HTTP 200. API administrati
 Aucun nouvel e-mail de connexion n’a été envoyé pendant cette recette ; le parcours connecté administrateur et le téléchargement privé S3 restent à contrôler depuis une session utilisateur Vercel. Les identifiants sont configurés, mais ceci ne vaut pas une nouvelle recette SMTP/S3 distante complète.
 
 Ne pas exécuter les migrations ou les seeds au build Vercel. La publication du catalogue réel reste une action administrative distincte.
+
+## Surveillance
+
+- **Erreurs serveur** : événements JSON `atoutprix.request_error` dans les logs Vercel (`src/instrumentation.ts`), sans message, en-têtes ni paramètres.
+- **CSP** : la politique est bloquante. Les violations arrivent sur `/api/csp-report` et sont journalisées en `atoutprix.csp_violation` (directive, origine et chemin seulement). Une violation après un ajout de script, police ou service externe signifie qu'il faut étendre la directive concernée dans `next.config.ts`.
+- **Disponibilité** : `.github/workflows/uptime.yml` sonde toutes les 15 minutes l'accueil et `/api/public/locations`. Un échec ouvre ou complète un ticket `incident` (GitHub prévient par e-mail), fermé automatiquement au retour. Lancement manuel possible depuis l'onglet Actions. Pour sonder un autre domaine, définir la variable de dépôt `PRODUCTION_URL`.

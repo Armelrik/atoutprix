@@ -472,7 +472,7 @@ test("les listes de besoins restent privées sans session", async ({
   ).toHaveCount(0);
 });
 
-test("la politique CSP observée ne signale aucune violation", async ({
+test("la politique CSP bloquante ne signale aucune violation", async ({
   page,
 }) => {
   const violations: string[] = [];
@@ -482,10 +482,17 @@ test("la politique CSP observée ne signale aucune violation", async ({
   });
   for (const path of ["/", "/catalogue", "/comparaison", "/connexion"]) {
     const response = await page.goto(path);
-    expect(
-      response?.headers()["content-security-policy-report-only"],
-    ).toContain("frame-ancestors 'none'");
+    expect(response?.headers()["content-security-policy"]).toContain(
+      "frame-ancestors 'none'",
+    );
     await page.waitForLoadState("networkidle");
   }
   expect(violations).toEqual([]);
+  const report = await page.request.post("/api/csp-report", {
+    headers: { "content-type": "application/csp-report" },
+    data: JSON.stringify({
+      "csp-report": { "violated-directive": "img-src", "blocked-uri": "data" },
+    }),
+  });
+  expect(report.status()).toBe(204);
 });
