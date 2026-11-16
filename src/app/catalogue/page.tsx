@@ -4,8 +4,9 @@ import { Header } from "@/components/layout/header";
 import { browseCatalog } from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Catalogue — Atoutprix",
+  title: "Catalogue",
   description: "Parcourez les références du catalogue Atoutprix.",
+  alternates: { canonical: "/catalogue" },
 };
 export default async function Catalogue({
   searchParams,
@@ -102,7 +103,12 @@ export default async function Catalogue({
                   {product.category.name}
                 </p>
                 <h2 className="mt-3 break-words text-lg font-bold">
-                  {product.name}
+                  <Link
+                    href={`/catalogue/${encodeURIComponent(product.slug)}`}
+                    className="hover:text-primary hover:underline"
+                  >
+                    {product.name}
+                  </Link>
                 </h2>
                 {product.description && (
                   <details className="mt-5 text-sm">

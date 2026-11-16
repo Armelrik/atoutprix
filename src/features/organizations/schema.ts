@@ -67,6 +67,8 @@ export const organizationCommand = z.discriminatedUnion("kind", [
       description: z.string().trim().min(10).max(2000),
       amount: money,
       idempotencyKey: id,
+      // Dossier de comparaison validé justifiant le montant (phase 3).
+      comparisonId: id.optional(),
     })
     .strict(),
   z

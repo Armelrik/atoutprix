@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+  metadataBase: siteUrl(),
   title: {
     default: "Atoutprix — Comparez mieux. Achetez au meilleur prix.",
     template: "%s | Atoutprix",
@@ -9,6 +10,20 @@ export const metadata: Metadata = {
   description:
     "Comparez les offres pour vos achats selon votre ville, votre quantité et votre zone de livraison. Particuliers et entreprises, en FCFA.",
   robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Atoutprix",
+    images: [
+      {
+        url: "/brand/atoutprix-original.png",
+        width: 1024,
+        height: 410,
+        alt: "Atoutprix",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: "/brand/atoutprix-symbol.png",
     apple: "/brand/atoutprix-symbol.png",

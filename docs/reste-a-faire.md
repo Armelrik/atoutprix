@@ -83,25 +83,26 @@ Estimations indicatives pour un développeur, hors attente des décisions client
 Objectif : une démonstration avec de **vrais prix** à Bamako.
 
 - [ ] Zones de livraison et règles fournisseur réelles pour Bamako (D1).
-- [ ] Onboarding fournisseur côté plateforme : création, vérification, profil (l'admin `/admin/offres` existe ; ajouter le parcours de validation).
-- [ ] **Import CSV des offres/prix/stocks** (aujourd'hui seul le catalogue s'importe) : mapping, aperçu, rapprochement SKU ↔ variante, historique, publication par lot. Réutiliser le pipeline `catalog-imports.ts`.
+- [x] Onboarding fournisseur côté plateforme : création et approbation/suspension motivée dans `/admin/offres` (existant) ; l'import refuse les fournisseurs suspendus et n'active pas les non approuvés.
+- [x] **Import CSV des offres/prix/stocks** : `/admin/offres/import`, modèle CSV, aperçu ligne à ligne, rapprochement SKU ↔ variante, publication tout ou rien, historique et audit (`docs/offer-import.md`) ; recette Neon OK — 16 nov.
 - [ ] Publier les 2–3 fournisseurs pilotes ; désactiver/archiver le seed `ATP-SEED-ML-V1`.
-- [ ] Vérification des entreprises acheteuses pour l'accès aux prix professionnels (aujourd'hui manuel, aucun écran).
+- [x] Vérification des entreprises acheteuses : `/admin/acheteurs`, décision motivée, contrôle de version, audit (`organizations.buyer-verify`) — 16 nov.
 - [ ] Domaine propre + expéditeur authentifié (SPF/DKIM/DMARC), `NEXTAUTH_URL` mis à jour.
-- [ ] `robots.ts`, `sitemap.ts`, métadonnées Open Graph, page produit publique indexable.
+- [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. **Reste** : présélection du produit dans le comparateur depuis la fiche.
 - [ ] Recette authentifiée complète sur Vercel (admin, téléchargement S3) — jamais faite à distance selon `deployment.md`.
 
-### Jalon 2 — Procurement phase 3 : devis et comparaison privés (3–4 semaines)
+### Jalon 2 — Procurement phase 3 : devis et comparaison privés
 
-Spécification : `procurement/functional-specifications.md` §5.
+Spécification : `procurement/functional-specifications.md` §5. Réalisation : `procurement/phase-3.md` (17 nov., données fictives, recette Neon OK). **Non activé en production** : migration `202611170001_quotes` et `QUOTES_ENABLED` à appliquer.
 
-- [ ] Modèle : documents privés, devis et lignes, association aux lignes de besoin, dossiers de comparaison versionnés (paquet de migration P3).
-- [ ] Saisie manuelle de devis ; dépôt PDF/XLS/XLSX/CSV dans S3 avec propriétaire organisationnel et quarantaine.
-- [ ] Extraction déterministe CSV/XLSX (sans IA) avec brouillon à corriger.
-- [ ] Comparaison à périmètre identique : HT/TVA/TTC, livraison allouée, garantie, délai, conformité ; « coût inconnu ≠ 0 », non-comparabilité signalée.
-- [ ] Dossier figé + export CSV (échappement des formules) et PDF.
-- [ ] Relier la demande d'approbation (phase 1) à un dossier versionné au lieu d'un montant libre.
-- [ ] Tests d'isolation documentaire inter-organisations.
+- [x] Modèle : pièces privées, devis et lignes, association aux lignes de besoin, dossiers de comparaison versionnés et immuables.
+- [x] Saisie manuelle de devis ; dépôt PDF/XLS/XLSX/CSV dans le stockage privé avec propriétaire organisationnel. **Reste** : antivirus/quarantaine réelle (contrôle de signature seulement).
+- [x] Extraction déterministe CSV avec brouillon à corriger. **Reste** : XLSX (dépendance à choisir).
+- [x] Comparaison à périmètre identique : HT/TVA/TTC, livraison allouée, garantie, délai, conformité ; « coût inconnu ≠ 0 », non-comparabilité signalée.
+- [x] Dossier figé + export CSV (formules neutralisées, audité) et vue imprimable (PDF navigateur).
+- [x] Demande d'approbation adossée à un dossier validé (montant imposé).
+- [x] Tests d'isolation inter-organisations (PGlite + recette HTTP).
+- [ ] Activer en production après validation.
 
 ### Jalon 3 — Commandes (3–4 semaines, dépend de D3, D7, D8)
 

@@ -62,6 +62,18 @@ export default async function AdminPage() {
             >
               Fournisseurs et offres
             </Link>
+            <Link
+              href="/admin/offres/import"
+              className="ml-4 inline-block py-3 font-semibold text-primary underline"
+            >
+              Importer des offres
+            </Link>
+            <Link
+              href="/admin/acheteurs"
+              className="ml-4 inline-block py-3 font-semibold text-primary underline"
+            >
+              Vérifier les acheteurs
+            </Link>
             <p className="mt-5 text-sm text-muted-foreground">
               {access.canPublishCatalog
                 ? "Votre compte peut examiner les lots et publier le catalogue."
