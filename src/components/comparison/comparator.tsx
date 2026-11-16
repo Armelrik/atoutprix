@@ -74,6 +74,11 @@ export function Comparator({
   });
   const cityId = useWatch({ control, name: "cityId" });
   const selectedZones = cities.find((city) => city.id === cityId)?.zones ?? [];
+  // Une ville avec une seule zone (zone par défaut « Toute la ville ») la présélectionne.
+  const onlyZoneId = selectedZones.length === 1 ? selectedZones[0].id : "";
+  useEffect(() => {
+    if (onlyZoneId) setValue("zoneId", onlyZoneId);
+  }, [onlyZoneId, setValue]);
   const buyerType = useWatch({ control, name: "buyerType" });
   useEffect(() => {
     const abort = new AbortController();

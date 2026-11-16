@@ -401,3 +401,48 @@ test("les espaces entreprise et leurs API exigent une session", async ({
     page.getByRole("button", { name: "Créer l’entreprise" }),
   ).toHaveCount(0);
 });
+
+test("présélectionne la zone unique d’une ville et laisse choisir sinon", async ({
+  page,
+}) => {
+  await page.route("**/api/public/catalog*", (route) =>
+    route.fulfill({ json: { configured: true, products: [] } }),
+  );
+  await page.route("**/api/public/locations", (route) =>
+    route.fulfill({
+      json: {
+        configured: true,
+        cities: [
+          {
+            id: "00000000-0000-4000-8000-000000000021",
+            name: "Bamako",
+            zones: [
+              {
+                id: "00000000-0000-4000-8000-000000000031",
+                name: "Toute la ville",
+              },
+            ],
+          },
+          {
+            id: "00000000-0000-4000-8000-000000000022",
+            name: "Ségou",
+            zones: [
+              { id: "00000000-0000-4000-8000-000000000032", name: "Centre" },
+              { id: "00000000-0000-4000-8000-000000000033", name: "Pélengana" },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/comparaison");
+  const city = page.getByLabel("Ville de livraison");
+  const zone = page.getByLabel("Zone de livraison");
+  await expect(city).toHaveValue("00000000-0000-4000-8000-000000000021");
+  await expect(zone).toBeEnabled();
+  await expect(zone).toHaveValue("00000000-0000-4000-8000-000000000031");
+  await city.selectOption("00000000-0000-4000-8000-000000000022");
+  await expect(zone).toHaveValue("");
+  await city.selectOption("00000000-0000-4000-8000-000000000021");
+  await expect(zone).toHaveValue("00000000-0000-4000-8000-000000000031");
+});

@@ -120,3 +120,9 @@ L’API des destinations réelles retourne une liste vide : aucune ville/zone r�
 ### Villes issues des XLS
 
 Sur demande de l’utilisateur, ajout audité des 15 villes présentes dans les bulletins : Bamako, Bougouni, Dioïla, Gao, Kayes, Kidal, Koulikoro, Koutiala, Ménaka, Mopti, Nioro, Ségou, Sikasso, Taoudéni et Tombouctou. Le script `scripts/import-xls-cities.ts` vérifie les empreintes des XLS et refuse les noms inconnus ou les rapprochements ambigus. Première exécution : 15 créations ; répétition : 0 création, 15 réutilisations. Aucune zone, offre ou couverture fournisseur inventée. Bamako est sélectionné au chargement du formulaire réel pour le Mali ; les autres pays et le mode démo restent indépendants.
+
+## Zones de livraison par défaut — 16 novembre 2026
+
+Sur demande de l’utilisateur, chaque ville réelle active reçoit une zone `VILLE` nommée « Toute la ville ». Elle rend la ville sélectionnable dans le comparateur ; elle ne crée **aucune règle de livraison** : une offre reste exclue tant qu’un fournisseur n’a pas de règle active (frais, délais) sur cette zone, à saisir dans `/admin/offres`. Les villes de démonstration et inactives sont ignorées ; une zone par défaut désactivée n’est jamais réactivée.
+
+Script : `node --conditions=react-server --import tsx scripts/create-default-zones.ts ADRESSE_ADMIN [--country=ML] [--apply]`. Sans `--apply`, aperçu en lecture seule. Le compte doit être vérifié et porter `catalog:publish` ; chaque création est auditée (`commerce.default-zone.create`) dans une transaction sérialisable avec verrou consultatif. Le comparateur présélectionne la zone quand une ville n’en a qu’une. Des zones plus fines (communes de Bamako, par exemple) peuvent s’ajouter ensuite depuis l’administration ; la ville repasse alors en choix explicite.
