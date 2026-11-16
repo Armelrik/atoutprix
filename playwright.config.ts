@@ -12,6 +12,7 @@ export default defineConfig({
     env: {
       PLAYWRIGHT_ISOLATED: "1",
       PROCUREMENT_ENABLED: "true",
+      PURCHASE_REQUESTS_ENABLED: "true",
       NEXTAUTH_URL: baseURL,
       DATABASE_URL: "",
       DIRECT_URL: "",

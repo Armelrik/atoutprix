@@ -20,9 +20,9 @@
 
 ## 2. Divergences documentaires
 
-`docs/commercial-handoff.md` décrit le 12 novembre : absence de déploiement confirmé, lot READY, gestion commerciale restante. `docs/deployment.md` documente ensuite Vercel et l'approbation du schéma commandes ; `docs/catalog-import.md` documente la publication du 13 novembre : 40 références, zéro offre commerciale active à ce contrôle. Ces nombres ne sont pas un inventaire actualisé.
+`docs/archive/commercial-handoff.md` décrit le 12 novembre : absence de déploiement confirmé, lot READY, gestion commerciale restante. `docs/deployment.md` documente ensuite Vercel et l'approbation du schéma commandes ; `docs/catalog-import.md` documente la publication du 13 novembre : 40 références, zéro offre commerciale active à ce contrôle. Ces nombres ne sont pas un inventaire actualisé.
 
-`docs/orders-proposal.md` et le commentaire « fragment proposé » du schéma sont obsolètes sur l'intégration locale : les modèles et la migration sont désormais dans les fichiers principaux. Leur présence ne prouve pas leur état d'application distant. `docs/roadmap.md` décrit une ancienne numérotation : la nouvelle phase 0 est l'audit Procurement, pas un redémarrage du projet.
+`docs/archive/orders-proposal.md` et le commentaire « fragment proposé » du schéma sont obsolètes sur l'intégration locale : les modèles et la migration sont désormais dans les fichiers principaux. Leur présence ne prouve pas leur état d'application distant. `docs/archive/roadmap.md` décrit une ancienne numérotation : la nouvelle phase 0 est l'audit Procurement, pas un redémarrage du projet.
 
 ## 3. Phase 1 — identités et autorisations
 
