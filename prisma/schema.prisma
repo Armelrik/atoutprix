@@ -97,6 +97,9 @@ model VerificationToken {
 }
 
 model Organization {
+  quoteDocuments   QuoteDocument[]
+  externalQuotes   ExternalQuote[]
+  quoteComparisons QuoteComparison[]
   purchaseRequests PurchaseRequest[]
   departments      Department[]
   invitations      OrganizationInvitation[]
@@ -121,21 +124,25 @@ model Organization {
 }
 
 model OrganizationMember {
-  requests          PurchaseRequest[]
-  departmentId      String?            @db.Uuid
-  approvalLimit     Decimal?           @db.Decimal(20, 0)
-  revision          Int                @default(0)
-  department        Department?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  overrides         MemberPermission[]
-  approvalRequests  ApprovalRequest[]  @relation("ApprovalRequester")
-  approvalDecisions ApprovalDecision[]
-  id                String             @id @default(uuid()) @db.Uuid
-  organizationId    String             @db.Uuid
-  userId            String             @db.Uuid
-  active            Boolean            @default(true)
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roles             MemberRole[]
+  uploadedQuoteDocuments QuoteDocument[]
+  createdQuotes          ExternalQuote[]
+  createdComparisons     QuoteComparison[]  @relation("ComparisonCreator")
+  validatedComparisons   QuoteComparison[]  @relation("ComparisonValidator")
+  requests               PurchaseRequest[]
+  departmentId           String?            @db.Uuid
+  approvalLimit          Decimal?           @db.Decimal(20, 0)
+  revision               Int                @default(0)
+  department             Department?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  overrides              MemberPermission[]
+  approvalRequests       ApprovalRequest[]  @relation("ApprovalRequester")
+  approvalDecisions      ApprovalDecision[]
+  id                     String             @id @default(uuid()) @db.Uuid
+  organizationId         String             @db.Uuid
+  userId                 String             @db.Uuid
+  active                 Boolean            @default(true)
+  organization           Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles                  MemberRole[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, userId])
@@ -761,12 +768,15 @@ model ApprovalRequest {
   requester      OrganizationMember @relation("ApprovalRequester", fields: [organizationId, requesterId], references: [organizationId, id], onDelete: Restrict)
   department     Department?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
   policy         ApprovalPolicy     @relation(fields: [organizationId, policyId], references: [organizationId, id], onDelete: Restrict)
+  comparisonId   String?            @db.Uuid
+  comparison     QuoteComparison?   @relation(fields: [organizationId, comparisonId], references: [organizationId, id], onDelete: Restrict)
   decisions      ApprovalDecision[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, requesterId, idempotencyKey])
   @@index([organizationId, status, createdAt])
   @@index([organizationId, departmentId])
+  @@index([organizationId, comparisonId], map: "approval_requests_comparison")
   @@index([organizationId, policyId])
   @@map("approval_requests")
 }
@@ -799,17 +809,20 @@ model PlatformCountryGrant {
 }
 
 model PurchaseRequest {
-  id             String                   @id @default(uuid()) @db.Uuid
-  organizationId String                   @db.Uuid
-  authorId       String                   @db.Uuid
-  title          String                   @db.VarChar(160)
-  revision       Int                      @default(0)
-  idempotencyKey String                   @db.Uuid
-  createdAt      DateTime                 @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime                 @updatedAt @db.Timestamptz(3)
-  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  author         OrganizationMember       @relation(fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
-  versions       PurchaseRequestVersion[]
+  quoteDocuments   QuoteDocument[]
+  externalQuotes   ExternalQuote[]
+  quoteComparisons QuoteComparison[]
+  id               String                   @id @default(uuid()) @db.Uuid
+  organizationId   String                   @db.Uuid
+  authorId         String                   @db.Uuid
+  title            String                   @db.VarChar(160)
+  revision         Int                      @default(0)
+  idempotencyKey   String                   @db.Uuid
+  createdAt        DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                 @updatedAt @db.Timestamptz(3)
+  organization     Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  author           OrganizationMember       @relation(fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
+  versions         PurchaseRequestVersion[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, authorId, idempotencyKey])
@@ -818,6 +831,7 @@ model PurchaseRequest {
 }
 
 model PurchaseRequestVersion {
+  quoteComparisons QuoteComparison[]
   writeTransaction BigInt                @default(dbgenerated("txid_current()"))
   id               String                @id @default(uuid()) @db.Uuid
   organizationId   String                @db.Uuid
@@ -949,4 +963,108 @@ model ProductMatch {
   @@index([organizationId, versionId, itemId])
   @@index([variantId])
   @@map("product_matches")
+}
+
+model QuoteDocument {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  requestId      String             @db.Uuid
+  uploadedById   String             @db.Uuid
+  fileName       String             @db.VarChar(200)
+  contentType    String             @db.VarChar(100)
+  size           Int
+  sha256         String             @db.Char(64)
+  storageKey     String             @unique @db.VarChar(300)
+  kind           String             @db.VarChar(10)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict, map: "quote_documents_organization")
+  request        PurchaseRequest    @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  uploadedBy     OrganizationMember @relation(fields: [organizationId, uploadedById], references: [organizationId, id], onDelete: Restrict)
+  quotes         ExternalQuote[]
+
+  @@unique([organizationId, id], map: "quote_documents_org_id")
+  @@unique([requestId, sha256], map: "quote_documents_request_sha")
+  @@index([organizationId, requestId], map: "quote_documents_org_request")
+  @@map("quote_documents")
+}
+
+model ExternalQuote {
+  id              String              @id @default(uuid()) @db.Uuid
+  organizationId  String              @db.Uuid
+  requestId       String              @db.Uuid
+  createdById     String              @db.Uuid
+  documentId      String?             @db.Uuid
+  supplierName    String              @db.VarChar(160)
+  reference       String              @default("") @db.VarChar(80)
+  issuedAt        DateTime            @db.Date
+  validUntil      DateTime?           @db.Date
+  currency        String              @default("XOF") @db.Char(3)
+  deliveryNet     Decimal?            @db.Decimal(20, 6)
+  deliveryTaxRate Decimal?            @db.Decimal(9, 6)
+  warrantyMonths  Int?
+  leadDays        Int?
+  conditions      String              @default("") @db.VarChar(2000)
+  source          String              @db.VarChar(10)
+  revision        Int                 @default(0)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
+  deletedAt       DateTime?           @db.Timestamptz(3)
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict, map: "external_quotes_organization")
+  request         PurchaseRequest     @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  createdBy       OrganizationMember  @relation(fields: [organizationId, createdById], references: [organizationId, id], onDelete: Restrict)
+  document        QuoteDocument?      @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict)
+  items           ExternalQuoteItem[]
+
+  @@unique([organizationId, id], map: "external_quotes_org_id")
+  @@index([organizationId, requestId, deletedAt], map: "external_quotes_org_request")
+  @@map("external_quotes")
+}
+
+model ExternalQuoteItem {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  quoteId        String        @db.Uuid
+  position       Int
+  label          String        @db.VarChar(200)
+  quantity       Int
+  unit           String        @db.VarChar(60)
+  packSize       Int           @default(1)
+  unitNet        Decimal?      @db.Decimal(20, 6)
+  taxRate        Decimal?      @db.Decimal(9, 6)
+  needClientId   String?       @db.Uuid
+  quote          ExternalQuote @relation(fields: [organizationId, quoteId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([quoteId, position], map: "external_quote_items_position")
+  @@index([organizationId, quoteId], map: "external_quote_items_org_quote")
+  @@map("external_quote_items")
+}
+
+model QuoteComparison {
+  id              String                 @id @default(uuid()) @db.Uuid
+  organizationId  String                 @db.Uuid
+  requestId       String                 @db.Uuid
+  versionId       String                 @db.Uuid
+  number          Int
+  createdById     String                 @db.Uuid
+  rulesVersion    String                 @db.VarChar(30)
+  snapshot        Json
+  contentHash     String                 @db.Char(64)
+  selectedQuoteId String?                @db.Uuid
+  selectedTotal   Decimal?               @db.Decimal(20, 0)
+  currency        String                 @default("XOF") @db.Char(3)
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+  validatedById   String?                @db.Uuid
+  validatedAt     DateTime?              @db.Timestamptz(3)
+  validationNote  String?                @db.VarChar(1000)
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, map: "quote_comparisons_organization")
+  request         PurchaseRequest        @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  version         PurchaseRequestVersion @relation(fields: [organizationId, versionId], references: [organizationId, id], onDelete: Restrict)
+  createdBy       OrganizationMember     @relation("ComparisonCreator", fields: [organizationId, createdById], references: [organizationId, id], onDelete: Restrict)
+  validatedBy     OrganizationMember?    @relation("ComparisonValidator", fields: [organizationId, validatedById], references: [organizationId, id], onDelete: Restrict)
+  approvals       ApprovalRequest[]
+
+  @@unique([organizationId, id], map: "quote_comparisons_org_id")
+  @@unique([requestId, number], map: "quote_comparisons_number")
+  @@index([organizationId, requestId, createdAt], map: "quote_comparisons_org_request")
+  @@map("quote_comparisons")
 }

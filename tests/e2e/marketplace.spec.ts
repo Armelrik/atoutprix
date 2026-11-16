@@ -496,3 +496,49 @@ test("la politique CSP bloquante ne signale aucune violation", async ({
   });
   expect(report.status()).toBe(204);
 });
+
+test("robots, plan du site et pages d'administration du jalon 1", async ({
+  page,
+  request,
+}) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("Sitemap:");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).toContain("/catalogue</loc>");
+  // La page est diffusée en streaming (loading.tsx) : Next garde le statut 200
+  // et ajoute noindex. Les robots reçoivent un 404 (métadonnées bloquantes).
+  await page.goto("/catalogue/reference-inexistante");
+  await expect(
+    page.getByRole("heading", { name: "Page introuvable" }),
+  ).toBeVisible();
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  for (const [path, text] of [
+    ["/admin/offres/import", "Accès réservé aux comptes autorisés"],
+    ["/admin/acheteurs", "Accès réservé aux opérateurs habilités"],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByText(text)).toBeVisible();
+  }
+  const anonymous = await request.post("/api/admin/offer-imports", {
+    headers: { origin: new URL(page.url()).origin },
+    multipart: { mode: "preview", organizationId: "x" },
+  });
+  expect(anonymous.status()).toBe(401);
+});
+
+test("les devis restent privés et inactifs sans activation", async ({
+  page,
+  request,
+}) => {
+  const org = "00000000-0000-4000-8000-000000000001";
+  await page.goto(`/entreprise/${org}/devis`);
+  await expect(page.getByText("Les devis sont en préparation.")).toBeVisible();
+  const base = `/api/organizations/${org}/requests/00000000-0000-4000-8000-000000000002/quotes`;
+  expect((await request.get(base)).status()).toBe(401);
+  expect((await request.get(`${base}/dossiers/${org}`)).status()).toBe(401);
+});

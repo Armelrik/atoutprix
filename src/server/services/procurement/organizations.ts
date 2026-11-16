@@ -582,10 +582,27 @@ export async function mutateOrganization(
         if (
           existing.title !== command.title ||
           existing.description !== command.description ||
-          !existing.amount.equals(command.amount)
+          !existing.amount.equals(command.amount) ||
+          existing.comparisonId !== (command.comparisonId ?? null)
         )
           conflict();
         return { id: existing.id };
+      }
+      if (command.comparisonId) {
+        if (!context.permissions.has("quotes:read"))
+          throw new AccessError(403, "Lecture des dossiers de devis requise");
+        const dossier = await tx.quoteComparison.findFirst({
+          where: { id: command.comparisonId, organizationId },
+          select: { validatedAt: true, selectedTotal: true, currency: true },
+        });
+        if (!dossier?.validatedAt || !dossier.selectedTotal)
+          return invalid(
+            "Le dossier doit être validé et désigner une offre retenue",
+          );
+        if (!dossier.selectedTotal.equals(command.amount))
+          invalid(
+            "Le montant doit être le total TTC livré de l'offre retenue dans le dossier",
+          );
       }
       const policies = await tx.approvalPolicy.findMany({
         where: {
@@ -629,6 +646,7 @@ export async function mutateOrganization(
           description: command.description,
           amount: command.amount,
           idempotencyKey: command.idempotencyKey,
+          comparisonId: command.comparisonId ?? null,
         },
       });
     } else {

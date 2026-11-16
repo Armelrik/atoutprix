@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { purchaseRequestsEnabled } from "@/features/purchase-requests/config";
+import { quotesEnabled } from "@/features/quotes/config";
 import { requireOrganizationPermission } from "@/lib/permissions/organization";
 import { AccessError } from "@/lib/permissions";
 import { PurchaseRequestsPanel } from "./panel";
@@ -42,6 +43,17 @@ export default async function Page({
         <p className="my-5 text-muted-foreground">
           Préparez vos articles, précisez les caractéristiques puis examinez les
           produits proposés.
+          {quotesEnabled() && name && (
+            <>
+              {" "}
+              <Link
+                href={`/entreprise/${organizationId}/devis`}
+                className="text-primary underline"
+              >
+                Comparer les devis reçus
+              </Link>
+            </>
+          )}
         </p>
         {name ? (
           <PurchaseRequestsPanel organizationId={organizationId} />
