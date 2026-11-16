@@ -1,4 +1,8 @@
 export const organizationPermissions = [
+  "requests:read",
+  "requests:read-all",
+  "requests:write",
+  "requests:write-all",
   "members:read",
   "members:manage",
   "departments:manage",
@@ -19,6 +23,10 @@ export const roleDefinitions = {
   "buyer:admin": {
     label: "Administrateur entreprise",
     permissions: [
+      "requests:read",
+      "requests:read-all",
+      "requests:write",
+      "requests:write-all",
       "members:read",
       "members:manage",
       "departments:manage",
@@ -33,6 +41,10 @@ export const roleDefinitions = {
   "buyer:manager": {
     label: "Responsable achats",
     permissions: [
+      "requests:read",
+      "requests:read-all",
+      "requests:write",
+      "requests:write-all",
       "members:read",
       "approvals:read",
       "approvals:read-all",
@@ -44,6 +56,10 @@ export const roleDefinitions = {
   "buyer:operational": {
     label: "Operational Buyer",
     permissions: [
+      "requests:read",
+      "requests:read-all",
+      "requests:write",
+      "requests:write-all",
       "approvals:read",
       "approvals:submit",
       "comparison:professional",
@@ -52,6 +68,8 @@ export const roleDefinitions = {
   "buyer:finance": {
     label: "Responsable financier / DAF",
     permissions: [
+      "requests:read",
+      "requests:read-all",
       "members:read",
       "approvals:read",
       "approvals:read-all",
@@ -61,11 +79,18 @@ export const roleDefinitions = {
   },
   "buyer:requester": {
     label: "Demandeur interne",
-    permissions: ["approvals:read", "approvals:submit"],
+    permissions: [
+      "requests:read",
+      "requests:write",
+      "approvals:read",
+      "approvals:submit",
+    ],
   },
   "buyer:auditor": {
     label: "Auditeur en lecture seule",
     permissions: [
+      "requests:read",
+      "requests:read-all",
       "members:read",
       "approvals:read",
       "approvals:read-all",

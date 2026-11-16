@@ -401,3 +401,46 @@ test("les espaces entreprise et leurs API exigent une session", async ({
     page.getByRole("button", { name: "Créer l’entreprise" }),
   ).toHaveCount(0);
 });
+
+test("les listes de besoins restent privées sans session", async ({
+  page,
+  request,
+}) => {
+  const base =
+    "/api/organizations/20000000-0000-4000-8000-000000000001/requests";
+  for (const path of [
+    base,
+    base + "/reference",
+    base + "/20000000-0000-4000-8000-000000000002",
+  ]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(401);
+    expect(await response.json()).toEqual({ error: "Connexion requise" });
+  }
+  await page.goto("/entreprise/20000000-0000-4000-8000-000000000001/besoins");
+  await expect(
+    page.getByRole("heading", { name: "Listes de besoins" }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Connexion requise");
+  await expect(
+    page.getByRole("button", { name: "Enregistrer le brouillon" }),
+  ).toHaveCount(0);
+});
+
+test("la politique CSP observée ne signale aucune violation", async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy|Report Only/i.test(message.text()))
+      violations.push(message.text());
+  });
+  for (const path of ["/", "/catalogue", "/comparaison", "/connexion"]) {
+    const response = await page.goto(path);
+    expect(
+      response?.headers()["content-security-policy-report-only"],
+    ).toContain("frame-ancestors 'none'");
+    await page.waitForLoadState("networkidle");
+  }
+  expect(violations).toEqual([]);
+});

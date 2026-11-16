@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {
   useEffect,
   useState,
@@ -150,7 +151,11 @@ function Department({
     </Field>
   );
 }
-export function OrganizationPanel() {
+export function OrganizationPanel({
+  requestsEnabled = false,
+}: {
+  requestsEnabled?: boolean;
+}) {
   const submission = useRef({ fingerprint: "", key: "" });
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [invitations, setInvitations] = useState<
@@ -317,6 +322,14 @@ export function OrganizationPanel() {
       )}
       {data && (
         <>
+          {requestsEnabled && can("requests:read") && (
+            <Link
+              href={`/entreprise/${selected}/besoins`}
+              className="inline-block rounded-xl border border-primary px-5 py-3 font-semibold text-primary"
+            >
+              Mes listes de besoins →
+            </Link>
+          )}
           <nav
             aria-label="Sections de l’entreprise"
             className="flex flex-wrap gap-2"
@@ -813,6 +826,10 @@ export function OrganizationPanel() {
   );
 }
 const permissionLabels: Record<string, string> = {
+  "requests:read": "Consulter ses listes de besoins",
+  "requests:read-all": "Consulter les besoins de l’entreprise",
+  "requests:write": "Modifier ses listes de besoins",
+  "requests:write-all": "Modifier les besoins de l’entreprise",
   "members:read": "Consulter les membres",
   "members:manage": "Gérer les membres",
   "departments:manage": "Gérer les départements",

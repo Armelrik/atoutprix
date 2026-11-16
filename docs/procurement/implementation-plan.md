@@ -54,3 +54,7 @@ Audit initial : 112 tests Vitest (18 fichiers), lint, build et 11 tests Playwrig
 L'utilisateur a demandé « on continue la prochaine etape » après l'annonce de la phase 0 : réalisation locale de la phase 1 autorisée. L'application en production reste distincte.
 
 Réalisation et activation de la phase 1 : [phase-1.md](phase-1.md).
+
+## Passage à la phase 2
+
+Après la mise en production de la phase 1, l'utilisateur a demandé « on continue avec la suite ». La phase 2 est implémentée et vérifiée localement ainsi que sur une branche Neon isolée. Résultats et limites : [phase-2.md](phase-2.md). La phase 3 reste distincte, en attente de validation.
