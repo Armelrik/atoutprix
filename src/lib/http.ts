@@ -1,13 +1,19 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { AccessError } from "@/lib/permissions";
+import { AccessError, currentUserId } from "@/lib/permissions";
+import { rateLimit } from "@/lib/rate-limit";
 import {
   ImportConflictError,
   ImportValidationError,
 } from "@/features/imports/errors";
 import { CsvAnalysisError } from "@/features/imports/analyze";
 export function apiError(error: unknown) {
+  if (error instanceof RateLimitError)
+    return NextResponse.json(
+      { error: "Trop de requêtes. Réessayez dans une minute." },
+      { status: 429, headers: { ...privateHeaders, "Retry-After": "60" } },
+    );
   if (error instanceof RequestSizeError)
     return NextResponse.json(
       { error: "Requête trop volumineuse" },
@@ -69,6 +75,13 @@ export async function readLimitedJson(
   request: Request,
   limit = 32_768,
 ): Promise<unknown> {
+  return JSON.parse((await readLimitedBody(request, limit)).toString("utf8"));
+}
+
+export async function readLimitedBody(
+  request: Request,
+  limit: number,
+): Promise<Buffer> {
   const reader = request.body?.getReader();
   if (!reader) throw new SyntaxError("Corps JSON manquant");
   const chunks: Uint8Array[] = [];
@@ -83,6 +96,15 @@ export async function readLimitedJson(
     }
     chunks.push(value);
   }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  return Buffer.concat(chunks);
 }
 class RequestSizeError extends Error {}
+class RateLimitError extends Error {}
+
+/** Exige une session et limite les appels par utilisateur sur une fenêtre d'une minute. */
+export async function limitSignedInUser(scope: string, limit: number) {
+  const userId = await currentUserId();
+  if (!userId) throw new AccessError(401, "Connexion requise");
+  if (!(await rateLimit(`${scope}:${userId}`, limit)))
+    throw new RateLimitError();
+}

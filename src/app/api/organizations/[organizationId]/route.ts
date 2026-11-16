@@ -3,6 +3,7 @@ import {
   apiError,
   privateHeaders,
   readLimitedJson,
+  limitSignedInUser,
   requireSameOrigin,
 } from "@/lib/http";
 import { requireProcurementEnabled } from "@/features/organizations/config";
@@ -26,6 +27,7 @@ export async function POST(request: Request, context: Context) {
   try {
     requireProcurementEnabled();
     requireSameOrigin(request);
+    await limitSignedInUser("organizations:mutate", 60);
     return NextResponse.json(
       await mutateOrganization(
         (await context.params).organizationId,

@@ -36,7 +36,8 @@ enum ImportRowStatus {
 }
 
 model User {
-  purchaseOrders PurchaseOrder[]
+  verifiedProductAttributes VerifiedProductAttribute[]
+  purchaseOrders            PurchaseOrder[]
 
   id            String               @id @default(uuid()) @db.Uuid
   name          String?
@@ -96,6 +97,7 @@ model VerificationToken {
 }
 
 model Organization {
+  purchaseRequests PurchaseRequest[]
   departments      Department[]
   invitations      OrganizationInvitation[]
   approvalPolicies ApprovalPolicy[]
@@ -119,6 +121,7 @@ model Organization {
 }
 
 model OrganizationMember {
+  requests          PurchaseRequest[]
   departmentId      String?            @db.Uuid
   approvalLimit     Decimal?           @db.Decimal(20, 0)
   revision          Int                @default(0)
@@ -256,13 +259,14 @@ model DeliveryZone {
 }
 
 model Category {
-  id       String     @id @default(uuid()) @db.Uuid
-  name     String
-  slug     String     @unique
-  parentId String?    @db.Uuid
-  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children Category[] @relation("CategoryTree")
-  products Product[]
+  requestedItems PurchaseRequestItem[]
+  id             String                @id @default(uuid()) @db.Uuid
+  name           String
+  slug           String                @unique
+  parentId       String?               @db.Uuid
+  parent         Category?             @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children       Category[]            @relation("CategoryTree")
+  products       Product[]
 
   @@index([parentId])
   @@map("categories")
@@ -311,19 +315,22 @@ model ProductImage {
 }
 
 model ProductVariant {
-  id            String                  @id @default(uuid()) @db.Uuid
-  productId     String                  @db.Uuid
-  sku           String                  @unique
-  label         String
-  unit          String
-  packSize      Int                     @default(1)
-  active        Boolean                 @default(false)
-  product       Product                 @relation(fields: [productId], references: [id], onDelete: Restrict)
-  identifiers   ProductIdentifier[]
-  attributes    ProductAttributeValue[]
-  offers        SupplierOffer[]
-  sourceEntries SourceCatalogEntry[]
-  importRows    ImportRow[]
+  requestedItems     PurchaseRequestItem[]
+  verifiedAttributes VerifiedProductAttribute[]
+  procurementMatches ProductMatch[]
+  id                 String                     @id @default(uuid()) @db.Uuid
+  productId          String                     @db.Uuid
+  sku                String                     @unique
+  label              String
+  unit               String
+  packSize           Int                        @default(1)
+  active             Boolean                    @default(false)
+  product            Product                    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  identifiers        ProductIdentifier[]
+  attributes         ProductAttributeValue[]
+  offers             SupplierOffer[]
+  sourceEntries      SourceCatalogEntry[]
+  importRows         ImportRow[]
 
   @@index([productId, active])
   @@map("product_variants")
@@ -789,4 +796,157 @@ model PlatformCountryGrant {
 
   @@id([userId, roleId, countryCode])
   @@map("platform_country_grants")
+}
+
+model PurchaseRequest {
+  id             String                   @id @default(uuid()) @db.Uuid
+  organizationId String                   @db.Uuid
+  authorId       String                   @db.Uuid
+  title          String                   @db.VarChar(160)
+  revision       Int                      @default(0)
+  idempotencyKey String                   @db.Uuid
+  createdAt      DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @db.Timestamptz(3)
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  author         OrganizationMember       @relation(fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
+  versions       PurchaseRequestVersion[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, authorId, idempotencyKey])
+  @@index([organizationId, updatedAt])
+  @@map("purchase_requests")
+}
+
+model PurchaseRequestVersion {
+  writeTransaction BigInt                @default(dbgenerated("txid_current()"))
+  id               String                @id @default(uuid()) @db.Uuid
+  organizationId   String                @db.Uuid
+  requestId        String                @db.Uuid
+  revision         Int
+  title            String                @db.VarChar(160)
+  contentHash      String                @db.Char(64)
+  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
+  request          PurchaseRequest       @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  items            PurchaseRequestItem[]
+  matchRuns        PurchaseMatchRun[]
+
+  @@unique([organizationId, id])
+  @@unique([requestId, revision])
+  @@index([organizationId, requestId])
+  @@map("purchase_request_versions")
+}
+
+model PurchaseRequestItem {
+  id             String                    @id @default(uuid()) @db.Uuid
+  organizationId String                    @db.Uuid
+  versionId      String                    @db.Uuid
+  clientId       String                    @db.Uuid
+  position       Int
+  label          String                    @db.VarChar(200)
+  productType    String                    @db.VarChar(24)
+  categoryId     String?                   @db.Uuid
+  variantId      String?                   @db.Uuid
+  quantity       Int
+  unit           String                    @db.VarChar(60)
+  packSize       Int
+  budget         Decimal?                  @db.Decimal(20, 0)
+  neededBy       DateTime?                 @db.Date
+  notes          String                    @default("") @db.VarChar(2000)
+  version        PurchaseRequestVersion    @relation(fields: [organizationId, versionId], references: [organizationId, id], onDelete: Restrict)
+  category       Category?                 @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variant        ProductVariant?           @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  requirements   PurchaseItemRequirement[]
+  matches        ProductMatch[]
+
+  @@unique([organizationId, versionId, id])
+  @@unique([versionId, clientId])
+  @@unique([versionId, position])
+  @@index([organizationId, versionId])
+  @@index([categoryId])
+  @@index([variantId])
+  @@map("purchase_request_items")
+}
+
+model ProductAttributeDefinition {
+  id           String                     @id @default(uuid()) @db.Uuid
+  productType  String                     @db.VarChar(24)
+  key          String                     @db.VarChar(60)
+  label        String                     @db.VarChar(120)
+  valueType    String                     @db.VarChar(12)
+  unit         String?                    @db.VarChar(30)
+  options      Json
+  position     Int
+  requirements PurchaseItemRequirement[]
+  values       VerifiedProductAttribute[]
+
+  @@unique([productType, key])
+  @@map("product_attribute_definitions")
+}
+
+model PurchaseItemRequirement {
+  id             String                     @id @default(uuid()) @db.Uuid
+  itemId         String                     @db.Uuid
+  organizationId String                     @db.Uuid
+  versionId      String                     @db.Uuid
+  definitionId   String                     @db.Uuid
+  operator       String                     @db.VarChar(12)
+  importance     String                     @db.VarChar(12)
+  value          String                     @db.VarChar(300)
+  item           PurchaseRequestItem        @relation(fields: [organizationId, versionId, itemId], references: [organizationId, versionId, id], onDelete: Restrict)
+  definition     ProductAttributeDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+
+  @@unique([itemId, definitionId])
+  @@index([organizationId, versionId, itemId])
+  @@index([definitionId])
+  @@map("purchase_item_requirements")
+}
+
+model VerifiedProductAttribute {
+  variantId    String                     @db.Uuid
+  definitionId String                     @db.Uuid
+  value        String                     @db.VarChar(300)
+  source       String                     @db.VarChar(500)
+  verifiedAt   DateTime                   @db.Timestamptz(3)
+  verifiedById String                     @db.Uuid
+  variant      ProductVariant             @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  definition   ProductAttributeDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+  verifier     User                       @relation(fields: [verifiedById], references: [id], onDelete: Restrict)
+
+  @@id([variantId, definitionId])
+  @@index([definitionId])
+  @@index([verifiedById])
+  @@map("verified_product_attributes")
+}
+
+model PurchaseMatchRun {
+  writeTransaction BigInt                 @default(dbgenerated("txid_current()"))
+  id               String                 @id @default(uuid()) @db.Uuid
+  organizationId   String                 @db.Uuid
+  versionId        String                 @db.Uuid
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
+  version          PurchaseRequestVersion @relation(fields: [organizationId, versionId], references: [organizationId, id], onDelete: Restrict)
+  matches          ProductMatch[]
+
+  @@unique([organizationId, versionId, id])
+  @@index([organizationId, versionId, createdAt])
+  @@map("purchase_match_runs")
+}
+
+model ProductMatch {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid
+  versionId      String              @db.Uuid
+  runId          String              @db.Uuid
+  itemId         String              @db.Uuid
+  variantId      String?             @db.Uuid
+  status         String              @db.VarChar(32)
+  snapshot       Json
+  run            PurchaseMatchRun    @relation(fields: [organizationId, versionId, runId], references: [organizationId, versionId, id], onDelete: Restrict)
+  item           PurchaseRequestItem @relation(fields: [organizationId, versionId, itemId], references: [organizationId, versionId, id], onDelete: Restrict)
+  variant        ProductVariant?     @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, versionId, runId])
+  @@index([organizationId, versionId, itemId])
+  @@index([variantId])
+  @@map("product_matches")
 }

@@ -87,7 +87,7 @@ Le CLI `scripts/stage-catalog.ts` limite ses entrées aux CSV de data/imports, e
 
 ## Déblocage du premier lot — 12 novembre 2026
 
-Diagnostic en lecture : le lot original avait un mapping erroné (maximum historique vers conditionnement, onglet vers marque, contexte vers nom). Il est conservé intact. Le lot dérivé `bamako-informatique-2021.csv` a été préparé via les services existants : mapping correct, 40 résolutions CREATE, validation READY à la révision 42. Aucun produit ni offre publié. Le script `publish-first-xls.ts` prépare désormais seulement le lot par défaut ; la publication nécessite `--publish` explicite. Le contrôle TypeScript est exécuté après modification. Le résumé commercial autonome est `commercial-handoff.md`.
+Diagnostic en lecture : le lot original avait un mapping erroné (maximum historique vers conditionnement, onglet vers marque, contexte vers nom). Il est conservé intact. Le lot dérivé `bamako-informatique-2021.csv` a été préparé via les services existants : mapping correct, 40 résolutions CREATE, validation READY à la révision 42. Aucun produit ni offre publié. Le script `publish-first-xls.ts` prépare désormais seulement le lot par défaut ; la publication nécessite `--publish` explicite. Le contrôle TypeScript est exécuté après modification. Le résumé commercial autonome est `archive/commercial-handoff.md`.
 
 ## Catalogue public — 12 novembre 2026
 
@@ -101,7 +101,7 @@ Le lot informatique est toujours READY au contrôle de cette tranche, avec zéro
 
 ## Proposition commandes — 13 novembre 2026
 
-Quatre tables et leurs contraintes préparées dans `prisma/proposals/orders/`, hors des migrations exécutables : commande principale, sous-commandes fournisseur, snapshots de lignes et réservations. Aucun changement de production. Fragment Prisma validé par assemblage temporaire. Quatre tests PostgreSQL embarqués passent ; trois brouillons du seed Faker/XLS enregistrés puis réutilisés sans doublon uniquement en base isolée. Pas de paiement, checkout public, réservation de production ni expédition. Voir `orders-proposal.md` pour l’accord attendu et les limites avant utilisation commerciale.
+Quatre tables et leurs contraintes préparées dans `prisma/proposals/orders/`, hors des migrations exécutables : commande principale, sous-commandes fournisseur, snapshots de lignes et réservations. Aucun changement de production. Fragment Prisma validé par assemblage temporaire. Quatre tests PostgreSQL embarqués passent ; trois brouillons du seed Faker/XLS enregistrés puis réutilisés sans doublon uniquement en base isolée. Pas de paiement, checkout public, réservation de production ni expédition. Voir `archive/orders-proposal.md` pour l’accord attendu et les limites avant utilisation commerciale.
 
 ## Interface et préparation de publication — 13 novembre 2026
 

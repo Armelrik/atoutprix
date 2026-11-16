@@ -4,6 +4,7 @@ import {
   apiError,
   privateHeaders,
   readLimitedJson,
+  limitSignedInUser,
   requireSameOrigin,
 } from "@/lib/http";
 import { requireProcurementEnabled } from "@/features/organizations/config";
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
   try {
     requireProcurementEnabled();
     requireSameOrigin(request);
+    await limitSignedInUser("organizations:invitations", 20);
     const body = z
       .object({ id: z.uuid() })
       .strict()

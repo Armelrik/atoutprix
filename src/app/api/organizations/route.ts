@@ -3,6 +3,7 @@ import {
   apiError,
   privateHeaders,
   readLimitedJson,
+  limitSignedInUser,
   requireSameOrigin,
 } from "@/lib/http";
 import { requireProcurementEnabled } from "@/features/organizations/config";
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
   try {
     requireProcurementEnabled();
     requireSameOrigin(request);
+    await limitSignedInUser("organizations:create", 10);
     return NextResponse.json(
       await createOrganization(await readLimitedJson(request)),
       { status: 201, headers: privateHeaders },

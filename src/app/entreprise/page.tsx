@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { purchaseRequestsEnabled } from "@/features/purchase-requests/config";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { procurementEnabled } from "@/features/organizations/config";
 import { currentUserId } from "@/lib/permissions";
@@ -29,7 +30,7 @@ export default async function EnterprisePage() {
             Se connecter pour accéder aux entreprises
           </Link>
         ) : (
-          <OrganizationPanel />
+          <OrganizationPanel requestsEnabled={purchaseRequestsEnabled()} />
         )}
       </main>
     </DashboardShell>

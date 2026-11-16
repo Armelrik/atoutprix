@@ -2,6 +2,8 @@
 
 Socle de marketplace pour particuliers et entreprises au Mali, en XOF. Next.js App Router, React, TypeScript strict, Tailwind et composants shadcn/ui, PostgreSQL Neon/Prisma et Auth.js. Identité visuelle teal.
 
+**État et reste à faire :** voir [docs/reste-a-faire.md](docs/reste-a-faire.md) (audit et roadmap à jour).
+
 ## Démarrage local
 
 Node.js ≥ 22.12 et npm requis.
