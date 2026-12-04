@@ -3,6 +3,10 @@ import type {
   NeedInput,
   QuoteInput,
 } from "@/features/quotes/compare";
+import type {
+  ReferenceBenchmark,
+  ReferencePrice,
+} from "@/features/quotes/reference";
 export type Workspace = {
   request: {
     id: string;
@@ -25,6 +29,8 @@ export type Workspace = {
     createdAt: string;
   }[];
   comparison: ComparisonResult;
+  references: ReferencePrice[];
+  benchmarks: ReferenceBenchmark[];
   dossiers: {
     id: string;
     number: number;
@@ -47,4 +53,9 @@ export const coverageLabel: Record<string, string> = {
   EXCESS: "Quantité supérieure",
   MISSING: "Non chiffré",
   UNIT: "Unité différente",
+};
+export const positionLabel: Record<ReferenceBenchmark["position"], string> = {
+  BELOW: "sous le minimum",
+  WITHIN: "dans la fourchette",
+  ABOVE: "au-dessus du maximum",
 };

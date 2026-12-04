@@ -31,7 +31,7 @@ Total : 55394 lignes candidates, 330 lots, 6802 groupes désignation/unité rép
 | unite | ProductVariant.unit ; packSize à confirmer explicitement |
 | categorie_source | Category.name à choisir ou nettoyer dans le mapping |
 | code_groupe_source, code_article_source, contexte_source | SourceCatalogEntry ; actuellement conservés dans ImportRow.raw |
-| minimum_historique, moyenne_historique, maximum_historique | ReferencePriceObservation après validation de période et localité ; aucun SupplierOfferPrice |
+| minimum_historique, moyenne_historique, maximum_historique | ReferencePriceObservation, chargées non validées sous le tag `ATP-REF-INSTAT-2021-V1` (`reference-prices.md`) ; aucun SupplierOfferPrice |
 | fichier_source, sha256_source, onglet_source, ligne_source, entete_prix_source, alertes | Provenance privée conservée dans ImportRow.raw |
 
 ## Utilisation
