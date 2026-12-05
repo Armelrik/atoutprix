@@ -7,7 +7,7 @@ import {
   needsApi,
   type RequestList,
 } from "../besoins/types";
-import { coverageLabel, money, type Workspace } from "./types";
+import { coverageLabel, money, positionLabel, type Workspace } from "./types";
 
 type Line = QuoteInputData["items"][number];
 type Editor = {
@@ -166,18 +166,39 @@ export function QuotesPanel({
             </h2>
             <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
               {workspace.needs.map((n) => (
-                <li
-                  key={n.clientId}
-                  className="flex justify-between gap-3 p-3 text-sm"
-                >
-                  <span>{n.label}</span>
-                  <span className="text-muted-foreground">
-                    {n.quantity} × {n.unit}
-                    {n.packSize > 1 ? ` de ${n.packSize}` : ""}
-                  </span>
+                <li key={n.clientId} className="p-3 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <span>{n.label}</span>
+                    <span className="text-muted-foreground">
+                      {n.quantity} × {n.unit}
+                      {n.packSize > 1 ? ` de ${n.packSize}` : ""}
+                    </span>
+                  </div>
+                  {workspace.references
+                    .filter((r) => r.needClientId === n.clientId)
+                    .map((r, i) => (
+                      <p key={i} className="mt-1 text-xs text-muted-foreground">
+                        Repère INSTAT {r.year}, {r.city}, TTC par{" "}
+                        {r.unit ?? "unité non précisée"} :{" "}
+                        {money(r.minimum, r.currency)} –{" "}
+                        {money(r.maximum, r.currency)} (moyenne{" "}
+                        {money(r.mean, r.currency)})
+                        {!r.validated && " · non validé"}
+                        {r.alerts.includes("periode_a_revoir_notes_source") &&
+                          " · période à revoir"}
+                      </p>
+                    ))}
                 </li>
               ))}
             </ul>
+            {workspace.references.length > 0 && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Les repères INSTAT sont des prix de détail historiques, hors
+                livraison. Ils servent à repérer un écart, pas à juger un devis
+                ni à calculer une économie, et n&apos;entrent ni dans le
+                classement ni dans les dossiers figés.
+              </p>
+            )}
           </section>
 
           <section aria-labelledby="devis" className="space-y-3">
@@ -709,6 +730,24 @@ export function QuotesPanel({
                                 {coverageLabel[c.status]} ({c.quotedUnits}/
                                 {c.neededUnits}) —{" "}
                                 {money(c.total ?? c.net, q.currency)}
+                                {workspace.benchmarks
+                                  .filter(
+                                    (b) =>
+                                      b.quoteId === q.quoteId &&
+                                      b.needClientId === c.needClientId,
+                                  )
+                                  .map((b) => (
+                                    <span
+                                      key={b.city}
+                                      className={`block ${b.position === "ABOVE" ? "text-amber-700" : "text-muted-foreground"}`}
+                                    >
+                                      {money(b.unitGross, q.currency)} TTC
+                                      l&apos;unité, {positionLabel[b.position]}{" "}
+                                      INSTAT ({b.city})
+                                      {b.gapPercent !== null &&
+                                        ` : ${b.gapPercent > 0 ? "+" : ""}${b.gapPercent} %`}
+                                    </span>
+                                  ))}
                               </li>
                             ))}
                           </ul>

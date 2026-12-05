@@ -25,6 +25,10 @@ import {
 } from "@/features/quotes/compare";
 import { quoteCommand, type QuoteInputData } from "@/features/quotes/schema";
 import { csvRow, extractQuoteCsv } from "@/features/quotes/csv";
+import {
+  benchmarkQuotes,
+  type ReferencePrice,
+} from "@/features/quotes/reference";
 
 /**
  * Devis externes et dossiers de comparaison (phase 3). Données strictement
@@ -112,6 +116,58 @@ async function currentNeeds(db: Tx, organizationId: string, requestId: string) {
   return { version, needs };
 }
 
+/**
+ * Repères historiques des besoins rattachés à une variante du catalogue :
+ * seules les entrées de bulletin liées par provenance exacte sont lues.
+ */
+async function referencePrices(
+  db: Tx,
+  items: { clientId: string; variantId: string | null }[],
+): Promise<ReferencePrice[]> {
+  const byVariant = new Map<string, string[]>();
+  for (const i of items)
+    if (i.variantId)
+      byVariant.set(i.variantId, [
+        ...(byVariant.get(i.variantId) ?? []),
+        i.clientId,
+      ]);
+  if (!byVariant.size) return [];
+  const rows = await db.referencePriceObservation.findMany({
+    where: { entry: { variantId: { in: [...byVariant.keys()] } } },
+    select: {
+      year: true,
+      currency: true,
+      minimum: true,
+      mean: true,
+      maximum: true,
+      validated: true,
+      city: { select: { name: true } },
+      entry: { select: { variantId: true, unitRaw: true, context: true } },
+    },
+    orderBy: [{ year: "desc" }, { city: { name: "asc" } }],
+    take: 200,
+  });
+  return rows.flatMap((r) =>
+    (byVariant.get(r.entry.variantId!) ?? []).map((needClientId) => {
+      const context = r.entry.context as { alerts?: unknown };
+      return {
+        needClientId,
+        city: r.city.name,
+        year: r.year,
+        currency: r.currency,
+        unit: r.entry.unitRaw,
+        minimum: r.minimum.toString(),
+        mean: r.mean.toString(),
+        maximum: r.maximum.toString(),
+        validated: r.validated,
+        alerts: Array.isArray(context.alerts)
+          ? context.alerts.filter((a): a is string => typeof a === "string")
+          : [],
+      };
+    }),
+  );
+}
+
 const quoteInclude = {
   items: { orderBy: { position: "asc" as const } },
   document: { select: { id: true, fileName: true, kind: true } },
@@ -172,6 +228,8 @@ export async function getQuoteWorkspace(
         requestId,
       );
       const quotes = await liveQuotes(db, organizationId, requestId);
+      const references = await referencePrices(db, version.items);
+      const comparison = compareQuotes(needs, quotes.map(toInput), new Date());
       const [documents, dossiers] = await Promise.all([
         db.quoteDocument.findMany({
           where: { organizationId, requestId },
@@ -216,7 +274,13 @@ export async function getQuoteWorkspace(
           document: q.document,
         })),
         documents,
-        comparison: compareQuotes(needs, quotes.map(toInput), new Date()),
+        comparison,
+        references,
+        benchmarks: benchmarkQuotes(
+          comparison,
+          new Map(needs.map((n) => [n.clientId, n.unit])),
+          references,
+        ),
         dossiers: dossiers.map((d) => ({
           id: d.id,
           number: d.number,

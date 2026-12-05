@@ -23,6 +23,7 @@ Point de reprise unique. Remplace la numérotation de `archive/roadmap.md` (anci
 | Catalogue : import CSV, mapping, CREATE/MATCH/SKIP, publication atomique, `/catalogue`, `/admin/catalogue` | Livré | Oui (43 produits, lot informatique Bamako) |
 | Comparateur (TTC Decimal, paliers, zones, public/pro, anonymisation) | Livré | Oui, mais **aucune offre réelle active**. Jeu de démo `ATP-SEED-ML-V2` chargé (5 fournisseurs, 12 produits, 48 offres inactives), visible dans `/demo` après fusion de la PR #2 |
 | Administration offres/prix/stock (`/admin/offres`) | Livré, côté plateforme uniquement | Oui |
+| Prix de référence INSTAT 2021 (15 villes, non validés) | Chargés, tag `ATP-REF-INSTAT-2021-V1` (`reference-prices.md`) | Oui (18 nov.), visibles seulement dans l'espace devis, donc pas avant `QUOTES_ENABLED` |
 | Villes : 15 villes XLS du Mali | Livré | Oui : zone « Toute la ville » active pour chacune (16 nov.), **sans règle de livraison fournisseur** |
 | Commandes : 4 tables, triggers, réservations | Schéma uniquement | Migration appliquée, **aucun service, API ni écran** |
 | Procurement phase 1 (entreprises, membres, invitations, départements, politiques, approbations) | Livré | Oui (`PROCUREMENT_ENABLED=true`), zéro entreprise cliente |
@@ -102,6 +103,7 @@ Spécification : `procurement/functional-specifications.md` §5. Réalisation : 
 - [x] Dossier figé + export CSV (formules neutralisées, audité) et vue imprimable (PDF navigateur).
 - [x] Demande d'approbation adossée à un dossier validé (montant imposé).
 - [x] Tests d'isolation inter-organisations (PGlite + recette HTTP).
+- [x] Repères INSTAT 2021 dans l'espace devis (indicatifs, hors classement et dossiers) ; 55 394 prix chargés en production sous le tag `ATP-REF-INSTAT-2021-V1`, archivables par `npm run reference:archive` (`reference-prices.md`) — 18 nov.
 - [ ] Activer en production après validation.
 
 ### Jalon 3 — Commandes (3–4 semaines, dépend de D3, D7, D8)
