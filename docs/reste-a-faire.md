@@ -90,7 +90,7 @@ Objectif : une démonstration avec de **vrais prix** à Bamako.
 - [ ] Publier les 2–3 fournisseurs pilotes ; désactiver/archiver le seed `ATP-SEED-ML-V1`.
 - [x] Vérification des entreprises acheteuses : `/admin/acheteurs`, décision motivée, contrôle de version, audit (`organizations.buyer-verify`) — 16 nov.
 - [ ] Domaine propre + expéditeur authentifié (SPF/DKIM/DMARC), `NEXTAUTH_URL` mis à jour. **5 déc.** : `www.atoutprix.site` est rattaché à Vercel, mais `atoutprix.site` et `www` ont encore deux enregistrements A (LWS `213.255.195.59` et Vercel `216.198.79.1`) : une partie des visiteurs reçoit la page 404 de LWS. Supprimer l'enregistrement LWS chez le registraire.
-- [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. **Reste** : présélection du produit dans le comparateur depuis la fiche.
+- [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. Présélection du produit dans le comparateur depuis la fiche (`/comparaison?variante=…`) — 14 déc.
 - [ ] Recette authentifiée complète sur Vercel (admin, téléchargement S3) — jamais faite à distance selon `deployment.md`.
 
 ### Jalon 2 — Procurement phase 3 : devis et comparaison privés

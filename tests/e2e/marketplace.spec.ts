@@ -542,3 +542,69 @@ test("les devis restent privés et inactifs sans activation", async ({
   expect((await request.get(base)).status()).toBe(401);
   expect((await request.get(`${base}/dossiers/${org}`)).status()).toBe(401);
 });
+
+test("la fiche produit présélectionne sa variante dans le comparateur", async ({
+  page,
+}) => {
+  const variantId = "00000000-0000-4000-8000-0000000000c1";
+  const requested: string[] = [];
+  await page.route("**/api/public/catalog*", (route) => {
+    const url = new URL(route.request().url());
+    requested.push(url.search);
+    const pinned = url.searchParams.get("variantId") === variantId;
+    return route.fulfill({
+      json: {
+        configured: true,
+        products: pinned
+          ? [
+              {
+                id: "fiche",
+                name: "Produit de la fiche",
+                variants: [
+                  {
+                    id: variantId,
+                    label: "Variante fiche",
+                    unit: "Unité",
+                    packSize: 1,
+                  },
+                ],
+              },
+            ]
+          : [
+              {
+                id: "autre",
+                name: "Autre produit",
+                variants: [
+                  {
+                    id: "00000000-0000-4000-8000-0000000000c2",
+                    label: "Autre",
+                    unit: "Unité",
+                    packSize: 1,
+                  },
+                ],
+              },
+            ],
+      },
+    });
+  });
+  await page.goto(`/comparaison?variante=${variantId}`);
+  const select = page.getByLabel("Produit et conditionnement");
+  await expect(select).toHaveValue(variantId);
+  // La recherche générale suivante ne fait pas disparaître la fiche d'origine.
+  await expect(
+    select.locator("option", { hasText: "Autre produit" }),
+  ).toHaveCount(1);
+  await expect(select).toHaveValue(variantId);
+  expect(requested[0]).toContain(`variantId=${variantId}`);
+  // Une saisie libre retire la présélection.
+  await page.getByLabel("Rechercher un produit").fill("autre");
+  await expect(select).toHaveValue("");
+  await expect(
+    select.locator("option", { hasText: "Produit de la fiche" }),
+  ).toHaveCount(0);
+  // Paramètre invalide : aucune requête ciblée.
+  requested.length = 0;
+  await page.goto("/comparaison?variante=pas-un-uuid");
+  await expect(select).toHaveValue("");
+  expect(requested.every((q) => !q.includes("variantId"))).toBe(true);
+});

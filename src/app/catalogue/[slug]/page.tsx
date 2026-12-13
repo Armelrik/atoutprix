@@ -6,6 +6,8 @@ import { absoluteUrl } from "@/lib/site";
 import { getPublicProduct } from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
+const comparisonHref = (variantId: string) =>
+  `/comparaison?${new URLSearchParams({ variante: variantId })}`;
 
 const summary = (text: string | null, name: string) =>
   (text?.split("\n")[0] || `${name} : comparez les offres disponibles.`)
@@ -81,9 +83,17 @@ export default async function ProductPage({ params }: Props) {
                 className="flex flex-wrap justify-between gap-2 p-4"
               >
                 <span className="break-words">{v.label}</span>
-                <span className="text-sm text-muted-foreground">
+                <span className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                   {v.packSize > 1 ? `Lot de ${v.packSize} · ` : ""}
                   {v.unit}
+                  {product.variants.length > 1 && (
+                    <Link
+                      href={comparisonHref(v.id)}
+                      className="font-semibold text-primary underline"
+                    >
+                      Comparer<span className="sr-only"> {v.label}</span>
+                    </Link>
+                  )}
                 </span>
               </li>
             ))}
@@ -96,7 +106,11 @@ export default async function ProductPage({ params }: Props) {
             disponible.
           </p>
           <Link
-            href="/comparaison"
+            href={
+              product.variants.length === 1
+                ? comparisonHref(product.variants[0].id)
+                : "/comparaison"
+            }
             className="mt-4 inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white"
           >
             Comparer les offres

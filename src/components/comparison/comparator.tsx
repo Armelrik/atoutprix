@@ -37,10 +37,13 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 export function Comparator({
   initialSearch = "",
+  initialVariantId,
   country = "ML",
   demo = false,
 }: {
   initialSearch?: string;
+  /** Variante présélectionnée depuis une fiche produit publique. */
+  initialVariantId?: string;
   country?: CountryCode;
   demo?: boolean;
 }) {
@@ -54,6 +57,8 @@ export function Comparator({
     [error, setError] = useState(""),
     [offers, setOffers] = useState<PublicComparisonOffer[] | null>(null),
     [search, setSearch] = useState(initialSearch),
+    // Fiche d'origine, gardée dans la liste tant qu'aucune recherche n'est saisie.
+    [pinned, setPinned] = useState<Product | null>(null),
     [configured, setConfigured] = useState(true);
   const {
     register,
@@ -88,9 +93,11 @@ export function Comparator({
           fetch(
             demo
               ? `/api/public/catalog?demo=true&q=${encodeURIComponent(initialSearch)}`
-              : initialSearch
-                ? `/api/public/catalog?${new URLSearchParams({ q: initialSearch })}`
-                : "/api/public/catalog",
+              : initialVariantId
+                ? `/api/public/catalog?${new URLSearchParams({ variantId: initialVariantId })}`
+                : initialSearch
+                  ? `/api/public/catalog?${new URLSearchParams({ q: initialSearch })}`
+                  : "/api/public/catalog",
             { signal: abort.signal },
           ),
           fetch(
@@ -117,6 +124,12 @@ export function Comparator({
         );
         setOrganizations(account.organizations);
         setProducts(catalog.products);
+        if (initialVariantId && !demo)
+          setPinned(
+            (catalog.products as Product[]).find((p) =>
+              p.variants.some((v) => v.id === initialVariantId),
+            ) ?? null,
+          );
         setCities(locations.cities);
         if (country === "ML" && !demo) {
           const bamako = (locations.cities as City[]).find(
@@ -134,7 +147,15 @@ export function Comparator({
     }
     void load();
     return () => abort.abort();
-  }, [initialSearch, country, demo, setValue]);
+  }, [initialSearch, initialVariantId, country, demo, setValue]);
+  // Sélection appliquée une fois l'option rendue, pour que la liste l'affiche.
+  useEffect(() => {
+    if (pinned && initialVariantId)
+      setValue("variantId", initialVariantId, { shouldValidate: true });
+  }, [pinned, initialVariantId, setValue]);
+  const listed = pinned
+    ? [pinned, ...products.filter((p) => p.id !== pinned.id)]
+    : products;
   useEffect(() => {
     if (loading) return;
     const abort = new AbortController();
@@ -271,6 +292,7 @@ export function Comparator({
                   maxLength={120}
                   onChange={(e) => {
                     setSearch(e.target.value);
+                    setPinned(null);
                     setValue("variantId", "");
                     setOffers(null);
                     setError("");
@@ -338,13 +360,13 @@ export function Comparator({
                 <option value="">
                   {catalogSearching
                     ? "Recherche en cours…"
-                    : products.length
+                    : listed.length
                       ? "Sélectionnez un produit"
                       : search.trim()
                         ? "Aucun produit ne correspond à votre recherche"
                         : "Aucun produit validé pour le moment"}
                 </option>
-                {products.flatMap((p) =>
+                {listed.flatMap((p) =>
                   p.variants.map((v) => (
                     <option key={v.id} value={v.id}>
                       {p.name} · {v.label} · {v.unit} × {v.packSize}

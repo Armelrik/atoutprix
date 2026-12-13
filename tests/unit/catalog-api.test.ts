@@ -66,3 +66,24 @@ it("recherche chaque mot séparément dans les contenus publics", async () => {
     },
   ]);
 });
+
+it("présélection : filtre sur la variante active publiée, sans recherche texte", async () => {
+  const id = "00000000-0000-4000-8000-0000000000c1";
+  await GET(
+    new NextRequest(
+      `http://localhost/api/public/catalog?variantId=${id}&q=ignoré`,
+    ),
+  );
+  const where = mocks.findMany.mock.calls[0][0].where;
+  expect(where.variants).toEqual({ some: { active: true, id } });
+  expect(where).not.toHaveProperty("AND");
+  expect(where).toMatchObject({
+    active: true,
+    NOT: { name: { startsWith: "DÉMO" } },
+  });
+  const invalid = await GET(
+    new NextRequest("http://localhost/api/public/catalog?variantId=x"),
+  );
+  expect(invalid.status).toBe(400);
+  expect(mocks.findMany).toHaveBeenCalledTimes(1);
+});

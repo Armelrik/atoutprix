@@ -17,6 +17,11 @@ export async function GET(request: NextRequest) {
       .trim()
       .max(120)
       .parse(request.nextUrl.searchParams.get("q") ?? "");
+    // Présélection depuis une fiche produit : la seule fiche portant cette variante.
+    const variantId = z
+      .uuid()
+      .optional()
+      .parse(request.nextUrl.searchParams.get("variantId") ?? undefined);
     if (!databaseConfigured())
       return NextResponse.json(
         { products: [], configured: false },
@@ -36,8 +41,13 @@ export async function GET(request: NextRequest) {
             }
           : { active: true, NOT: { name: { startsWith: "DÉMO" } } }),
         deletedAt: null,
-        variants: { some: demo ? {} : { active: true } },
-        ...catalogSearch(q),
+        variants: {
+          some: {
+            ...(demo ? {} : { active: true }),
+            ...(variantId ? { id: variantId } : {}),
+          },
+        },
+        ...(variantId ? {} : catalogSearch(q)),
       },
       select: {
         id: true,
