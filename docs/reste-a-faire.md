@@ -28,6 +28,7 @@ Point de reprise unique. Remplace la numérotation de `archive/roadmap.md` (anci
 | Commandes : 4 tables, triggers, réservations | Schéma uniquement | Migration appliquée, **aucun service, API ni écran** |
 | Procurement phase 1 (entreprises, membres, invitations, départements, politiques, approbations) | Livré | Oui (`PROCUREMENT_ENABLED=true`), zéro entreprise cliente |
 | Procurement phase 2 (listes de besoins, caractéristiques, CSV, matching) | Livré (PR #1), recetté sur branche jetable | **Oui** depuis le 16 nov. : migration `202611140002` appliquée, `PURCHASE_REQUESTS_ENABLED=true` |
+| Procurement phase 3 (devis externes, dossiers de comparaison, repères INSTAT) | Livré (PR #3, #4), recetté sur branche jetable | **Oui** depuis le 5 déc. : migration `202611170001_quotes` appliquée, `QUOTES_ENABLED=true`, production redéployée |
 
 ### Constats de l'audit
 
@@ -88,13 +89,13 @@ Objectif : une démonstration avec de **vrais prix** à Bamako.
 - [x] **Import CSV des offres/prix/stocks** : `/admin/offres/import`, modèle CSV, aperçu ligne à ligne, rapprochement SKU ↔ variante, publication tout ou rien, historique et audit (`docs/offer-import.md`) ; recette Neon OK — 16 nov.
 - [ ] Publier les 2–3 fournisseurs pilotes ; désactiver/archiver le seed `ATP-SEED-ML-V1`.
 - [x] Vérification des entreprises acheteuses : `/admin/acheteurs`, décision motivée, contrôle de version, audit (`organizations.buyer-verify`) — 16 nov.
-- [ ] Domaine propre + expéditeur authentifié (SPF/DKIM/DMARC), `NEXTAUTH_URL` mis à jour.
+- [ ] Domaine propre + expéditeur authentifié (SPF/DKIM/DMARC), `NEXTAUTH_URL` mis à jour. **5 déc.** : `www.atoutprix.site` est rattaché à Vercel, mais `atoutprix.site` et `www` ont encore deux enregistrements A (LWS `213.255.195.59` et Vercel `216.198.79.1`) : une partie des visiteurs reçoit la page 404 de LWS. Supprimer l'enregistrement LWS chez le registraire.
 - [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. **Reste** : présélection du produit dans le comparateur depuis la fiche.
 - [ ] Recette authentifiée complète sur Vercel (admin, téléchargement S3) — jamais faite à distance selon `deployment.md`.
 
 ### Jalon 2 — Procurement phase 3 : devis et comparaison privés
 
-Spécification : `procurement/functional-specifications.md` §5. Réalisation : `procurement/phase-3.md` (17 nov., données fictives, recette Neon OK). **Non activé en production** : migration `202611170001_quotes` et `QUOTES_ENABLED` à appliquer.
+Spécification : `procurement/functional-specifications.md` §5. Réalisation : `procurement/phase-3.md` (17 nov., données fictives, recette Neon OK). **Activé en production le 5 décembre** : sauvegarde Neon `atoutprix-before-quotes-20261205` (expire le 19 déc.), recette `check-quotes.ts` OK sur `atoutprix-quotes-check-20261205`, migration appliquée, `QUOTES_ENABLED=true` et redéploiement.
 
 - [x] Modèle : pièces privées, devis et lignes, association aux lignes de besoin, dossiers de comparaison versionnés et immuables.
 - [x] Saisie manuelle de devis ; dépôt PDF/XLS/XLSX/CSV dans le stockage privé avec propriétaire organisationnel. **Reste** : antivirus/quarantaine réelle (contrôle de signature seulement).
@@ -104,7 +105,7 @@ Spécification : `procurement/functional-specifications.md` §5. Réalisation : 
 - [x] Demande d'approbation adossée à un dossier validé (montant imposé).
 - [x] Tests d'isolation inter-organisations (PGlite + recette HTTP).
 - [x] Repères INSTAT 2021 dans l'espace devis (indicatifs, hors classement et dossiers) ; 55 394 prix chargés en production sous le tag `ATP-REF-INSTAT-2021-V1`, archivables par `npm run reference:archive` (`reference-prices.md`) — 18 nov.
-- [ ] Activer en production après validation.
+- [x] Activé en production — 5 déc. **Reste** : première recette authentifiée avec une entreprise pilote.
 
 ### Jalon 3 — Commandes (3–4 semaines, dépend de D3, D7, D8)
 
