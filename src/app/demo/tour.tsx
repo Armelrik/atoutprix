@@ -6,6 +6,10 @@ import { Building2, ShoppingBasket, Store, ArrowRight } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import {
   compare,
+  categories,
+  examples,
+  suppliers,
+  historyFor,
   money,
   products,
   profiles,
@@ -103,7 +107,7 @@ function Workspace({ profile }: { profile: Profile }) {
     pro = profile === "Entreprise";
   const [step, setStep] = useState(0),
     [guided, guide] = useState(true);
-  const [id, select] = useState(pro || seller ? 0 : 10),
+  const [id, select] = useState(pro || seller ? 0 : 50),
     [query, search] = useState("");
   const [qty, quantity] = useState(pro || seller ? 100 : 1),
     [zone, locate] = useState(0);
@@ -118,7 +122,7 @@ function Workspace({ profile }: { profile: Profile }) {
     price = prices[id] ?? product.base;
   const offers = compare(id, qty, zone, pro),
     best = offers[0],
-    saving = offers[2].total - best.total;
+    saving = offers[offers.length - 1].total - best.total;
   const valid =
     Number.isInteger(qty) &&
     qty > 0 &&
@@ -155,15 +159,36 @@ function Workspace({ profile }: { profile: Profile }) {
     : [
         missions[pro ? 0 : 1],
         "Cherchez un article, puis choisissez sa référence.",
-        "Réglez la quantité et le quartier de livraison à Bamako.",
+        "Réglez la quantité et choisissez votre destination au Mali.",
         "Les offres sont triées par total TTC livré. Regardez les frais de transport.",
         "Comparez la meilleure offre à la plus chère, à quantité égale.",
         "Retrouvez votre simulation ici ou demandez un compte.",
       ];
-  const list = products
-    .map((p, i) => ({ ...p, i }))
-    .filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
-  const total = price * qty + 15000;
+  const [category, filter] = useState("");
+  const normalize = (v: string) =>
+    v
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  const matches = (q: string, c: string) =>
+    products
+      .map((p, i) => ({ ...p, i }))
+      .filter(
+        (p) =>
+          (!c || p.category === c) && normalize(p.name).includes(normalize(q)),
+      );
+  const list = matches(query, category);
+  function refine(q: string, c: string) {
+    filter(c);
+    search(q);
+    const first = matches(q, c)[0];
+    if (first) select(first.i);
+  }
+  const history = historyFor(id);
+  const shipping = seller ? 15000 + zone * 1000 : 0;
+  const client = examples.find((x) => x.id === id)?.title ?? "Kanu BTP";
+  const total = price * qty + shipping;
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[230px_1fr]">
       <nav
@@ -231,16 +256,49 @@ function Workspace({ profile }: { profile: Profile }) {
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
                   ["Références", products.length],
-                  [seller ? "Devis" : "Comparaisons", saved.length + 2],
+                  [
+                    seller ? "Devis" : "Comparaisons",
+                    saved.length + examples.length,
+                  ],
                   [
                     seller ? "Demandes reçues" : "Fournisseurs",
-                    seller ? 1 : 15,
+                    seller ? examples.length : suppliers.length,
                   ],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl bg-muted p-5">
                     <b className="block text-3xl">{v}</b>
                     {k}
                   </div>
+                ))}
+              </div>
+              <h2 className="font-semibold">
+                {seller
+                  ? "Demandes de devis"
+                  : pro
+                    ? "Besoins à comparer"
+                    : "Exemples d’achats"}
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {examples.map((x) => (
+                  <button
+                    key={x.id}
+                    className="rounded-xl border border-border p-3 text-left hover:border-teal-700"
+                    onClick={() => {
+                      select(x.id);
+                      quantity(seller || pro ? x.qty : 1);
+                      locate(x.zone);
+                      search("");
+                      filter("");
+                      guide(false);
+                      go(2);
+                    }}
+                  >
+                    <b className="block text-primary">
+                      {seller || pro ? x.title : products[x.id].category} →
+                    </b>
+                    {products[x.id].name} × {seller || pro ? x.qty : 1}
+                    <span className="block text-sm">{zones[x.zone]}</span>
+                  </button>
                 ))}
               </div>
               <button
@@ -257,18 +315,24 @@ function Workspace({ profile }: { profile: Profile }) {
           {step === 1 && (
             <>
               <label>
+                Secteur
+                <select
+                  value={category}
+                  onChange={(e) => refine("", e.target.value)}
+                >
+                  <option value="">Tous les secteurs</option>
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 Rechercher un produit
                 <input
                   placeholder="Ciment, riz, papier…"
                   value={query}
                   onChange={(e) => {
-                    search(e.target.value);
-                    const first = products.findIndex((p) =>
-                      p.name
-                        .toLowerCase()
-                        .includes(e.target.value.trim().toLowerCase()),
-                    );
-                    if (first >= 0) select(first);
+                    refine(e.target.value, category);
                   }}
                 />
               </label>
@@ -316,7 +380,7 @@ function Workspace({ profile }: { profile: Profile }) {
                   />
                 </label>
                 <label>
-                  Bamako · Quartier
+                  Destination
                   <select
                     value={zone}
                     onChange={(e) => locate(+e.target.value)}
@@ -332,12 +396,22 @@ function Workspace({ profile }: { profile: Profile }) {
             ))}
           {step === 2 && (
             <>
-              <p className="text-sm">
-                Historique indicatif TTC par unité · Avril{" "}
-                {money(Math.round(product.base * 1.08))} · Mai{" "}
-                {money(Math.round(product.base * 1.03))} · Juin{" "}
-                {money(product.base)}
-              </p>
+              <details className="rounded-xl bg-muted p-4">
+                <summary className="cursor-pointer font-semibold">
+                  Historique simulé · 12 mois · Prix unitaire TTC
+                </summary>
+                <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {history.map(({ month, value }) => (
+                    <div
+                      key={month}
+                      className="rounded-lg bg-white p-2 text-sm"
+                    >
+                      <dt>{month}</dt>
+                      <dd className="font-semibold">{money(value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
               {pro && (
                 <p>Remise de 2 % dès 10 unités et de 5 % dès 100 unités.</p>
               )}
@@ -350,19 +424,19 @@ function Workspace({ profile }: { profile: Profile }) {
           )}
           {(step === 3 || step === 4) && (
             <p>
-              {seller ? "Kanu BTP · " : ""}
-              {qty} unité(s) · Bamako, {zones[zone]}
+              {seller ? client + " · " : ""}
+              {qty} unité(s) · {zones[zone]}
             </p>
           )}
           {seller && step === 3 && (
             <p>
               Le client souhaite une réponse avec livraison incluse. Transport
-              prévu de 15 000 F CFA.
+              prévu de {money(shipping)}.
             </p>
           )}
           {seller && step === 4 && (
             <p>
-              {money(price)} × {qty} + 15 000 F CFA de transport ={" "}
+              {money(price)} × {qty} + {money(shipping)} de transport ={" "}
               <strong>{money(total)}</strong>
             </p>
           )}
@@ -391,15 +465,27 @@ function Workspace({ profile }: { profile: Profile }) {
             <div className="rounded-xl bg-teal-950 p-6 text-white">
               <p>Économie potentielle avec {best.name}</p>
               <p className="my-3 text-4xl font-bold">{money(saving)}</p>
-              {money(offers[2].total)} − {money(best.total)}
+              {money(offers[offers.length - 1].total)} − {money(best.total)}
             </div>
           )}
           {step === 5 && (
             <>
               {[
                 ...saved,
-                "Papier A4 · 10 unités · 32 000 F CFA",
-                "Stylos · 5 lots · 4 500 F CFA",
+                ...examples.map((x) => {
+                  const amount = seller || pro ? x.qty : 1;
+                  const offer = compare(x.id, amount, x.zone, pro)[0];
+                  return [
+                    seller ? "Devis simulé · " + x.title : offer.name,
+                    products[x.id].name + " × " + amount,
+                    zones[x.zone],
+                    money(
+                      seller
+                        ? products[x.id].base * amount + 15000 + x.zone * 1000
+                        : offer.total,
+                    ),
+                  ].join(" · ");
+                }),
               ].map((item, i) => (
                 <p key={i} className="border-b border-border pb-3">
                   {item}

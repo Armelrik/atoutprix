@@ -103,7 +103,7 @@ Le raccordement demandé est décrit dans [docs/neon-setup.md](docs/neon-setup.m
 
 ## Visite guidée et invitations
 
-La page /demo est autonome. Les 150 références, les 15 fournisseurs et les simulations restent dans le navigateur. Un changement de profil, un redémarrage ou une actualisation efface les modifications. /demo/instat conserve le comparateur historique et ses prérequis distincts.
+La page /demo est autonome. Les 500 produits, les 50 fournisseurs et les simulations restent dans le navigateur. Un changement de profil, un redémarrage ou une actualisation efface les modifications. /demo/instat conserve le comparateur historique et ses prérequis distincts.
 
 Avant mise en service, appliquer la migration 202612220001_access_requests via le processus de déploiement Prisma, vérifier NEXTAUTH_URL et le SMTP et confirmer qu’un utilisateur existant possède la permission globale organizations:manage. Sur une base neuve, provisionner ce premier responsable avant d’ouvrir les inscriptions. Ne jamais donner cette permission aux visiteurs de la démo.
 

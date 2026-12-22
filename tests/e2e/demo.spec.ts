@@ -41,3 +41,23 @@ test("tarif fournisseur isolé et exploration particulier", async ({ page }) => 
   await page.getByText("Livraison", { exact: true }).click();
   await expect(page.getByRole("spinbutton")).toHaveValue("1");
 });
+test("secteurs, recherche sans accents et prix livrés hors de Bamako", async ({
+  page,
+}) => {
+  await page.goto("/demo");
+  await page.getByRole("button", { name: /Entreprise/ }).click();
+  await page.getByRole("button", { name: "Commencer la visite" }).click();
+  await page.getByLabel("Secteur").selectOption("Agriculture");
+  await expect(page.getByLabel(/Référence/).locator("option")).toHaveCount(50);
+  await page.getByLabel("Rechercher un produit").fill("egre");
+  await expect(page.getByLabel(/Référence/).locator("option")).toHaveText([
+    "Égreneuse de maïs",
+  ]);
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await page.getByLabel("Destination").selectOption({ label: "Ségou" });
+  await page.getByText(/Historique simulé/).click();
+  await expect(page.locator("dd")).toHaveCount(12);
+  await page.getByRole("button", { name: "Comparer les offres" }).click();
+  await expect(page.getByText(/de livraison$/)).toHaveCount(4);
+  await expect(page.getByText(/unité.*Ségou/)).toBeVisible();
+});
