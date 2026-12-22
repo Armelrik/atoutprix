@@ -33,6 +33,13 @@ export function DashboardShell({
       Icon: PackageSearch,
     },
     { href: "/compte", label: "Mon compte", key: "account", Icon: UserRound },
+    {
+      href: "/entreprise",
+      label: "Entreprise",
+      key: "enterprise",
+      Icon: LayoutDashboard,
+    },
+    { href: "/demo", label: "Visite guidée", key: "demo", Icon: PackageSearch },
     ...(admin
       ? [
           {

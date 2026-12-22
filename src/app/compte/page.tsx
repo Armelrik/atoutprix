@@ -42,6 +42,14 @@ export default async function AccountPage() {
                   Choisissez votre destination et votre quantité.
                 </p>
               </Link>
+              {access.canManageRequests && (
+                <Link
+                  className="rounded-2xl border border-border p-6 font-bold"
+                  href="/admin/demandes"
+                >
+                  Demandes d’accès
+                </Link>
+              )}
               {access.canReviewImports && (
                 <Link
                   className="rounded-2xl border border-teal-200 bg-teal-50 p-6"

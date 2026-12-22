@@ -11,7 +11,7 @@ export function Header() {
       </div>
       <header className="public-header border-b border-border bg-white">
         <div className="mx-auto flex max-w-7xl site-container items-center justify-between gap-5 px-5 py-3 md:px-8">
-          <Brand />
+          <Brand compact />
           <nav
             aria-label="Navigation principale"
             className="hidden items-center gap-7 text-sm font-medium xl:flex"
@@ -22,8 +22,8 @@ export function Header() {
             <Link href="/catalogue" className="hover:text-primary">
               Catalogue
             </Link>
-            <Link href="/#entreprises" className="hover:text-primary">
-              Entreprises
+            <Link href="/demo" className="hover:text-primary">
+              Démo
             </Link>
             <Link href="/#fonctionnement" className="hover:text-primary">
               Comment ça marche
@@ -32,6 +32,12 @@ export function Header() {
           <div className="flex items-center gap-2 sm:gap-4">
             <CountrySelector placement="en-tête" />
             <AccountLink />
+            <Link
+              href="/demande"
+              className="hidden xl:block rounded-lg bg-primary p-3 text-sm font-bold text-white"
+            >
+              Demander un compte
+            </Link>
           </div>
         </div>
         <nav
@@ -40,7 +46,8 @@ export function Header() {
         >
           <Link href="/comparaison">Comparer les prix</Link>
           <Link href="/catalogue">Catalogue</Link>
-          <Link href="/#entreprises">Entreprises</Link>
+          <Link href="/demo">Démo</Link>
+          <Link href="/demande">Demander un compte</Link>
           <Link href="/#fonctionnement">Comment ça marche</Link>
         </nav>
       </header>

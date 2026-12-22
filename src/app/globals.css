@@ -325,3 +325,56 @@ body {
     border-radius: 22px;
   }
 }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 0.75rem;
+  background: #09675e;
+  color: white;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cta.secondary {
+  background: white;
+  color: #115e59;
+  box-shadow: inset 0 0 0 1px #b7d4cb;
+}
+.cta:hover {
+  filter: brightness(0.93);
+}
+.cta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tour-card {
+  border: 1px solid #dce7e3;
+  background: white;
+  border-radius: 1.3rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  box-shadow: 0 12px 36px #123c3409;
+}
+.tour-card label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.tour-card :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #a6c2bc;
+  border-radius: 0.65rem;
+  padding: 0.8rem;
+  color: #153934;
+  font-weight: 400;
+  font-size: 1rem;
+}
+.tour-card button:not(:disabled) {
+  cursor: pointer;
+}

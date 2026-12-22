@@ -100,3 +100,13 @@ L'audit de `atp_olds/` est disponible dans [docs/legacy-audit.md](docs/legacy-au
 ## Configuration Neon par le CLI
 
 Le raccordement demandé est décrit dans [docs/neon-setup.md](docs/neon-setup.md). `neon.ts` déclare un bucket privé et `.neon` cible le projet fourni. Les deux migrations et le bucket privé sont déployés ; les tests réels PostgreSQL/S3 et le parcours d’import HTTP sur branche isolée ont réussi. Après provisionnement, les scripts lisent `.env.local` ou `.env` ; `DATABASE_URL_UNPOOLED` est reconnu pour les migrations et les variables `AWS_*` servent au stockage privé des sources CSV. `npm run neon:check` fournit une sonde des deux services avec nettoyage.
+
+## Visite guidée et invitations
+
+La page /demo est autonome. Les 150 références, les 15 fournisseurs et les simulations restent dans le navigateur. Un changement de profil, un redémarrage ou une actualisation efface les modifications. /demo/instat conserve le comparateur historique et ses prérequis distincts.
+
+Avant mise en service, appliquer la migration 202612220001_access_requests via le processus de déploiement Prisma, vérifier NEXTAUTH_URL et le SMTP et confirmer qu’un utilisateur existant possède la permission globale organizations:manage. Sur une base neuve, provisionner ce premier responsable avant d’ouvrir les inscriptions. Ne jamais donner cette permission aux visiteurs de la démo.
+
+Les comptes existants peuvent se connecter. Une nouvelle adresse doit être acceptée dans /admin/demandes avant d’utiliser /connexion. La validation envoie une invitation à demander un lien personnel et ne crée aucune adhésion professionnelle. Si l’envoi échoue, l’approbation reste acquise et l’opérateur peut réessayer après 30 secondes. Une seule demande est conservée par adresse, y compris après un refus.
+
+Les compteurs cumulés de vues et de simulations ne contiennent aucun identifiant visiteur. Ils sont indicatifs et ne permettent pas d’attribuer une inscription à une visite précise. Les demandes contiennent des coordonnées personnelles et doivent être gérées selon la politique de conservation de l’exploitant.

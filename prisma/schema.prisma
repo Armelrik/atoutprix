@@ -1068,3 +1068,24 @@ model QuoteComparison {
   @@index([organizationId, requestId, createdAt], map: "quote_comparisons_org_request")
   @@map("quote_comparisons")
 }
+
+model AccessRequest {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique
+  name String
+  phone String
+  city String
+  profile String
+  company String?
+  status String @default("pending")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reviewer String? @db.Uuid
+  invitedAt DateTime? @db.Timestamptz(3)
+  @@map("access_requests")
+}
+
+model VisitCount {
+  event String @id
+  count Int @default(0)
+  @@map("visit_counts")
+}

@@ -1,0 +1,7 @@
+CREATE TABLE access_requests (
+ id UUID PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, phone TEXT NOT NULL,
+ city TEXT NOT NULL, profile TEXT NOT NULL, company TEXT, status TEXT NOT NULL DEFAULT 'pending',
+ "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ reviewer UUID, "invitedAt" TIMESTAMPTZ(3)
+);
+CREATE TABLE visit_counts (event TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);

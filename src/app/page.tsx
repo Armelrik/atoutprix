@@ -1,3 +1,4 @@
+import { Visit } from "@/components/visit";
 import { CountrySelector } from "@/components/layout/country-selector";
 import { Brand } from "@/components/layout/brand";
 import {
@@ -14,9 +15,14 @@ import {
 import { Header } from "@/components/layout/header";
 import { Discovery } from "@/components/comparison/discovery";
 
-export default function Home() {
+import { currentUserId } from "@/lib/permissions";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+export default async function Home() {
+  if (await currentUserId()) redirect("/compte");
   return (
     <>
+      <Visit event="home" />
       <Header />
       <main id="contenu">
         <Discovery />
@@ -125,7 +131,7 @@ export default function Home() {
         </section>
         <section
           id="entreprises"
-          className="mx-auto grid max-w-7xl site-container gap-6 px-5 py-16 md:grid-cols-2 md:px-8"
+          className="mx-auto grid max-w-7xl site-container gap-6 px-5 py-16 md:grid-cols-3 md:px-8"
         >
           {[
             {
@@ -138,6 +144,11 @@ export default function Home() {
               title: "Pour les entreprises",
               text: "Des tarifs professionnels et des prix dégressifs selon les offres. Leur accès est réservé aux comptes entreprises vérifiés.",
             },
+            {
+              icon: PackageCheck,
+              title: "Pour les fournisseurs",
+              text: "Simulez une mise à jour de tarif et répondez à une demande de devis.",
+            },
           ].map((c) => (
             <div key={c.title} className="rounded-2xl border border-border p-8">
               <c.icon size={25} className="mb-5 text-primary" />
@@ -145,6 +156,12 @@ export default function Home() {
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 {c.text}
               </p>
+              <Link
+                className="mt-4 inline-block font-bold text-primary"
+                href="/demo"
+              >
+                Essayer la démo →
+              </Link>
             </div>
           ))}
         </section>

@@ -23,6 +23,11 @@ export default async function AdminPage() {
           Espace de gestion
         </p>
         <h1 className="text-3xl font-bold">Administration</h1>
+        {access.canManageRequests && (
+          <Link href="/admin/demandes" className="mr-5 text-primary underline">
+            Demandes d’accès
+          </Link>
+        )}
         <Link
           href="/admin/entreprises"
           className="mt-4 inline-block text-primary underline"

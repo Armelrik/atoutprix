@@ -8,6 +8,7 @@ export async function accountAccess() {
       authenticated: false,
       canReviewImports: false,
       canPublishCatalog: false,
+      canManageRequests: false,
     };
   const roles = await getDb().platformUserRole.findMany({
     where: { userId, role: { platform: true } },
@@ -24,6 +25,7 @@ export async function accountAccess() {
   );
   return {
     authenticated: true,
+    canManageRequests: keys.has("organizations:manage"),
     canReviewImports: keys.has("imports:review"),
     canPublishCatalog: keys.has("catalog:publish"),
   };

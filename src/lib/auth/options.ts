@@ -35,6 +35,21 @@ export function getAuthOptions(): NextAuthOptions {
       error: "/connexion",
     },
     callbacks: {
+      async signIn({ user }) {
+        if (!user.email) return false;
+        const email = user.email.trim().toLowerCase();
+        const db = getDb();
+        if (
+          await db.user.findUnique({ where: { email }, select: { id: true } })
+        )
+          return true;
+        return Boolean(
+          await db.accessRequest.findFirst({
+            where: { email, status: "approved" },
+            select: { id: true },
+          }),
+        );
+      },
       async session({ session, user }) {
         session.user.id = user.id;
         return session;

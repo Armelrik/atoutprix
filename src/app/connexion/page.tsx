@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/layout/header";
 import { authConfigured } from "@/lib/auth/options";
 import { SignInForm } from "./sign-in-form";
@@ -28,6 +29,9 @@ export default function SignIn() {
             compte.
           </div>
         )}
+        <Link className="mt-5 block text-primary underline" href="/demande">
+          Pas encore invité ? Demander un compte
+        </Link>
       </main>
     </>
   );

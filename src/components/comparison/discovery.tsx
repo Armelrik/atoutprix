@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import {
+  Play,
   ArrowDown,
   ArrowRight,
   Check,
@@ -47,55 +49,22 @@ export function Discovery() {
               </span>
             </h1>
             <p className="mt-6 max-w-md text-base leading-7 text-teal-900/75">
-              Du papier pour votre bureau au matériel pour votre entreprise.
+              Au Mali, comparez les prix des fournisseurs, livraison comprise.
               Trouvez l’offre adaptée à votre ville, à votre quantité et à votre
               budget.
             </p>
-            <form
-              className="hero-search mt-8 flex gap-2 rounded-xl bg-white p-2 shadow-xl"
-              onSubmit={(e) => {
-                e.preventDefault();
-                search(draft);
-              }}
-            >
-              <label className="sr-only" htmlFor="hero-search">
-                Que recherchez-vous ?
-              </label>
-              <Search
-                aria-hidden
-                className="ml-2 mt-3 shrink-0 text-teal-800"
-                size={20}
-              />
-              <input
-                id="hero-search"
-                className="min-w-0 flex-1"
-                value={draft}
-                maxLength={120}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Papier A4, imprimante, ordinateur…"
-              />
-              <button
-                type="submit"
-                className="flex shrink-0 items-center gap-2 rounded-lg bg-teal-800 px-4 text-sm font-bold text-white hover:bg-teal-900"
-                aria-label="Rechercher dans le catalogue"
-              >
-                <span className="hidden sm:inline">Rechercher</span>
-                <ArrowRight size={19} />
-              </button>
-            </form>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-teal-800">
-              <span className="mr-1">À rechercher</span>
-              {["Papier A4", "Imprimante", "Ordinateur"].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => search(item)}
-                  className="rounded-full border border-teal-900/20 px-3 py-1.5 transition-colors hover:bg-white/10"
-                >
-                  {item}
-                </button>
-              ))}
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/demo" className="cta">
+                <Play size={16} fill="currentColor" />
+                Lancer la démo
+              </Link>
+              <Link href="/demande" className="cta secondary">
+                Demander un compte
+              </Link>
             </div>
+            <p className="mt-3 text-sm text-teal-800">
+              Visite guidée de 2 minutes · Sans inscription
+            </p>
             <a
               href="#comparer"
               className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-teal-900 underline decoration-teal-900/30 underline-offset-5"
@@ -167,6 +136,54 @@ export function Discovery() {
         aria-label="Recherche et comparaison"
       >
         <div className="mx-auto max-w-7xl site-container">
+          <div className="mb-8 max-w-2xl">
+            {" "}
+            <form
+              className="hero-search mt-8 flex gap-2 rounded-xl bg-white p-2 shadow-xl"
+              onSubmit={(e) => {
+                e.preventDefault();
+                search(draft);
+              }}
+            >
+              <label className="sr-only" htmlFor="hero-search">
+                Que recherchez-vous ?
+              </label>
+              <Search
+                aria-hidden
+                className="ml-2 mt-3 shrink-0 text-teal-800"
+                size={20}
+              />
+              <input
+                id="hero-search"
+                className="min-w-0 flex-1"
+                value={draft}
+                maxLength={120}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Papier A4, imprimante, ordinateur…"
+              />
+              <button
+                type="submit"
+                className="flex shrink-0 items-center gap-2 rounded-lg bg-teal-800 px-4 text-sm font-bold text-white hover:bg-teal-900"
+                aria-label="Rechercher dans le catalogue"
+              >
+                <span className="hidden sm:inline">Rechercher</span>
+                <ArrowRight size={19} />
+              </button>
+            </form>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-teal-800">
+              <span className="mr-1">À rechercher</span>
+              {["Papier A4", "Imprimante", "Ordinateur"].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => search(item)}
+                  className="rounded-full border border-teal-900/20 px-3 py-1.5 transition-colors hover:bg-white/10"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>{" "}
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">

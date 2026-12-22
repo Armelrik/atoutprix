@@ -12,6 +12,7 @@ it("ne consulte aucune permission sans session", async () => {
     authenticated: false,
     canReviewImports: false,
     canPublishCatalog: false,
+    canManageRequests: false,
   });
   expect(mocks.roles).not.toHaveBeenCalled();
 });
@@ -24,6 +25,7 @@ it("limite les permissions au compte connecté et au périmètre plateforme", as
     authenticated: true,
     canReviewImports: true,
     canPublishCatalog: false,
+    canManageRequests: false,
   });
   expect(mocks.roles.mock.calls[0][0].where).toEqual({
     userId: "user",
@@ -34,4 +36,14 @@ it("n’attribue aucun privilège à un compte ordinaire", async () => {
   mocks.current.mockResolvedValue("user");
   mocks.roles.mockResolvedValue([]);
   expect((await accountAccess()).canReviewImports).toBe(false);
+});
+it("autorise les gestionnaires à examiner les demandes sans gérer les imports", async () => {
+  mocks.current.mockResolvedValue("user");
+  mocks.roles.mockResolvedValue([
+    { role: { permissions: [{ permission: { key: "organizations:manage" } }] } },
+  ]);
+  expect(await accountAccess()).toMatchObject({
+    canReviewImports: false,
+    canManageRequests: true,
+  });
 });
