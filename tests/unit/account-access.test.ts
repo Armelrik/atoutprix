@@ -40,7 +40,11 @@ it("n’attribue aucun privilège à un compte ordinaire", async () => {
 it("autorise les gestionnaires à examiner les demandes sans gérer les imports", async () => {
   mocks.current.mockResolvedValue("user");
   mocks.roles.mockResolvedValue([
-    { role: { permissions: [{ permission: { key: "organizations:manage" } }] } },
+    {
+      role: {
+        permissions: [{ permission: { key: "access-requests:review" } }],
+      },
+    },
   ]);
   expect(await accountAccess()).toMatchObject({
     canReviewImports: false,

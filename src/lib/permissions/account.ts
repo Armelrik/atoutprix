@@ -25,7 +25,7 @@ export async function accountAccess() {
   );
   return {
     authenticated: true,
-    canManageRequests: keys.has("organizations:manage"),
+    canManageRequests: keys.has("access-requests:review"),
     canReviewImports: keys.has("imports:review"),
     canPublishCatalog: keys.has("catalog:publish"),
   };

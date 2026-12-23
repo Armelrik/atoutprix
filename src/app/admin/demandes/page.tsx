@@ -13,7 +13,7 @@ export const metadata = { title: "Demandes d’accès", robots: { index: false }
 const path = "/admin/demandes";
 async function decide(form: FormData) {
   "use server";
-  const reviewer = await requirePlatformPermission("organizations:manage");
+  const reviewer = await requirePlatformPermission("access-requests:review");
   const id = z.uuid().parse(form.get("id"));
   const decision = z
     .enum(["approved", "rejected", "retry"])
@@ -62,7 +62,7 @@ export default async function Page({
   searchParams: Promise<{ envoi?: string }>;
 }) {
   try {
-    await requirePlatformPermission("organizations:manage");
+    await requirePlatformPermission("access-requests:review");
   } catch (e) {
     if (e instanceof AccessError) redirect("/compte");
     throw e;
