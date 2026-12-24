@@ -108,7 +108,14 @@ export default async function Page({
               <h3 className="text-xl font-semibold">
                 {orderNumber(order.id)} · {formatXof(order.total.toString())}
               </h3>
-              <StatusBadge status={order.status} />
+              <StatusBadge
+                status={
+                  order.status === "CONFIRMED" &&
+                  order.events.some((e) => e.status === "READY")
+                    ? "READY"
+                    : order.status
+                }
+              />
             </div>
             <p className="text-sm text-muted-foreground">
               Reçue le {orderDate(order.createdAt)}

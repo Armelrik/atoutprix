@@ -1,6 +1,5 @@
 import "server-only";
 import { getDb } from "@/lib/db";
-import { requirePlatformPermission } from "@/lib/permissions";
 import {
   importSourceKey,
   putPrivateObject,
@@ -117,13 +116,15 @@ async function loadContext(
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Analyse sans écriture : diagnostics ligne à ligne et différences prévues. */
-export async function previewOfferImport(
+/**
+ * Analyse sans écriture : diagnostics ligne à ligne et différences prévues.
+ * Sans contrôle d'accès : l'appelant a vérifié l'acteur.
+ */
+export async function analyzeOfferImport(
   buffer: Buffer,
   fileName: string,
   organizationId: string,
 ) {
-  await requirePlatformPermission("offers:manage");
   if (!uuid.test(organizationId))
     throw new ImportValidationError("Fournisseur requis.");
   const parsed = parseOfferCsv(buffer, fileName);
@@ -146,24 +147,6 @@ export async function previewOfferImport(
 /**
  * Publication tout ou rien. Le fichier est ré-analysé dans la transaction et
  * doit être exactement celui prévisualisé (empreinte SHA-256).
- */
-export async function applyOfferImport(
-  buffer: Buffer,
-  fileName: string,
-  organizationId: string,
-  expectedSha256: string,
-) {
-  const actorId = await requirePlatformPermission("offers:manage");
-  return writeOfferImport(
-    actorId,
-    buffer,
-    fileName,
-    organizationId,
-    expectedSha256,
-  );
-}
-
-/**
  * Écriture sans contrôle de session : réservée aux appelants qui ont déjà
  * vérifié l'acteur (route ci-dessus, scripts de recette avec compte vérifié).
  */

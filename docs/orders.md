@@ -15,7 +15,7 @@ Le client ne voit jamais le nom du fournisseur ; seuls les comptes `offers:manag
 ## Limites actuelles
 
 - Une commande contient une seule offre, au tarif public. Pas de panier ni de commande au tarif professionnel.
-- Pas de paiement, de facture ni d'espace fournisseur : Atoutprix transmet la commande au fournisseur.
+- Pas de paiement ni de facture. Sans l'espace fournisseur (`supplier-portal.md`), Atoutprix transmet la commande au fournisseur.
 - Les e-mails partent après la réponse. Un échec est journalisé (`atoutprix.order_mail`), sans nouvel essai.
 - La durée de conservation des coordonnées (`purchase_order_contacts`) reste à décider.
 

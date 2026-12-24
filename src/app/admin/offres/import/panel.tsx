@@ -49,9 +49,10 @@ const statusLabel: Record<string, string> = {
   REJECTED: "refusé",
 };
 
-export function OfferImportPanel() {
+/** Sans `supplierId` : administration, avec choix du fournisseur. */
+export function OfferImportPanel({ supplierId }: { supplierId?: string }) {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [organizationId, setOrganizationId] = useState("");
+  const [organizationId, setOrganizationId] = useState(supplierId ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [applied, setApplied] = useState<Applied | null>(null);
@@ -60,6 +61,7 @@ export function OfferImportPanel() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (supplierId) return;
     let active = true;
     fetch("/api/admin/commerce")
       .then((r) => responseData<{ suppliers: Supplier[] }>(r))
@@ -73,7 +75,7 @@ export function OfferImportPanel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [supplierId]);
 
   async function send<T>(mode: "preview" | "apply") {
     if (!file || !organizationId) return;
@@ -86,7 +88,12 @@ export function OfferImportPanel() {
       form.set("mode", mode);
       if (mode === "apply" && preview) form.set("sha256", preview.sha256);
       return await responseData<T>(
-        await fetch("/api/admin/offer-imports", { method: "POST", body: form }),
+        await fetch(
+          supplierId
+            ? `/api/supplier/${supplierId}/offer-imports`
+            : "/api/admin/offer-imports",
+          { method: "POST", body: form },
+        ),
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Traitement impossible");
@@ -112,28 +119,32 @@ export function OfferImportPanel() {
           if (result) setPreview(result);
         }}
       >
-        <label className="block">
-          <span className="font-medium">Fournisseur</span>
-          <select
-            className="mt-1 block w-full rounded-md border border-border bg-background p-2"
-            value={organizationId}
-            onChange={(e) => {
-              setOrganizationId(e.target.value);
-              reset();
-            }}
-            required
-          >
-            <option value="">Choisir…</option>
-            {suppliers.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.legalName} ({statusLabel[s.supplier?.status ?? ""] ?? "?"})
-              </option>
-            ))}
-          </select>
-        </label>
+        {!supplierId && (
+          <label className="block">
+            <span className="font-medium">Fournisseur</span>
+            <select
+              className="mt-1 block w-full rounded-md border border-border bg-background p-2"
+              value={organizationId}
+              onChange={(e) => {
+                setOrganizationId(e.target.value);
+                reset();
+              }}
+              required
+            >
+              <option value="">Choisir…</option>
+              {suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.legalName} ({statusLabel[s.supplier?.status ?? ""] ?? "?"})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="block">
           <span className="font-medium">
-            Fichier CSV, ou modèle Excel rempli par le fournisseur
+            {supplierId
+              ? "Modèle Excel rempli, ou fichier CSV"
+              : "Fichier CSV, ou modèle Excel rempli par le fournisseur"}
           </span>
           <input
             className="mt-1 block w-full"
@@ -162,7 +173,9 @@ export function OfferImportPanel() {
             href="/modeles/atoutprix-modele-fournisseur.xlsx"
             download
           >
-            Modèle Excel à envoyer aux fournisseurs
+            {supplierId
+              ? "Télécharger le modèle Excel"
+              : "Modèle Excel à envoyer aux fournisseurs"}
           </a>
         </div>
         <details className="text-sm text-muted-foreground">
@@ -287,8 +300,10 @@ export function OfferImportPanel() {
                   onChange={(e) => setConfirmed(e.target.checked)}
                 />
                 <span>
-                  J’ai vérifié ces prix, stocks et délais avec le fournisseur ;
-                  ils deviennent visibles dans le comparateur.
+                  {supplierId
+                    ? "J’ai vérifié ces prix, stocks et délais"
+                    : "J’ai vérifié ces prix, stocks et délais avec le fournisseur"}
+                  {" ; ils deviennent visibles dans le comparateur."}
                 </span>
               </label>
               <Button

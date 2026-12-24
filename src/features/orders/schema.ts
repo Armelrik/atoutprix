@@ -38,8 +38,11 @@ export const orderStatuses = {
   EXPIRED: "Expirée",
 } as const;
 export type OrderStatus = keyof typeof orderStatuses;
+/** READY est une étape du journal, pas un état de la commande. */
 export const statusLabel = (status: string) =>
-  orderStatuses[status as OrderStatus] ?? "Brouillon";
+  status === "READY"
+    ? "Prête à livrer"
+    : (orderStatuses[status as OrderStatus] ?? "Brouillon");
 
 /** Transitions d'un opérateur. La base refuse toute autre transition. */
 export const adminTransitions = {

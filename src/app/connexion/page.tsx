@@ -12,9 +12,11 @@ export default async function SignIn({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // Reprise d'une commande après connexion : uniquement ces pages internes.
+  // Reprise après connexion : uniquement ces pages internes.
   const wanted = String((await searchParams).suite ?? "");
-  const next = /^\/(commandes$|commander\?)/.test(wanted) ? wanted : "/compte";
+  const next = /^\/(commandes$|fournisseur$|commander\?)/.test(wanted)
+    ? wanted
+    : "/compte";
   return (
     <>
       <Header />

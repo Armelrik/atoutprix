@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   PackageSearch,
   ShoppingBag,
+  Store,
   UserRound,
 } from "lucide-react";
 import { ordersEnabled } from "@/features/orders/config";
@@ -18,7 +19,7 @@ export function DashboardShell({
   admin = false,
 }: {
   children: React.ReactNode;
-  active: "comparison" | "orders" | "account" | "admin";
+  active: "comparison" | "orders" | "supplier" | "account" | "admin";
   admin?: boolean;
 }) {
   const links = [
@@ -51,6 +52,16 @@ export function DashboardShell({
       key: "enterprise",
       Icon: LayoutDashboard,
     },
+    ...(active === "supplier"
+      ? [
+          {
+            href: "/fournisseur",
+            label: "Fournisseur",
+            key: "supplier",
+            Icon: Store,
+          },
+        ]
+      : []),
     { href: "/demo", label: "Visite guidée", key: "demo", Icon: PackageSearch },
     ...(admin
       ? [

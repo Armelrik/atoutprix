@@ -2,9 +2,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { after } from "next/server";
-import { createTransport } from "nodemailer";
 import { getDb } from "@/lib/db";
-import { authConfigured } from "@/lib/auth/options";
+import { sendServiceMails } from "@/lib/mail";
+import { supplierPortalEnabled } from "@/features/supplier-portal/config";
 import { absoluteUrl } from "@/lib/site";
 import {
   AccessError,
@@ -387,38 +387,24 @@ const mails: Record<string, [subject: string, text: string]> = {
 };
 /** Après la réponse : un envoi lent ou en échec ne touche jamais la commande. */
 async function notify(id: string, status: string, note = "") {
-  if (!authConfigured()) return;
   try {
     const db = getDb();
     const order = await db.purchaseOrder.findUniqueOrThrow({
       where: { id },
-      select: { user: { select: { email: true } } },
+      select: {
+        user: { select: { email: true } },
+        supplierOrders: { select: { organizationId: true } },
+      },
     });
-    const transport = createTransport({
-      url: process.env.EMAIL_SERVER!,
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 10_000,
-    });
-    const send = (to: string, subject: string, text: string) =>
-      transport.sendMail({
-        from: process.env.EMAIL_FROM,
-        to,
-        subject: `${subject} · ${orderNumber(id)}`,
-        text,
-        disableFileAccess: true,
-        disableUrlAccess: true,
-      });
+    const number = orderNumber(id);
     const [subject, text] = mails[status];
-    const jobs = order.user.email
-      ? [
-          send(
-            order.user.email,
-            subject,
-            `${text}${note ? `\n\n${note}` : ""}\n\nSuivre la commande : ${absoluteUrl(`/commandes/${id}`)}`,
-          ),
-        ]
-      : [];
+    const messages: Parameters<typeof sendServiceMails>[1] = [];
+    if (order.user.email)
+      messages.push({
+        to: order.user.email,
+        subject: `${subject} · ${number}`,
+        text: `${text}${note ? `\n\n${note}` : ""}\n\nSuivre la commande : ${absoluteUrl(`/commandes/${id}`)}`,
+      });
     if (status === "RESERVED") {
       const operators = await db.user.findMany({
         where: {
@@ -435,20 +421,43 @@ async function notify(id: string, status: string, note = "") {
         select: { email: true },
         take: 10,
       });
-      jobs.push(
-        ...operators.map((o) =>
-          send(
-            o.email!,
-            "Nouvelle commande à confirmer",
-            `Une commande attend votre confirmation sous ${ORDER_HOLD_HOURS} heures : ${absoluteUrl("/admin/commandes")}`,
-          ),
-        ),
-      );
+      for (const o of operators)
+        messages.push({
+          to: o.email!,
+          subject: `Nouvelle commande à confirmer · ${number}`,
+          text: `Une commande attend votre confirmation sous ${ORDER_HOLD_HOURS} heures : ${absoluteUrl("/admin/commandes")}`,
+        });
     }
-    const failed = (await Promise.allSettled(jobs)).filter(
-      (r) => r.status === "rejected",
-    ).length;
-    if (failed) console.error("atoutprix.order_mail", { id, status, failed });
+    if (status === "CONFIRMED" && supplierPortalEnabled()) {
+      const members = await db.organizationMember.findMany({
+        where: {
+          active: true,
+          organizationId: {
+            in: order.supplierOrders.map((s) => s.organizationId),
+          },
+          user: { email: { not: null } },
+          roles: {
+            some: {
+              role: {
+                permissions: {
+                  some: { permission: { key: "supplier:logistics:manage" } },
+                },
+              },
+            },
+          },
+        },
+        select: { organizationId: true, user: { select: { email: true } } },
+        take: 20,
+      });
+      // Sans les coordonnées du client : elles restent dans l'espace protégé.
+      for (const m of members)
+        messages.push({
+          to: m.user.email!,
+          subject: `Commande à préparer · ${number}`,
+          text: `Une commande confirmée est à préparer : ${absoluteUrl(`/fournisseur/${m.organizationId}/commandes`)}`,
+        });
+    }
+    await sendServiceMails(`order-${status}`, messages);
   } catch {
     console.error("atoutprix.order_mail", { id, status });
   }

@@ -25,7 +25,8 @@ Point de reprise unique. Remplace la numérotation de `archive/roadmap.md` (anci
 | Administration offres/prix/stock (`/admin/offres`) | Livré, côté plateforme uniquement | Oui |
 | Prix de référence INSTAT 2021 (15 villes, non validés) | Chargés, tag `ATP-REF-INSTAT-2021-V1` (`reference-prices.md`) | Oui (18 nov.), visibles seulement dans l'espace devis, donc pas avant `QUOTES_ENABLED` |
 | Villes : 15 villes XLS du Mali | Livré | Oui : zone « Toute la ville » active pour chacune (16 nov.), **sans règle de livraison fournisseur** |
-| Commandes : 4 tables, triggers, réservations | Schéma uniquement | Migration appliquée, **aucun service, API ni écran** |
+| Commandes : service, écrans client et administration | Livré, désactivé | Migration `order_fulfilment` **à appliquer** (`docs/orders.md`) |
+| Espace fournisseur : offres, import, commandes, équipe | Livré, désactivé | `SUPPLIER_PORTAL_ENABLED` à définir (`docs/supplier-portal.md`) |
 | Procurement phase 1 (entreprises, membres, invitations, départements, politiques, approbations) | Livré | Oui (`PROCUREMENT_ENABLED=true`), zéro entreprise cliente |
 | Procurement phase 2 (listes de besoins, caractéristiques, CSV, matching) | Livré (PR #1), recetté sur branche jetable | **Oui** depuis le 16 nov. : migration `202611140002` appliquée, `PURCHASE_REQUESTS_ENABLED=true` |
 
@@ -114,18 +115,19 @@ Pilote sans paiement développé le 24/12/2026, désactivé par défaut (`ORDERS
 - [ ] Panier à plusieurs offres et commande au tarif professionnel.
 - [x] Job d'expiration des réservations (cron Vercel) idempotent.
 - [x] Concurrence sans survente testée sur Neon (24/12/2026).
-- [ ] Sous-commandes fournisseur et suivi (confirmation, expédition, livraison).
+- [x] Sous-commandes fournisseur et suivi (confirmation, prête à livrer, livraison).
 - [x] Adresses de livraison, écrans acheteur (historique, détail, annulation).
 - [ ] Commande issue d'un dossier Procurement approuvé (bloquée sans approbation).
 - [ ] Boîte d'envoi transactionnelle (outbox) ; e-mails d'invitation et d'approbation (ceux de commande partent, sans nouvel essai).
 
 ### Jalon 4 — Portail fournisseur (phase 4, 3–4 semaines)
 
-- [ ] Espace `/fournisseur` : membres, catalogue, offres, paliers, zones, disponibilité (IN_STOCK, ON_DEMAND…).
-- [ ] Import CSV/XLSX autonome par le fournisseur, différentiel, sans suppression implicite.
-- [ ] Réception et traitement des sous-commandes attribuées.
+- [x] Espace `/fournisseur` : membres, offres, prix, stock (`docs/supplier-portal.md`).
+- [ ] Modifier paliers et zones à l'écran ; disponibilité (IN_STOCK, ON_DEMAND…, dépend de D7).
+- [x] Import CSV/XLSX autonome par le fournisseur, différentiel, sans suppression implicite.
+- [x] Réception et traitement des sous-commandes attribuées.
 - [ ] Réponses aux consultations (prépare le jalon 5).
-- [ ] Tests de refus d'accès fournisseur croisé.
+- [x] Tests de refus d'accès fournisseur croisé.
 
 ### Jalon 5 — Paiement et monétisation (3–5 semaines, dépend de D3–D6)
 

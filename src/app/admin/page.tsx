@@ -13,6 +13,7 @@ import {
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { accountAccess, hasAdminAccess } from "@/lib/permissions/account";
 import { getDb } from "@/lib/db";
+import { supplierPortalEnabled } from "@/features/supplier-portal/config";
 import { ordersEnabled } from "@/features/orders/config";
 import { countOrdersToConfirm } from "@/server/services/orders";
 import { procurementEnabled } from "@/features/organizations/config";
@@ -207,6 +208,13 @@ export default async function AdminPage() {
       href: "offres",
       icon: Store,
       detail: "Gérer les tarifs, les stocks et la livraison.",
+    },
+    {
+      show: a.canManageOffers && supplierPortalEnabled(),
+      title: "Accès fournisseurs",
+      href: "fournisseurs",
+      icon: ShieldCheck,
+      detail: "Inviter un fournisseur à gérer ses propres offres.",
     },
     {
       show: a.canManageOffers,

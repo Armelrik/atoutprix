@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { accountAccess, hasAdminAccess } from "@/lib/permissions/account";
+import { supplierPortalEnabled } from "@/features/supplier-portal/config";
 import { SignOutButton } from "./sign-out";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -42,6 +43,17 @@ export default async function AccountPage() {
                   Choisissez votre destination et votre quantité.
                 </p>
               </Link>
+              {supplierPortalEnabled() && (
+                <Link
+                  className="rounded-2xl border border-border p-6 hover:border-primary"
+                  href="/fournisseur"
+                >
+                  <h2 className="font-bold">Espace fournisseur</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Vos offres, votre stock et vos commandes à préparer.
+                  </p>
+                </Link>
+              )}
               {access.canManageRequests && (
                 <Link
                   className="rounded-2xl border border-border p-6 font-bold"

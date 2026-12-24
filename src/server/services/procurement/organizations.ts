@@ -92,7 +92,15 @@ export async function listMyOrganizations() {
   });
   const [memberships, invitations] = await Promise.all([
     db.organizationMember.findMany({
-      where: { userId, active: true, organization: { deletedAt: null } },
+      where: {
+        userId,
+        active: true,
+        organization: {
+          deletedAt: null,
+          // Un pur fournisseur a son propre espace (/fournisseur).
+          OR: [{ buyer: { isNot: null } }, { supplier: { is: null } }],
+        },
+      },
       select: { organization: { select: { id: true, legalName: true } } },
       orderBy: { organizationId: "asc" },
       take: 100,
@@ -108,13 +116,19 @@ export async function listMyOrganizations() {
           select: {
             id: true,
             expiresAt: true,
+            roleKeys: true,
             organization: { select: { legalName: true } },
           },
           take: 100,
         })
       : [],
   ]);
-  return { organizations: memberships.map((m) => m.organization), invitations };
+  return {
+    organizations: memberships.map((m) => m.organization),
+    invitations: invitations.flatMap(({ roleKeys, ...i }) =>
+      JSON.stringify(roleKeys).includes("supplier:") ? [] : [i],
+    ),
+  };
 }
 export async function acceptInvitation(input: unknown) {
   const id = z.uuid().parse(input);
