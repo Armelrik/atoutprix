@@ -1,4 +1,5 @@
 "use client";
+import { importFile } from "../../convert";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -80,7 +81,7 @@ export function OfferImportPanel() {
     setError("");
     try {
       const form = new FormData();
-      form.set("file", file);
+      form.set("file", await importFile(file));
       form.set("organizationId", organizationId);
       form.set("mode", mode);
       if (mode === "apply" && preview) form.set("sha256", preview.sha256);
@@ -131,11 +132,13 @@ export function OfferImportPanel() {
           </select>
         </label>
         <label className="block">
-          <span className="font-medium">Fichier CSV</span>
+          <span className="font-medium">
+            Fichier CSV ou Excel (.xlsx, première feuille)
+          </span>
           <input
             className="mt-1 block w-full"
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,text/csv,.xlsx"
             onChange={(e) => {
               setFile(e.target.files?.[0] ?? null);
               reset();

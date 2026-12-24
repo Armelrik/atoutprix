@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
-import { accountAccess } from "@/lib/permissions/account";
+import { accountAccess, hasAdminAccess } from "@/lib/permissions/account";
 import { SignOutButton } from "./sign-out";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 export default async function AccountPage() {
   const access = await accountAccess();
   return (
-    <DashboardShell active="account" admin={access.canReviewImports}>
+    <DashboardShell active="account" admin={hasAdminAccess(access)}>
       <main id="contenu" className="workspace-content">
         <p className="mb-3 text-xs font-bold uppercase tracking-widest text-primary">
           Votre espace Atoutprix
@@ -50,16 +50,14 @@ export default async function AccountPage() {
                   Demandes d’accès
                 </Link>
               )}
-              {access.canReviewImports && (
+              {hasAdminAccess(access) && (
                 <Link
                   className="rounded-2xl border border-teal-200 bg-teal-50 p-6"
                   href="/admin"
                 >
                   <h2 className="font-bold">Administration</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Examiner les imports
-                    {access.canPublishCatalog ? " et publier le catalogue" : ""}
-                    .
+                    Tableau de bord et outils de gestion autorisés.
                   </p>
                 </Link>
               )}

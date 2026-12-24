@@ -61,3 +61,16 @@ test("secteurs, recherche sans accents et prix livrés hors de Bamako", async ({
   await expect(page.getByText(/de livraison$/)).toHaveCount(4);
   await expect(page.getByText(/unité.*Ségou/)).toBeVisible();
 });
+test("scénario partagé et protection des outils de gestion", async ({
+  page,
+}) => {
+  await page.goto("/demo?produit=50&quantite=20&zone=3");
+  await expect(page.getByText(/Comparez les offres pour Riz/)).toBeVisible();
+  await page.getByRole("button", { name: "Livraison", exact: true }).click();
+  await expect(page.getByRole("spinbutton")).toHaveValue("20");
+  await expect(page.getByLabel("Destination")).toHaveValue("3");
+  for (const route of ["/admin/demo", "/admin/demandes"]) {
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/compte$/);
+  }
+});

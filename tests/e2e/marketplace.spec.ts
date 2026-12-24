@@ -466,7 +466,9 @@ test("les listes de besoins restent privées sans session", async ({
   await expect(
     page.getByRole("heading", { name: "Listes de besoins" }),
   ).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText("Connexion requise");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Connexion requise",
+  );
   await expect(
     page.getByRole("button", { name: "Enregistrer le brouillon" }),
   ).toHaveCount(0);

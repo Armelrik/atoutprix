@@ -31,7 +31,9 @@ export default async function ImportsPage() {
         <p className="mb-2 text-xs font-bold uppercase tracking-widest text-primary">
           Administration
         </p>
-        <h1 className="mb-3 text-3xl font-bold">Préparer un import CSV</h1>
+        <h1 className="mb-3 text-3xl font-bold">
+          Préparer un import CSV ou Excel
+        </h1>
         <p className="mb-8 max-w-3xl text-sm leading-7 text-muted-foreground">
           Analysez les colonnes, consultez les doublons et validez le staging.
           La publication dans le catalogue reste une étape distincte.

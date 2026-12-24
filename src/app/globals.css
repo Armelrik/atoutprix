@@ -279,9 +279,10 @@ body {
 }
 @media (max-width: 900px) {
   .workspace-frame {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .workspace-sidebar {
+    min-width: 0;
     border-right: 0;
     border-bottom: 1px solid #dce7e3;
     padding: 12px 20px;
@@ -291,12 +292,14 @@ body {
     display: none;
   }
   .workspace-nav {
+    max-width: 100%;
     display: flex;
     overflow: auto;
     gap: 8px;
     margin-top: 8px;
   }
   .workspace-nav a {
+    flex-shrink: 0;
     white-space: nowrap;
   }
   .workspace-content,

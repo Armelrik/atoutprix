@@ -110,3 +110,13 @@ Avant mise en service, appliquer la migration 202612220001_access_requests via l
 Les comptes existants peuvent se connecter. Une nouvelle adresse doit être acceptée dans /admin/demandes avant d’utiliser /connexion. La validation envoie une invitation à demander un lien personnel et ne crée aucune adhésion professionnelle. Si l’envoi échoue, l’approbation reste acquise et l’opérateur peut réessayer après 30 secondes. Une seule demande est conservée par adresse, y compris après un refus.
 
 Les compteurs cumulés de vues et de simulations ne contiennent aucun identifiant visiteur. Ils sont indicatifs et ne permettent pas d’attribuer une inscription à une visite précise. Les demandes contiennent des coordonnées personnelles et doivent être gérées selon la politique de conservation de l’exploitant.
+
+## Tableau de bord de gestion
+
+Depuis Mon compte, ouvrir Administration. Les rubriques dépendent des permissions existantes. La revue des demandes donne accès aux statistiques agrégées, aux dossiers et à leur historique. Le taux d’activation compte les comptes créés après l’envoi de l’invitation et vérifiés, rapportés aux invitations envoyées. Les visites ne sont pas rattachées à des personnes.
+
+La gestion des offres reste réservée à offers:manage. Les imports de catalogue nécessitent imports:review et la publication exige catalog:publish. Les acheteurs et entreprises utilisent les habilitations globales ou celles du Mali. Aucun rôle n’est attribué depuis cette interface.
+
+Les imports acceptent CSV et XLSX. Pour Excel, placer les en-têtes sur la première ligne de la première feuille. Mettre les codes avec zéros initiaux au format texte. Les valeurs sont converties localement en CSV avant analyse. Le serveur reçoit le CSV et applique les validations existantes. Conserver le classeur original séparément.
+
+Dans Scénarios de démo, choisir une référence, une quantité et une destination puis copier le lien. Il ne contient pas de coordonnées client et ne modifie aucun prix. Les indices du produit et de la zone dépendent de l’ordre du catalogue de démonstration.

@@ -13,6 +13,8 @@ it("ne consulte aucune permission sans session", async () => {
     canReviewImports: false,
     canPublishCatalog: false,
     canManageRequests: false,
+    canManageOrganizations: false,
+    canManageOffers: false,
   });
   expect(mocks.roles).not.toHaveBeenCalled();
 });
@@ -26,6 +28,8 @@ it("limite les permissions au compte connecté et au périmètre plateforme", as
     canReviewImports: true,
     canPublishCatalog: false,
     canManageRequests: false,
+    canManageOrganizations: false,
+    canManageOffers: false,
   });
   expect(mocks.roles.mock.calls[0][0].where).toEqual({
     userId: "user",
@@ -50,4 +54,26 @@ it("autorise les gestionnaires à examiner les demandes sans gérer les imports"
     canReviewImports: false,
     canManageRequests: true,
   });
+});
+it("limite la gestion locale aux pays attribués au même rôle", async () => {
+  mocks.current.mockResolvedValue("user");
+  const role = {
+    permissions: [{ permission: { key: "organizations:manage-country" } }],
+  };
+  mocks.roles.mockResolvedValue([
+    { role, countryGrants: [{ countryCode: "SN" }] },
+    {
+      role: { permissions: [{ permission: { key: "offers:manage" } }] },
+      countryGrants: [{ countryCode: "ML" }],
+    },
+  ]);
+  expect(await accountAccess()).toMatchObject({
+    canManageOrganizations: false,
+    canManageOffers: true,
+    canManageRequests: false,
+  });
+  mocks.roles.mockResolvedValue([
+    { role, countryGrants: [{ countryCode: "ML" }] },
+  ]);
+  expect((await accountAccess()).canManageOrganizations).toBe(true);
 });

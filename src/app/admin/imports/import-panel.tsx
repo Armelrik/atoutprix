@@ -1,4 +1,5 @@
 "use client";
+import { importFile } from "../convert";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ImportPreview } from "@/features/imports/types";
@@ -82,6 +83,7 @@ export function ImportPanel({ canPublish = false }: { canPublish?: boolean }) {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
           void run(async () => {
+            form.set("file", await importFile(form.get("file") as File));
             const data = await responseData(
               await fetch("/api/admin/imports/preview", {
                 method: "POST",
@@ -94,11 +96,12 @@ export function ImportPanel({ canPublish = false }: { canPublish?: boolean }) {
         }}
       >
         <label>
-          Fichier CSV — 5 Mo / 10 000 lignes maximum
+          Fichier CSV ou Excel (.xlsx, première feuille) — 5 Mo / 10 000 lignes
+          maximum
           <input
             name="file"
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,text/csv,.xlsx"
             required
             disabled={busy}
           />

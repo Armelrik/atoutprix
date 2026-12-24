@@ -21,8 +21,12 @@ const missions = [
   "Trouvez le meilleur prix pour un sac de riz livré à domicile.",
   "Ajustez le prix du ciment et préparez un devis pour un chantier.",
 ];
-export function Tour() {
-  const [profile, choose] = useState<Profile>();
+import type { Scenario } from "./scenario";
+export function Tour({ initial }: { initial?: Scenario }) {
+  const [scenario, clear] = useState(initial);
+  const [profile, choose] = useState<Profile | undefined>(
+    initial ? "Entreprise" : undefined,
+  );
   const [version, restart] = useState(0);
   return (
     <main id="contenu" className="min-h-screen bg-[#f3f7f3] pb-14">
@@ -38,7 +42,12 @@ export function Tour() {
                 <button onClick={() => restart(version + 1)}>
                   Relancer la visite
                 </button>
-                <button onClick={() => choose(undefined)}>
+                <button
+                  onClick={() => {
+                    clear(undefined);
+                    choose(undefined);
+                  }}
+                >
                   Changer de profil
                 </button>
               </>
@@ -53,7 +62,7 @@ export function Tour() {
           </div>
         </header>
         {profile ? (
-          <Workspace key={version} profile={profile} />
+          <Workspace scenario={scenario} key={version} profile={profile} />
         ) : (
           <>
             <div className="my-12 max-w-2xl">
@@ -102,15 +111,23 @@ export function Tour() {
     </main>
   );
 }
-function Workspace({ profile }: { profile: Profile }) {
+function Workspace({
+  profile,
+  scenario,
+}: {
+  profile: Profile;
+  scenario?: Scenario;
+}) {
   const seller = profile === "Fournisseur",
     pro = profile === "Entreprise";
   const [step, setStep] = useState(0),
     [guided, guide] = useState(true);
-  const [id, select] = useState(pro || seller ? 0 : 50),
+  const [id, select] = useState(scenario?.produit ?? (pro || seller ? 0 : 50)),
     [query, search] = useState("");
-  const [qty, quantity] = useState(pro || seller ? 100 : 1),
-    [zone, locate] = useState(0);
+  const [qty, quantity] = useState(
+      scenario?.quantite ?? (pro || seller ? 100 : 1),
+    ),
+    [zone, locate] = useState(scenario?.zone ?? 0);
   const [prices, update] = useState<Record<number, number>>({});
   const [saved, save] = useState<string[]>([]);
   const focus = useRef<HTMLHeadingElement>(null);
@@ -157,7 +174,14 @@ function Workspace({ profile }: { profile: Profile }) {
         "Votre réponse reste ici. Demandez votre compte pour poursuivre.",
       ]
     : [
-        missions[pro ? 0 : 1],
+        scenario
+          ? "Comparez les offres pour " +
+            products[scenario.produit].name +
+            " × " +
+            scenario.quantite +
+            " · " +
+            zones[scenario.zone]
+          : missions[pro ? 0 : 1],
         "Cherchez un article, puis choisissez sa référence.",
         "Réglez la quantité et choisissez votre destination au Mali.",
         "Les offres sont triées par total TTC livré. Regardez les frais de transport.",
@@ -252,7 +276,7 @@ function Workspace({ profile }: { profile: Profile }) {
           </h1>
           {step === 0 && (
             <>
-              <p>{guided ? "Votre espace de travail à Bamako" : tips[0]}</p>
+              <p>{guided ? "Votre espace de travail" : tips[0]}</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
                   ["Références", products.length],
