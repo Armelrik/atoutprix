@@ -1,4 +1,4 @@
-import { rateLimit } from "@/lib/rate-limit";
+import { limitVisitor } from "@/lib/visitor-limit";
 import { databaseConfigured } from "@/lib/db";
 import { MAX_BYTES, extractReports, summarize } from "@/lib/csp-report";
 
@@ -7,7 +7,10 @@ import { MAX_BYTES, extractReports, summarize } from "@/lib/csp-report";
 export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > MAX_BYTES) return new Response(null, { status: 413 });
-  if (databaseConfigured() && !(await rateLimit("public:csp-report", 120)))
+  if (
+    databaseConfigured() &&
+    !(await limitVisitor("public:csp-report", request.headers, 60))
+  )
     return new Response(null, { status: 429 });
   const body = await request.text();
   if (body.length > MAX_BYTES) return new Response(null, { status: 413 });

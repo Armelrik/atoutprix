@@ -3,6 +3,8 @@ import type { NextAuthOptions } from "next-auth";
 import EmailProvider from "next-auth/providers/email";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { getDb } from "@/lib/db";
+import { limitSignInEmail } from "@/lib/visitor-limit";
+import { absoluteUrl } from "@/lib/site";
 import { sendVerificationRequest } from "./email";
 import { z } from "zod";
 export function authConfigured() {
@@ -35,17 +37,34 @@ export function getAuthOptions(): NextAuthOptions {
       error: "/connexion",
     },
     callbacks: {
-      async signIn({ user }) {
+      async signIn({ user, email: request }) {
         if (!user.email) return false;
         const email = user.email.trim().toLowerCase();
+        // Avant toute lecture : la réponse ne révèle pas si le compte existe.
+        if (request?.verificationRequest && !(await limitSignInEmail(email)))
+          return absoluteUrl("/connexion?error=RateLimited");
         const db = getDb();
         if (
           await db.user.findUnique({ where: { email }, select: { id: true } })
         )
           return true;
-        return Boolean(
+        if (
           await db.accessRequest.findFirst({
             where: { email, status: "approved" },
+            select: { id: true },
+          })
+        )
+          return true;
+        // Un membre invité par son entreprise n'a pas à faire une demande
+        // d'accès en plus. Mêmes conditions que l'acceptation de l'invitation.
+        return Boolean(
+          await db.organizationInvitation.findFirst({
+            where: {
+              email,
+              status: "PENDING",
+              expiresAt: { gt: new Date() },
+              organization: { deletedAt: null },
+            },
             select: { id: true },
           }),
         );

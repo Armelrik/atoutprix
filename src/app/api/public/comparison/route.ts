@@ -3,7 +3,7 @@ import { comparisonQuerySchema } from "@/features/comparison/schema";
 import { getComparison } from "@/server/services/comparison";
 import { apiError, privateHeaders } from "@/lib/http";
 import { databaseConfigured } from "@/lib/db";
-import { rateLimit } from "@/lib/rate-limit";
+import { limitVisitor } from "@/lib/visitor-limit";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   try {
@@ -15,8 +15,8 @@ export async function GET(request: NextRequest) {
         { error: "Le catalogue n’est pas encore connecté." },
         { status: 503 },
       );
-    // Budget global partagé entre instances ; aucune confiance dans un X-Forwarded-For fourni par le client.
-    if (!(await rateLimit("public:comparison", 240)))
+    // Compteur par visiteur, partagé entre instances.
+    if (!(await limitVisitor("public:comparison", request.headers, 120)))
       return NextResponse.json(
         { error: "Trop de recherches. Réessayez dans une minute." },
         { status: 429, headers: { "Retry-After": "60" } },
