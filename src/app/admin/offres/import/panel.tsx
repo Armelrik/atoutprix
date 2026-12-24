@@ -1,5 +1,5 @@
 "use client";
-import { importFile } from "../../convert";
+import { importOffers } from "../../convert";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,7 +81,7 @@ export function OfferImportPanel() {
     setError("");
     try {
       const form = new FormData();
-      form.set("file", await importFile(file));
+      form.set("file", await importOffers(file));
       form.set("organizationId", organizationId);
       form.set("mode", mode);
       if (mode === "apply" && preview) form.set("sha256", preview.sha256);
@@ -133,7 +133,7 @@ export function OfferImportPanel() {
         </label>
         <label className="block">
           <span className="font-medium">
-            Fichier CSV ou Excel (.xlsx, première feuille)
+            Fichier CSV, ou modèle Excel rempli par le fournisseur
           </span>
           <input
             className="mt-1 block w-full"
@@ -156,6 +156,13 @@ export function OfferImportPanel() {
             download="modele-offres-atoutprix.csv"
           >
             Télécharger le modèle CSV
+          </a>
+          <a
+            className="text-primary underline"
+            href="/modeles/atoutprix-modele-fournisseur.xlsx"
+            download
+          >
+            Modèle Excel à envoyer aux fournisseurs
           </a>
         </div>
         <details className="text-sm text-muted-foreground">

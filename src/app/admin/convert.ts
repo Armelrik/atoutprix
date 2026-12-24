@@ -1,4 +1,10 @@
 import type { CellValue } from "read-excel-file";
+import {
+  DELIVERY_SHEET,
+  PRODUCT_SHEET,
+  supplierOfferRows,
+  type SheetCell,
+} from "@/features/commerce/supplier-workbook";
 type Cell = CellValue | Date | null;
 export function toCsv(rows: Cell[][]) {
   if (
@@ -38,6 +44,26 @@ export async function importFile(file: File) {
       "Classeur illisible. Vérifiez le format XLSX et la première feuille.",
     );
   });
+  return new File([toCsv(rows)], file.name.replace(/\.xlsx$/i, ".csv"), {
+    type: "text/csv",
+  });
+}
+
+/** Offres : accepte aussi le classeur rempli par un fournisseur (deux onglets). */
+export async function importOffers(file: File) {
+  if (!/\.xlsx$/i.test(file.name) || file.size > 5 * 1024 * 1024)
+    return importFile(file);
+  const { default: read, readSheetNames } = await import("read-excel-file");
+  const sheets = await readSheetNames(file).catch(() => [] as string[]);
+  if (!sheets.includes(PRODUCT_SHEET) || !sheets.includes(DELIVERY_SHEET))
+    return importFile(file);
+  const [products, delivery] = await Promise.all(
+    [PRODUCT_SHEET, DELIVERY_SHEET].map((sheet) => read(file, { sheet })),
+  );
+  const rows = supplierOfferRows(
+    products as SheetCell[][],
+    delivery as SheetCell[][],
+  );
   return new File([toCsv(rows)], file.name.replace(/\.xlsx$/i, ".csv"), {
     type: "text/csv",
   });

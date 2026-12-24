@@ -24,6 +24,16 @@ Une ligne par référence fournisseur et par zone desservie. Séparateur `;` ou 
 
 Les tarifs d'une même référence doivent être identiques entre les zones d'une même ville.
 
+## Modèle Excel pour les fournisseurs
+
+`public/modeles/atoutprix-modele-fournisseur.xlsx` se remplit sans connaître le catalogue : onglets Entreprise, Produits et Livraison. Message d'accompagnement : `message-fournisseurs.md`.
+
+1. À réception, garder le fichier hors du dépôt (`data/incoming/` est ignoré par Git) : il contient des coordonnées et des tarifs privés.
+2. Pour chaque produit, remplir la colonne « Référence Atoutprix » avec le SKU de la variante publiée. Si le produit manque au catalogue, le créer d'abord par l'import catalogue.
+3. Déposer le classeur dans `/admin/offres/import`. Chaque produit est croisé avec chaque ville livrée (`src/features/commerce/supplier-workbook.ts`), puis l'aperçu habituel s'affiche. Une valeur obligatoire absente bloque, avec le numéro de ligne Excel ; aucun taux de TVA n'est supposé.
+
+La marque, le modèle, l'état et la garantie servent au rattachement ; ils ne sont pas importés. Un reconditionné ou une occasion ne doit pas être rattaché à la fiche d'un produit neuf.
+
 ## Règles de publication
 
 - L'aperçu n'écrit rien. La publication ré-analyse le fichier dans une transaction sérialisable, verrouillée par fournisseur, et exige l'empreinte SHA-256 de l'aperçu.
