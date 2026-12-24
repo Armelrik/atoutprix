@@ -107,9 +107,11 @@ La page /demo est autonome. Les 500 produits, les 50 fournisseurs et les simulat
 
 Avant mise en service, appliquer la migration 202612220001_access_requests via le processus de déploiement Prisma, vérifier NEXTAUTH_URL et le SMTP et confirmer qu’un utilisateur existant possède la permission globale access-requests:review. Sur une base neuve, provisionner ce premier responsable avant d’ouvrir les inscriptions. Ne jamais donner cette permission aux visiteurs de la démo.
 
-Les comptes existants peuvent se connecter. Une nouvelle adresse doit être acceptée dans /admin/demandes avant d’utiliser /connexion. La validation envoie une invitation à demander un lien personnel et ne crée aucune adhésion professionnelle. Si l’envoi échoue, l’approbation reste acquise et l’opérateur peut réessayer après 30 secondes. Une seule demande est conservée par adresse, y compris après un refus.
+Les comptes existants peuvent se connecter. Une nouvelle adresse doit être acceptée dans /admin/demandes avant d’utiliser /connexion. Exception : une adresse invitée par une entreprise se connecte directement tant que l’invitation est en cours. La validation envoie une invitation à demander un lien personnel et ne crée aucune adhésion professionnelle. Si l’envoi échoue, l’approbation reste acquise et l’opérateur peut réessayer après 30 secondes. Une seule demande est conservée par adresse, y compris après un refus.
 
 Les compteurs cumulés de vues et de simulations ne contiennent aucun identifiant visiteur. Ils sont indicatifs et ne permettent pas d’attribuer une inscription à une visite précise. Les demandes contiennent des coordonnées personnelles et doivent être gérées selon la politique de conservation de l’exploitant.
+
+Les limites de débit publiques s’appliquent par visiteur (réseau fourni par Vercel, enregistré sous forme d’empreinte) et les liens de connexion à cinq par adresse e-mail et par quart d’heure. Derrière un autre hébergeur que Vercel, adapter src/lib/visitor-limit.ts : sans cet en-tête, tous les visiteurs partagent le même compteur.
 
 ## Tableau de bord de gestion
 

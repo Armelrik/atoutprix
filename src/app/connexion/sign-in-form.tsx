@@ -22,9 +22,11 @@ export function SignInForm() {
         redirect: false,
       });
       setMessage(
-        result?.ok
-          ? "Si la demande est acceptée, vous recevrez un lien de connexion. Vérifiez votre messagerie."
-          : "Le lien n’a pas pu être envoyé. Réessayez plus tard.",
+        result?.error === "RateLimited"
+          ? "Trop de demandes de lien. Utilisez le dernier lien reçu ou réessayez dans quelques minutes."
+          : result?.ok
+            ? "Si la demande est acceptée, vous recevrez un lien de connexion. Vérifiez votre messagerie."
+            : "Le lien n’a pas pu être envoyé. Réessayez plus tard.",
       );
     } catch {
       setMessage("Le service est temporairement indisponible.");

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { getDb, databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
-import { rateLimit } from "@/lib/rate-limit";
+import { limitVisitor } from "@/lib/visitor-limit";
 import { countrySchema } from "@/features/countries";
 export async function GET(request: Request) {
   try {
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
         { cities: [], configured: false },
         { headers: privateHeaders },
       );
-    if (!(await rateLimit("public:locations", 300)))
+    if (!(await limitVisitor("public:locations", request.headers, 120)))
       return NextResponse.json(
         { error: "Trop de recherches" },
         { status: 429 },

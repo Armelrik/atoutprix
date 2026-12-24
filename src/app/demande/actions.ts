@@ -1,7 +1,8 @@
 "use server";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { getDb, databaseConfigured } from "@/lib/db";
-import { rateLimit } from "@/lib/rate-limit";
+import { limitVisitor } from "@/lib/visitor-limit";
 import { profiles } from "../demo/data";
 
 const field = z.string().trim().min(2).max(100);
@@ -28,8 +29,8 @@ export async function requestAccess(_: string, form: FormData) {
   )
     return "Vérifiez les champs et indiquez au moins huit chiffres pour le téléphone.";
   try {
-    if (!(await rateLimit("access:submit", 30)))
-      return "Trop de demandes. Réessayez dans une minute.";
+    if (!(await limitVisitor("access:submit", await headers(), 10, 600)))
+      return "Trop de demandes. Réessayez dans dix minutes.";
     await getDb().accessRequest.createMany({
       data: [parsed.data],
       skipDuplicates: true,
@@ -43,7 +44,7 @@ export async function countVisit(event: string) {
   if (!databaseConfigured() || !["home", "demo", "finish"].includes(event))
     return;
   try {
-    if (await rateLimit("visit", 300))
+    if (await limitVisitor("visit", await headers(), 30))
       await getDb().visitCount.upsert({
         where: { event },
         create: { event, count: 1 },

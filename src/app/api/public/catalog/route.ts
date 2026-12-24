@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getDb, databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
 import { catalogSearch } from "@/features/catalog/search";
-import { rateLimit } from "@/lib/rate-limit";
+import { limitVisitor } from "@/lib/visitor-limit";
 export async function GET(request: NextRequest) {
   try {
     const demo =
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
         { products: [], configured: false },
         { headers: privateHeaders },
       );
-    if (!(await rateLimit("public:catalog", 300)))
+    if (!(await limitVisitor("public:catalog", request.headers, 120)))
       return NextResponse.json(
         { error: "Trop de recherches" },
         { status: 429 },

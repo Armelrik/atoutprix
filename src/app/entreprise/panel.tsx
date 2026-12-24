@@ -519,7 +519,8 @@ export function OrganizationPanel({
                     <Roles />
                     <p className="text-xs text-muted-foreground">
                       L’invitation sera visible dans l’espace du destinataire
-                      pendant 7 jours. Aucun e-mail n’est envoyé.
+                      pendant 7 jours. Aucun e-mail n’est envoyé : prévenez-le
+                      de se connecter avec cette adresse.
                     </p>
                     <button disabled={busy} className={actionClass}>
                       Créer l’invitation
