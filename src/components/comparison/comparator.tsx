@@ -266,7 +266,7 @@ export function Comparator({
                 <input
                   id="search"
                   className="pl-10"
-                  placeholder="Papier A4, imprimante, ordinateur…"
+                  placeholder="Ordinateur, tablette, marque…"
                   value={search}
                   maxLength={120}
                   onChange={(e) => {

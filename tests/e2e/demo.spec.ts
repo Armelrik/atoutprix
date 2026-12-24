@@ -4,10 +4,10 @@ test("visite entreprise sur mobile, économie et demande préremplie", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByRole("main").getByText("Entreprise", { exact: true }).click();
   await page.getByRole("link", { name: "Lancer la démo" }).click();
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await page.getByRole("button", { name: /Entreprise/ }).click();
   for (const label of [
     "Commencer la visite",
     "Suivant",

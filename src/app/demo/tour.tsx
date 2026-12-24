@@ -22,10 +22,16 @@ const missions = [
   "Ajustez le prix du ciment et préparez un devis pour un chantier.",
 ];
 import type { Scenario } from "./scenario";
-export function Tour({ initial }: { initial?: Scenario }) {
+export function Tour({
+  initial,
+  initialProfile,
+}: {
+  initial?: Scenario;
+  initialProfile?: Profile;
+}) {
   const [scenario, clear] = useState(initial);
   const [profile, choose] = useState<Profile | undefined>(
-    initial ? "Entreprise" : undefined,
+    initial ? "Entreprise" : initialProfile,
   );
   const [version, restart] = useState(0);
   return (

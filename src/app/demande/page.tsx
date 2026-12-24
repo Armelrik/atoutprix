@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/header";
 import { databaseConfigured } from "@/lib/db";
 import { profiles } from "../demo/data";
 import { RequestForm } from "./form";
-export const metadata = { title: "Demander un compte" };
+export const metadata = { title: "Créer un compte" };
 export default async function Page({
   searchParams,
 }: {
@@ -17,7 +17,7 @@ export default async function Page({
         <div className="mx-auto grid max-w-5xl items-start gap-8 md:grid-cols-2">
           <div className="space-y-5">
             <h1 className="text-4xl font-semibold tracking-tight">
-              Demander un compte
+              Créer un compte
             </h1>
             <p>
               Choisissez votre profil. Après examen de votre demande, une

@@ -34,3 +34,15 @@ Prompt final :
 ## Évolution du 13 novembre 2026
 
 Références visuelles fournies par l’utilisateur : tableau de bord clair à navigation latérale pour les espaces comparaison/compte/administration ; landing éditoriale aérée pour l’accueil. Déclinaison teal, fond menthe, typographie agrandie, navigation arrondie et cartes claires. Le visuel d’ambiance déjà disponible est conservé. Les indicateurs de comparaison utilisent uniquement les offres effectivement retournées ; les indicateurs administratifs utilisent les lots en base.
+
+## Refonte de l’accueil du 24 décembre 2026
+
+À la demande de l’utilisateur, l’accueil devient une vitrine : il présente le produit, le comparateur vit uniquement sur `/comparaison`.
+
+- Une bascule « Je suis Particulier / Entreprise, en tant que Client / Fournisseur » reste visible pendant la lecture et change le titre, l’étiquette, le mur et l’appel final. Les textes sont dans `src/components/home/views.ts` et ne décrivent que des fonctions existantes.
+- « Créer un compte » et « Lancer la démo » s’ouvrent sur le profil choisi (`?profil=`). Un particulier fournisseur utilise le profil Fournisseur et indique le nom de son activité.
+- La navigation publique suit ce choix (liens et action principale) sur toutes les pages ; il est conservé dans le navigateur (`src/components/home/selection.ts`) et ne donne aucun droit.
+- Signature visuelle : une étiquette de prix suspendue et un mur de tuiles à motifs tissés géométriques, uniquement en teal.
+- Carrousel d’annonces : `src/components/home/ads.ts`. Une entrée avec `sponsor` porte la mention « Publicité » ; les autres sont des annonces maison. Défilement automatique avec bouton d’arrêt, désactivé si l’utilisateur réduit les animations.
+
+Reste valable : aucun prix fictif sur l’accueil. L’étiquette et les barres de comparaison ne portent aucun montant.

@@ -1,56 +1,74 @@
+"use client";
 import Link from "next/link";
-import { CountrySelector } from "./country-selector";
-import { Brand } from "./brand";
+import { usePathname } from "next/navigation";
+import { useSelection } from "@/components/home/selection";
+import { views } from "@/components/home/views";
 import { AccountLink } from "./account-link";
+import { Brand } from "./brand";
+import { CountrySelector } from "./country-selector";
+
+/** Navigation publique : liens et action principale suivent le profil choisi sur l'accueil. */
 export function Header() {
+  const { identity, role } = useSelection();
+  const path = usePathname();
+  const { profile } = views[identity][role];
+  const demo = [`/demo?profil=${profile}`, "Démo"];
+  const links =
+    role === "Fournisseur"
+      ? [
+          ["/#fonctionnement", "Vendre sur Atoutprix"],
+          ["/catalogue", "Catalogue"],
+          demo,
+        ]
+      : [
+          ["/comparaison", "Comparer les prix"],
+          ["/catalogue", "Catalogue"],
+          identity === "Entreprise"
+            ? ["/entreprise", "Espace entreprise"]
+            : ["/#fonctionnement", "Comment ça marche"],
+          demo,
+        ];
+  const account = `/demande?profil=${profile}`;
+  const action =
+    role === "Fournisseur" ? "Devenir fournisseur" : "Créer un compte";
+  const items = links.map(([href, label]) => (
+    <Link
+      key={label}
+      href={href}
+      aria-current={path === href ? "page" : undefined}
+    >
+      {label}
+    </Link>
+  ));
   return (
-    <>
-      <div className="border-b bg-teal-950 px-5 py-2 text-center text-xs text-teal-50">
-        Vos achats. Le prix, en toute clarté.{" "}
-        <span className="hidden sm:inline">Particuliers & entreprises.</span>
-      </div>
-      <header className="public-header border-b border-border bg-white">
-        <div className="mx-auto flex max-w-7xl site-container items-center justify-between gap-5 px-5 py-3 md:px-8">
-          <Brand compact />
-          <nav
-            aria-label="Navigation principale"
-            className="hidden items-center gap-7 text-sm font-medium xl:flex"
-          >
-            <Link href="/comparaison" className="hover:text-primary">
-              Comparer les prix
-            </Link>
-            <Link href="/catalogue" className="hover:text-primary">
-              Catalogue
-            </Link>
-            <Link href="/demo" className="hover:text-primary">
-              Démo
-            </Link>
-            <Link href="/#fonctionnement" className="hover:text-primary">
-              Comment ça marche
-            </Link>
-          </nav>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <CountrySelector placement="en-tête" />
-            <AccountLink />
-            <Link
-              href="/demande"
-              className="hidden xl:block rounded-lg bg-primary p-3 text-sm font-bold text-white"
-            >
-              Demander un compte
-            </Link>
-          </div>
-        </div>
+    <header className="public-header">
+      <div className="site-container flex items-center justify-between gap-5 py-3">
+        <Brand compact />
         <nav
-          aria-label="Navigation mobile"
-          className="site-container flex gap-6 overflow-x-auto border-t border-border px-5 py-3 text-xs font-semibold whitespace-nowrap xl:hidden"
+          aria-label="Navigation principale"
+          className="public-links hidden gap-7 text-sm whitespace-nowrap xl:flex"
         >
-          <Link href="/comparaison">Comparer les prix</Link>
-          <Link href="/catalogue">Catalogue</Link>
-          <Link href="/demo">Démo</Link>
-          <Link href="/demande">Demander un compte</Link>
-          <Link href="/#fonctionnement">Comment ça marche</Link>
+          {items}
         </nav>
-      </header>
-    </>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:block">
+            <CountrySelector placement="en-tête" />
+          </div>
+          <AccountLink />
+          <Link href={account} className="public-action hidden sm:block">
+            {action}
+          </Link>
+        </div>
+      </div>
+      <nav
+        aria-label="Navigation mobile"
+        className="public-links site-container flex gap-6 overflow-x-auto pb-3 text-sm whitespace-nowrap xl:hidden"
+      >
+        {items}
+        <Link href={account} className="sm:hidden">
+          {action}
+        </Link>
+      </nav>
+    </header>
   );
 }

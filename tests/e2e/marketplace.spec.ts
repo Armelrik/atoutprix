@@ -6,18 +6,18 @@ test("accueil français, catalogue vide explicite et navigation accessible", asy
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Comparez mieux.",
   );
+  await page.screenshot({
+    path: "test-results/accueil-desktop.png",
+    fullPage: true,
+  });
+  await page.getByRole("link", { name: "Voir le comparateur" }).click();
+  await expect(page).toHaveURL(/\/comparaison$/);
   await expect(page.getByText("Le catalogue se prépare.")).toBeVisible({
     timeout: 20000,
   });
   await expect(
     page.getByRole("button", { name: "Comparer les offres" }),
   ).toBeDisabled();
-  await page.getByRole("link", { name: "Trouver mon meilleur prix" }).click();
-  await expect(page).toHaveURL(/#comparer/);
-  await page.screenshot({
-    path: "test-results/accueil-desktop.png",
-    fullPage: true,
-  });
 });
 test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
   const variantId = "00000000-0000-4000-8000-000000000001",
@@ -83,7 +83,7 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
       },
     }),
   );
-  await page.goto("/#comparer");
+  await page.goto("/comparaison");
   await page.getByLabel("Produit et conditionnement").selectOption(variantId);
   await page.getByLabel("Ville de livraison").selectOption(cityId);
   await page
@@ -137,9 +137,19 @@ test("reste lisible sur mobile sans débordement horizontal", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByText("Le catalogue se prépare.")).toBeVisible({
-    timeout: 20000,
-  });
+  await expect(
+    page.getByRole("link", { name: "Lancer la démo" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  // Y compris pendant l'animation de l'étiquette.
+  await page
+    .getByRole("main")
+    .getByText("Fournisseur", { exact: true })
+    .click();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -180,7 +190,7 @@ test("la recherche interroge tout le catalogue et retrouve un produit absent de 
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/comparaison");
   await expect(page.getByLabel("Rechercher un produit")).toBeVisible();
   const searched = page.waitForRequest(
     (request) =>
@@ -236,54 +246,75 @@ test("les nouveaux endpoints catalogue restent privés", async ({ request }) => 
   expect(foreign.status()).toBe(403);
 });
 
-test("la recherche d’accueil transmet le besoin au comparateur", async ({
+test("l’accueil s’adapte au profil et transmet ce choix à la démo et au compte", async ({
   page,
 }) => {
-  const variantId = "00000000-0000-4000-8000-000000000021";
-  await page.route("**/api/public/catalog*", (route) => {
-    const q = new URL(route.request().url()).searchParams.get("q");
-    return route.fulfill({
-      json: {
-        configured: true,
-        products:
-          q === "Papier A4"
-            ? [
-                {
-                  id: "fixture-hero",
-                  name: "Papier A4 de test",
-                  variants: [
-                    {
-                      id: variantId,
-                      label: "Ramette",
-                      unit: "ramette",
-                      packSize: 1,
-                    },
-                  ],
-                },
-              ]
-            : [],
-      },
-    });
-  });
   await page.goto("/");
-  await page.getByLabel("Que recherchez-vous ?").fill("Papier A4");
-  await page
-    .getByRole("button", { name: "Rechercher dans le catalogue", exact: true })
-    .click();
-  await expect(page.getByLabel("Rechercher un produit")).toHaveValue(
-    "Papier A4",
-  );
+  const main = page.getByRole("main");
+  const title = page.getByRole("heading", { level: 1 });
+  const account = main.getByRole("link", { name: "Créer un compte" });
+  const demo = main.getByRole("link", { name: "Lancer la démo" });
+  for (const [identity, role, heading, profile] of [
+    ["Particulier", "Client", "Comparez mieux.", "Particulier"],
+    ["Entreprise", "Client", "Achetez en équipe.", "Entreprise"],
+    ["Entreprise", "Fournisseur", "Vendez plus loin.", "Fournisseur"],
+    ["Particulier", "Fournisseur", "Votre étal", "Fournisseur"],
+  ]) {
+    await main.getByText(identity, { exact: true }).click();
+    await main.getByText(role, { exact: true }).click();
+    await expect(page.getByRole("radio", { name: identity })).toBeChecked();
+    await expect(page.getByRole("radio", { name: role })).toBeChecked();
+    await expect(title).toContainText(heading);
+    await expect(account).toHaveAttribute("href", `/demande?profil=${profile}`);
+    await expect(demo).toHaveAttribute("href", `/demo?profil=${profile}`);
+  }
+  // La navigation suit le profil, y compris sur une autre page.
+  const header = page.getByRole("banner");
+  const join = header.getByRole("link", { name: "Devenir fournisseur" });
+  await expect(join).toHaveAttribute("href", "/demande?profil=Fournisseur");
   await expect(
-    page.getByRole("option", {
-      name: "Papier A4 de test · Ramette · ramette × 1",
-    }),
-  ).toBeAttached();
-  await page.getByLabel("Produit et conditionnement").selectOption(variantId);
-  await page.getByRole("button", { name: "Ordinateur", exact: true }).click();
-  await expect(page.getByLabel("Rechercher un produit")).toHaveValue(
-    "Ordinateur",
-  );
-  await expect(page.getByLabel("Produit et conditionnement")).toHaveValue("");
+    header.getByRole("link", { name: "Comparer les prix" }),
+  ).toHaveCount(0);
+  await page.goto("/catalogue");
+  await expect(join).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: "Fournisseur" })).toBeChecked();
+  await main.getByText("Entreprise", { exact: true }).click();
+  await main.getByText("Client", { exact: true }).click();
+  await expect(
+    header.getByRole("link", { name: "Espace entreprise" }),
+  ).toBeVisible();
+  await main.getByText("Fournisseur", { exact: true }).click();
+  await demo.click();
+  await expect(page.getByText("Fournisseur · Bati Express")).toBeVisible();
+});
+
+test("le carrousel d’annonces se pilote et n’expose que l’annonce affichée", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const carousel = page.getByRole("region", { name: "À la une" });
+  await expect(
+    carousel
+      .locator("article:not([inert])")
+      .getByRole("link", { name: "Ouvrir le catalogue" }),
+  ).toBeVisible();
+  await expect(carousel.locator("article:not([inert])")).toHaveCount(1);
+  await carousel.getByRole("button", { name: "Annonce suivante" }).click();
+  await expect(
+    carousel
+      .locator("article:not([inert])")
+      .getByRole("link", { name: "Devenir annonceur" }),
+  ).toBeVisible();
+  await expect(carousel.locator("article:not([inert])")).toHaveCount(1);
+  await carousel.getByRole("button", { name: "Annonce précédente" }).click();
+  await carousel.getByRole("button", { name: "Annonce précédente" }).click();
+  await expect(carousel.getByText("3 / 3")).toBeVisible();
+  await carousel.getByRole("button", { name: "Arrêter le défilement" }).click();
+  await expect(
+    carousel.getByRole("button", { name: "Relancer le défilement" }),
+  ).toBeVisible();
 });
 
 test("le pays se synchronise, persiste et renouvelle les destinations", async ({
@@ -297,19 +328,21 @@ test("le pays se synchronise, persiste et renouvelle les destinations", async ({
   );
   await page.goto("/");
   await expect(page.getByLabel("Pays — en-tête")).toHaveValue("ML");
-  const requested = page.waitForRequest((r) =>
-    r.url().includes("/api/public/locations?country=SN"),
-  );
   await page.getByLabel("Pays — en-tête").selectOption("SN");
-  await requested;
   await expect(page.getByLabel("Pays — pied de page")).toHaveValue("SN");
-  await expect(
-    page.getByRole("status").filter({ hasText: "Aucune ville de livraison" }),
-  ).toContainText("Sénégal");
   await page.reload();
   await expect(page.getByLabel("Pays — en-tête")).toHaveValue("SN");
   await page.getByLabel("Pays — pied de page").selectOption("CI");
   await expect(page.getByLabel("Pays — en-tête")).toHaveValue("CI");
+  // Le choix fait sur l'accueil s'applique au comparateur.
+  const requested = page.waitForRequest((r) =>
+    r.url().includes("/api/public/locations?country=CI"),
+  );
+  await page.goto("/comparaison");
+  await requested;
+  await expect(
+    page.getByRole("status").filter({ hasText: "Aucune ville de livraison" }),
+  ).toContainText("Côte d’Ivoire");
   await expect(page.getByLabel("Ville de livraison")).toHaveValue("");
 });
 test("marges de portable et espaces de compte protégés", async ({ page }) => {

@@ -150,7 +150,7 @@ export default async function Catalogue({
           )}
         </nav>
         <Link
-          href="/#comparer"
+          href="/comparaison"
           className="inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white"
         >
           Accéder au comparateur
