@@ -147,6 +147,7 @@ describe("comparaison TTC", () => {
     const [result] = compareOffers([a], query, now);
     expect(Object.keys(result).sort()).toEqual(
       [
+        "taxRate",
         "token",
         "label",
         "currency",

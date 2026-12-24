@@ -10,6 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         "/admin",
         "/api/",
         "/compte",
+        "/commandes",
+        "/commander",
         "/entreprise",
         "/connexion",
         "/demo",

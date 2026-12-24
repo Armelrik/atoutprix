@@ -1,5 +1,7 @@
 import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { ordersEnabled } from "@/features/orders/config";
 import { ComparisonWorkspace } from "./workspace";
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Comparer les offres" };
 export default function ComparisonPage() {
   return (
@@ -11,7 +13,7 @@ export default function ComparisonPage() {
           Une même référence. Des offres comparées, taxes et livraison
           comprises.
         </p>
-        <ComparisonWorkspace />
+        <ComparisonWorkspace ordersOpen={ordersEnabled()} />
       </main>
     </DashboardShell>
   );

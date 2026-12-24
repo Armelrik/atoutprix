@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Inbox,
+  ShoppingBag,
   Store,
   FileSpreadsheet,
   Boxes,
@@ -12,6 +13,8 @@ import {
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { accountAccess, hasAdminAccess } from "@/lib/permissions/account";
 import { getDb } from "@/lib/db";
+import { ordersEnabled } from "@/features/orders/config";
+import { countOrdersToConfirm } from "@/server/services/orders";
 import { procurementEnabled } from "@/features/organizations/config";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -168,7 +171,15 @@ async function Imports() {
 export default async function AdminPage() {
   const a = await accountAccess(),
     allowed = hasAdminAccess(a);
+  const toConfirm = a.canManageOffers ? await countOrdersToConfirm() : 0;
   const modules = [
+    {
+      show: a.canManageOffers && ordersEnabled(),
+      title: toConfirm ? `Commandes · ${toConfirm} à confirmer` : "Commandes",
+      href: "commandes",
+      icon: ShoppingBag,
+      detail: "Appeler les clients, confirmer et suivre les livraisons.",
+    },
     {
       show: a.canManageRequests,
       title: "Demandes d’accès",

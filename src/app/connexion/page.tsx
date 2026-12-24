@@ -7,7 +7,14 @@ export const metadata = {
   title: "Connexion",
   robots: { index: false, follow: false },
 };
-export default function SignIn() {
+export default async function SignIn({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Reprise d'une commande après connexion : uniquement ces pages internes.
+  const wanted = String((await searchParams).suite ?? "");
+  const next = /^\/(commandes$|commander\?)/.test(wanted) ? wanted : "/compte";
   return (
     <>
       <Header />
@@ -18,7 +25,7 @@ export default function SignIn() {
           à retenir.
         </p>
         {authConfigured() ? (
-          <SignInForm />
+          <SignInForm next={next} />
         ) : (
           <div
             role="status"

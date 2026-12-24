@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 const schema = z.object({ email: z.email().max(254) });
-export function SignInForm() {
+export function SignInForm({ next }: { next: string }) {
   const [message, setMessage] = useState("");
   const {
     register,
@@ -18,7 +18,7 @@ export function SignInForm() {
     try {
       const result = await signIn("email", {
         email,
-        callbackUrl: "/compte",
+        callbackUrl: next,
         redirect: false,
       });
       setMessage(

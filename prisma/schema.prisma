@@ -38,6 +38,7 @@ enum ImportRowStatus {
 model User {
   verifiedProductAttributes VerifiedProductAttribute[]
   purchaseOrders            PurchaseOrder[]
+  purchaseOrderEvents       PurchaseOrderEvent[]
 
   id            String               @id @default(uuid()) @db.Uuid
   name          String?
@@ -585,23 +586,25 @@ model RateLimitWindow {
 
 // Fragment proposé : assembler avec scripts/check-order-schema.ts, sans modifier schema.prisma.
 model PurchaseOrder {
-  id                  String          @id @default(uuid()) @db.Uuid
-  userId              String          @db.Uuid
-  buyerOrganizationId String?         @db.Uuid
-  cityId              String          @db.Uuid
-  zoneId              String          @db.Uuid
-  idempotencyKey      String          @db.VarChar(120)
-  seedTag             String?         @db.VarChar(80)
-  status              String          @default("DRAFT") @db.VarChar(16)
-  currency            String          @default("XOF") @db.Char(3)
-  total               Decimal         @db.Decimal(20, 0)
-  expiresAt           DateTime        @db.Timestamptz(3)
-  createdAt           DateTime        @default(now()) @db.Timestamptz(3)
-  user                User            @relation(fields: [userId], references: [id], onDelete: Restrict)
-  buyer               Organization?   @relation("BuyerOrders", fields: [buyerOrganizationId], references: [id], onDelete: Restrict)
-  city                City            @relation(fields: [cityId], references: [id], onDelete: Restrict)
-  zone                DeliveryZone    @relation(fields: [zoneId, cityId], references: [id, cityId], onDelete: Restrict)
+  id                  String                @id @default(uuid()) @db.Uuid
+  userId              String                @db.Uuid
+  buyerOrganizationId String?               @db.Uuid
+  cityId              String                @db.Uuid
+  zoneId              String                @db.Uuid
+  idempotencyKey      String                @db.VarChar(120)
+  seedTag             String?               @db.VarChar(80)
+  status              String                @default("DRAFT") @db.VarChar(16)
+  currency            String                @default("XOF") @db.Char(3)
+  total               Decimal               @db.Decimal(20, 0)
+  expiresAt           DateTime              @db.Timestamptz(3)
+  createdAt           DateTime              @default(now()) @db.Timestamptz(3)
+  user                User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  buyer               Organization?         @relation("BuyerOrders", fields: [buyerOrganizationId], references: [id], onDelete: Restrict)
+  city                City                  @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  zone                DeliveryZone          @relation(fields: [zoneId, cityId], references: [id, cityId], onDelete: Restrict)
   supplierOrders      SupplierOrder[]
+  contact             PurchaseOrderContact?
+  events              PurchaseOrderEvent[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -611,6 +614,31 @@ model PurchaseOrder {
   @@index([cityId])
   @@index([zoneId, cityId])
   @@map("purchase_orders")
+}
+
+model PurchaseOrderContact {
+  orderId String        @id @db.Uuid
+  name    String        @db.VarChar(100)
+  phone   String        @db.VarChar(24)
+  address String        @db.VarChar(300)
+  note    String?       @db.VarChar(500)
+  order   PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@map("purchase_order_contacts")
+}
+
+model PurchaseOrderEvent {
+  id        String        @id @default(uuid()) @db.Uuid
+  orderId   String        @db.Uuid
+  status    String        @db.VarChar(16)
+  actorId   String?       @db.Uuid
+  note      String?       @db.VarChar(500)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  order     PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  actor     User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt], map: "purchase_order_events_order")
+  @@map("purchase_order_events")
 }
 
 model SupplierOrder {
@@ -1070,22 +1098,24 @@ model QuoteComparison {
 }
 
 model AccessRequest {
-  id String @id @default(uuid()) @db.Uuid
-  email String @unique
-  name String
-  phone String
-  city String
-  profile String
-  company String?
-  status String @default("pending")
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  reviewer String? @db.Uuid
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String    @unique
+  name      String
+  phone     String
+  city      String
+  profile   String
+  company   String?
+  status    String    @default("pending")
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  reviewer  String?   @db.Uuid
   invitedAt DateTime? @db.Timestamptz(3)
+
   @@map("access_requests")
 }
 
 model VisitCount {
   event String @id
-  count Int @default(0)
+  count Int    @default(0)
+
   @@map("visit_counts")
 }

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,11 +40,15 @@ export function Comparator({
   initialSearch = "",
   country = "ML",
   demo = false,
+  ordersOpen = false,
 }: {
   initialSearch?: string;
   country?: CountryCode;
   demo?: boolean;
+  ordersOpen?: boolean;
 }) {
+  // Critères des offres affichées : le formulaire peut changer ensuite.
+  const [compared, setCompared] = useState<FormValues | null>(null);
   const [catalogSearching, setCatalogSearching] = useState(false);
   const [organizations, setOrganizations] = useState<
     { id: string; name: string }[]
@@ -175,6 +180,7 @@ export function Comparator({
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error ?? "Comparaison indisponible");
+      setCompared(values);
       setOffers(data.offers);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Comparaison indisponible");
@@ -554,6 +560,15 @@ export function Comparator({
                       Taxes : {formatXof(o.totalTax)} · Livraison HT :{" "}
                       {formatXof(o.deliveryNet)}
                     </p>
+                    {ordersOpen && compared?.buyerType === "PUBLIC" && (
+                      <Link
+                        className="cta mt-3"
+                        aria-label={`Réserver l’o${o.label.slice(1)}`}
+                        href={`/commander?${new URLSearchParams({ offre: o.token, variante: compared.variantId, ville: compared.cityId, zone: compared.zoneId, quantite: String(o.quantity) })}`}
+                      >
+                        Réserver <ArrowRight size={16} />
+                      </Link>
+                    )}
                   </div>
                 </article>
               ))}

@@ -108,15 +108,16 @@ Spécification : `procurement/functional-specifications.md` §5. Réalisation : 
 
 ### Jalon 3 — Commandes (3–4 semaines, dépend de D3, D7, D8)
 
-Le schéma existe ; tout le reste est à faire.
+Pilote sans paiement développé le 24/12/2026, désactivé par défaut (`ORDERS_ENABLED`). Migration non appliquée en production.
 
-- [ ] Service commandes : panier → brouillon → réservation → confirmation/annulation/expiration, sur les tables existantes.
-- [ ] Job d'expiration des réservations (cron Vercel) idempotent.
-- [ ] Concurrence sans survente testée sur Neon (pas seulement PGlite).
+- [x] Service commandes pour une offre : réservation → confirmation → livraison/annulation/expiration (`docs/orders.md`).
+- [ ] Panier à plusieurs offres et commande au tarif professionnel.
+- [x] Job d'expiration des réservations (cron Vercel) idempotent.
+- [x] Concurrence sans survente testée sur Neon (24/12/2026).
 - [ ] Sous-commandes fournisseur et suivi (confirmation, expédition, livraison).
-- [ ] Adresses de livraison, écrans acheteur (historique, détail, annulation).
+- [x] Adresses de livraison, écrans acheteur (historique, détail, annulation).
 - [ ] Commande issue d'un dossier Procurement approuvé (bloquée sans approbation).
-- [ ] Boîte d'envoi transactionnelle (outbox) + e-mails : invitation, commande, approbation requise.
+- [ ] Boîte d'envoi transactionnelle (outbox) ; e-mails d'invitation et d'approbation (ceux de commande partent, sans nouvel essai).
 
 ### Jalon 4 — Portail fournisseur (phase 4, 3–4 semaines)
 

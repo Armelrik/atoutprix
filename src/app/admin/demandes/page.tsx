@@ -147,7 +147,7 @@ export default async function Page({
         <nav aria-label="État des demandes" className="flex flex-wrap gap-2">
           {filters.map(([id, text]) => (
             <Link
-              className="rounded-full border border-border bg-white px-4 py-2 text-sm aria-current:bg-teal-900 aria-current:text-white"
+              className="rounded-full border border-border bg-white px-4 py-2 text-sm aria-[current=page]:bg-teal-900! aria-[current=page]:text-white"
               aria-current={key === id ? "page" : undefined}
               key={id}
               href={url(id)}

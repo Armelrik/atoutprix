@@ -37,6 +37,7 @@ export interface PublicComparisonOffer {
   currency: "XOF";
   quantity: number;
   unitNet: string;
+  taxRate: string;
   merchandiseNet: string;
   merchandiseTax: string;
   deliveryNet: string;
@@ -133,6 +134,7 @@ export function compareOffers(
           currency: "XOF" as const,
           quantity: query.quantity,
           unitNet: p.unitNet,
+          taxRate: p.taxRate,
           merchandiseNet: merchandiseNet.toFixed(0),
           merchandiseTax: merchandiseTax.toFixed(0),
           deliveryNet: deliveryNet.toFixed(0),

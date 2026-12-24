@@ -4,8 +4,10 @@ import {
   ChartNoAxesCombined,
   LayoutDashboard,
   PackageSearch,
+  ShoppingBag,
   UserRound,
 } from "lucide-react";
+import { ordersEnabled } from "@/features/orders/config";
 import { Brand } from "./brand";
 import { CountrySelector } from "./country-selector";
 import { AccountLink } from "./account-link";
@@ -16,7 +18,7 @@ export function DashboardShell({
   admin = false,
 }: {
   children: React.ReactNode;
-  active: "comparison" | "account" | "admin";
+  active: "comparison" | "orders" | "account" | "admin";
   admin?: boolean;
 }) {
   const links = [
@@ -32,6 +34,16 @@ export function DashboardShell({
       key: "catalog",
       Icon: PackageSearch,
     },
+    ...(ordersEnabled()
+      ? [
+          {
+            href: "/commandes",
+            label: "Commandes",
+            key: "orders",
+            Icon: ShoppingBag,
+          },
+        ]
+      : []),
     { href: "/compte", label: "Mon compte", key: "account", Icon: UserRound },
     {
       href: "/entreprise",
