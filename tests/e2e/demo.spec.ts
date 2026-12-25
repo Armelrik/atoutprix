@@ -74,3 +74,17 @@ test("scénario partagé et protection des outils de gestion", async ({
     await expect(page).toHaveURL(/\/compte$/);
   }
 });
+test("la démo configure un ordinateur et ses accessoires", async ({ page }) => {
+  await page.goto("/demo?profil=Entreprise");
+  await page.getByRole("button", { name: "Commencer la visite" }).click();
+  await page.getByLabel("Rechercher un produit").fill("ordinateur portable");
+  await page.getByRole("button", { name: "16 Go", exact: true }).click();
+  await page.getByRole("button", { name: "Suivant" }).click();
+  await expect(page.getByText("Core i5, 16 Go, SSD 256 Go")).toBeVisible();
+  await page.getByRole("button", { name: "Sacoche", exact: true }).click();
+  await page.getByRole("button", { name: "Comparer les offres" }).click();
+  await expect(page.getByText("Sacoche : offert").first()).toBeVisible();
+  await expect(
+    page.getByText(/Sacoche : .*compris dans le prix/).first(),
+  ).toBeVisible();
+});

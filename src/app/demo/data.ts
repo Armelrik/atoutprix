@@ -51,7 +51,14 @@ export const suppliers = brands.flatMap((brand, i) =>
         (s) => brand + " " + s,
       ),
 );
-export function compare(id: number, qty: number, zone: number, pro: boolean) {
+export function compare(
+  id: number,
+  qty: number,
+  zone: number,
+  pro: boolean,
+  supplement = 0,
+  wanted: { label: string; price: number }[] = [],
+) {
   const { base, group } = products[id];
   const discount = pro ? (qty >= 100 ? 5 : qty >= 10 ? 2 : 0) : 0;
   const scale = id === 0 ? 1 : Math.min(1.5, Math.max(0.06, base / 35000));
@@ -60,10 +67,20 @@ export function compare(id: number, qty: number, zone: number, pro: boolean) {
   ][zone];
   return [0, 1, 2, 3]
     .map((i) => {
-      const unit = Math.round(
-        ((((base * [5500, 5350, 5700, 5450][i]) / 5500) * (100 - discount)) /
+      const bare = Math.round(
+        (((((base + supplement) * [5500, 5350, 5700, 5450][i]) / 5500) *
+          (100 - discount)) /
           95) *
           (1 + (((id * (i + 3)) % 13) - (id ? 6 : 0)) / 100),
+      );
+      // Chaque fournisseur offre certains accessoires et facture les autres.
+      const accessories = wanted.map((a, rank) => ({
+        ...a,
+        offered: (id + i + rank) % 3 === 0,
+      }));
+      const unit = accessories.reduce(
+        (sum, a) => sum + (a.offered ? 0 : a.price),
+        bare,
       );
       const delivery = Math.round(
         scale *
@@ -76,6 +93,7 @@ export function compare(id: number, qty: number, zone: number, pro: boolean) {
         delivery,
         total: unit * qty + delivery,
         discount,
+        accessories,
       };
     })
     .sort((a, b) => a.total - b.total);

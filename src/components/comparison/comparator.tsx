@@ -14,6 +14,7 @@ import {
 import type { PublicComparisonOffer } from "@/features/comparison/engine";
 import { errorMessage, getJson } from "./api";
 import { OfferResults } from "./offer-results";
+import { StepTitle } from "./step-title";
 import { ProductPicker, type SelectedVariant } from "./product-picker";
 
 interface City {
@@ -124,9 +125,8 @@ export function Comparator({
       invalidate();
       setVariant(next);
       setValue("variantId", next?.id ?? "");
-      if (next) clearErrors("variantId");
     },
-    [invalidate, setValue, clearErrors],
+    [invalidate, setValue],
   );
   const catalogConfigured = useCallback(
     (catalog: boolean) => setConfigured((c) => ({ ...c, catalog })),
@@ -238,9 +238,7 @@ export function Comparator({
       void handleSubmit(compare)();
   }, [loading, variant, initial, getValues, handleSubmit, compare]);
 
-  const legend = "mb-4 flex items-center gap-3 text-lg font-bold";
-  const number =
-    "grid size-7 shrink-0 place-items-center rounded-full bg-primary text-sm text-white";
+  const accessories = variant?.facets.accessoires;
   return (
     <div className="min-w-0 rounded-2xl border border-border bg-white p-5 shadow-[0_8px_32px_-20px_#134e4a40] sm:p-8">
       {!(configured.catalog && configured.locations) && (
@@ -256,215 +254,217 @@ export function Comparator({
         onSubmit={(e) => void handleSubmit(compare)(e)}
         className="space-y-8"
       >
-        <section aria-labelledby="etape-produit">
-          <h2 id="etape-produit" className={legend}>
-            <span aria-hidden className={number}>
-              1
-            </span>
-            Produit
-          </h2>
-          <ProductPicker
-            initial={initial}
-            selected={variant}
-            invalid={Boolean(errors.variantId)}
-            onSelect={select}
-            onConfigured={catalogConfigured}
-          />
-        </section>
-        <section
-          aria-labelledby="etape-livraison"
-          aria-busy={loading}
-          className="border-t border-border pt-6"
-        >
-          <h2 id="etape-livraison" className={legend}>
-            <span aria-hidden className={number}>
-              2
-            </span>
-            Quantité et livraison
-          </h2>
-          {locationError && (
-            <div
-              role="alert"
-              className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+        {locationError && (
+          <div
+            role="alert"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+          >
+            {locationError}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setLoading(true);
+                setLocationError("");
+                setAttempt(attempt + 1);
+              }}
             >
-              {locationError}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setLoading(true);
-                  setLocationError("");
-                  setAttempt(attempt + 1);
-                }}
-              >
-                Réessayer
-              </Button>
-            </div>
-          )}
-          {!loading &&
-            !locationError &&
-            configured.locations &&
-            !cities.length && (
-              <p
-                role="status"
-                className="mb-5 rounded-xl bg-muted p-4 text-sm text-muted-foreground"
-              >
-                Aucune ville de livraison n’est encore disponible pour{" "}
-                {countries.find((c) => c.code === country)?.name}. Les offres
-                apparaîtront après validation des zones desservies.
-              </p>
-            )}
-          {publicOnly && (
-            <p role="status" className="mb-5 rounded-xl bg-muted p-4 text-sm">
-              Les tarifs professionnels de ce lien ne sont pas accessibles avec
-              votre compte. Les prix publics sont affichés.
+              Réessayer
+            </Button>
+          </div>
+        )}
+        {!loading &&
+          !locationError &&
+          configured.locations &&
+          !cities.length && (
+            <p
+              role="status"
+              className="mb-5 rounded-xl bg-muted p-4 text-sm text-muted-foreground"
+            >
+              Aucune ville de livraison n’est encore disponible pour{" "}
+              {countries.find((c) => c.code === country)?.name}. Les offres
+              apparaîtront après validation des zones desservies.
             </p>
           )}
-          <div className="grid gap-4 md:grid-cols-[120px_1fr_1fr]">
-            <div>
-              <label htmlFor="quantity">Quantité</label>
-              <input
-                id="quantity"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100000}
-                aria-invalid={Boolean(errors.quantity)}
-                {...register("quantity", {
-                  valueAsNumber: true,
-                })}
-              />
-              <FieldError message={errors.quantity?.message} />
-            </div>
-            <div>
-              <label htmlFor="city">Ville de livraison</label>
-              <select
-                id="city"
-                value={cityId}
-                disabled={!cities.length}
-                aria-invalid={Boolean(errors.cityId)}
-                {...register("cityId", {
-                  onChange: (e) => {
-                    chooseCity(cities.find((c) => c.id === e.target.value));
-                  },
-                })}
-              >
-                <option value="">
-                  {loading
-                    ? "Chargement…"
-                    : cities.length
-                      ? "Choisir une ville"
-                      : "Aucune ville disponible"}
-                </option>
-                {cities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <FieldError message={errors.cityId?.message} />
-            </div>
-            <div>
-              <label htmlFor="zone">Zone de livraison</label>
-              <select
-                id="zone"
-                value={zoneId}
-                disabled={!zones.length}
-                aria-invalid={Boolean(errors.zoneId)}
-                {...register("zoneId")}
-              >
-                <option value="">
-                  {cityId && !zones.length
-                    ? "Aucune zone desservie"
-                    : "Choisir une zone"}
-                </option>
-                {zones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.name}
-                  </option>
-                ))}
-              </select>
-              {cityId && !zones.length && (
-                <p role="status" className="mt-2 text-xs text-muted-foreground">
-                  Les zones desservies dans cette ville restent à confirmer.
-                </p>
-              )}
-              <FieldError message={errors.zoneId?.message} />
-            </div>
-          </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div>
-              <label htmlFor="buyerType">Tarifs</label>
-              <select
-                id="buyerType"
-                value={buyerType}
-                {...register("buyerType", {
-                  onChange: () => {
-                    setPublicOnly(false);
-                    if (organizations.length === 1)
-                      setValue("organizationId", organizations[0].id);
-                  },
-                })}
-              >
-                <option value="PUBLIC">Prix publics</option>
-                <option value="PROFESSIONAL">
-                  Tarifs professionnels (entreprise vérifiée)
-                </option>
-              </select>
-            </div>
-            {buyerType === "PROFESSIONAL" &&
-              (organizations.length ? (
+        {publicOnly && (
+          <p role="status" className="mb-5 rounded-xl bg-muted p-4 text-sm">
+            Les tarifs professionnels de ce lien ne sont pas accessibles avec
+            votre compte. Les prix publics sont affichés.
+          </p>
+        )}
+        <ProductPicker
+          initial={initial}
+          selected={variant}
+          onSelect={select}
+          onConfigured={catalogConfigured}
+        />
+        {/* La dernière étape n'apparaît qu'une fois la référence choisie. */}
+        {variant && (
+          <>
+            <section
+              aria-labelledby="etape-livraison"
+              aria-busy={loading}
+              className="border-t border-border pt-6"
+            >
+              <StepTitle id="etape-livraison" step={3}>
+                Quantité, accessoires et livraison
+              </StepTitle>
+              <p className="mb-5 rounded-xl bg-muted p-4 text-sm">
+                <strong>Accessoires fournis :</strong>{" "}
+                {accessories
+                  ? `${accessories.join(", ")} (d’après la fiche du produit)`
+                  : "non précisés sur la fiche de ce produit."}
+              </p>
+              <div className="grid gap-4 md:grid-cols-[120px_1fr_1fr]">
                 <div>
-                  <label htmlFor="organization">Entreprise vérifiée</label>
+                  <label htmlFor="quantity">Quantité</label>
+                  <input
+                    id="quantity"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={100000}
+                    aria-invalid={Boolean(errors.quantity)}
+                    {...register("quantity", {
+                      valueAsNumber: true,
+                    })}
+                  />
+                  <FieldError message={errors.quantity?.message} />
+                </div>
+                <div>
+                  <label htmlFor="city">Ville de livraison</label>
                   <select
-                    id="organization"
-                    value={organizationId}
-                    aria-invalid={Boolean(errors.organizationId)}
-                    {...register("organizationId")}
+                    id="city"
+                    value={cityId}
+                    disabled={!cities.length}
+                    aria-invalid={Boolean(errors.cityId)}
+                    {...register("cityId", {
+                      onChange: (e) => {
+                        chooseCity(cities.find((c) => c.id === e.target.value));
+                      },
+                    })}
                   >
-                    <option value="">Sélectionnez votre entreprise</option>
-                    {organizations.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
+                    <option value="">
+                      {loading
+                        ? "Chargement…"
+                        : cities.length
+                          ? "Choisir une ville"
+                          : "Aucune ville disponible"}
+                    </option>
+                    {cities.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
                       </option>
                     ))}
                   </select>
-                  <FieldError message={errors.organizationId?.message} />
+                  <FieldError message={errors.cityId?.message} />
                 </div>
-              ) : (
-                !loading && (
-                  <p className="self-end text-sm text-muted-foreground">
-                    <Link
-                      href={`/connexion?${new URLSearchParams({ suite: comparisonHref({ variante: variant?.id }) })}`}
-                      className="text-primary underline"
+                <div>
+                  <label htmlFor="zone">Zone de livraison</label>
+                  <select
+                    id="zone"
+                    value={zoneId}
+                    disabled={!zones.length}
+                    aria-invalid={Boolean(errors.zoneId)}
+                    {...register("zoneId")}
+                  >
+                    <option value="">
+                      {cityId && !zones.length
+                        ? "Aucune zone desservie"
+                        : "Choisir une zone"}
+                    </option>
+                    {zones.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.name}
+                      </option>
+                    ))}
+                  </select>
+                  {cityId && !zones.length && (
+                    <p
+                      role="status"
+                      className="mt-2 text-xs text-muted-foreground"
                     >
-                      Connectez-vous
-                    </Link>{" "}
-                    avec un compte rattaché à une entreprise vérifiée.
-                  </p>
-                )
-              ))}
-          </div>
-        </section>
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full sm:w-auto"
-          disabled={
-            isSubmitting ||
-            loading ||
-            !configured.catalog ||
-            !cities.length ||
-            (Boolean(cityId) && !zones.length) ||
-            (buyerType === "PROFESSIONAL" && !organizations.length)
-          }
-        >
-          {isSubmitting && (
-            <LoaderCircle size={17} aria-hidden className="animate-spin" />
-          )}
-          Comparer les offres <ArrowRight size={17} aria-hidden />
-        </Button>
+                      Les zones desservies dans cette ville restent à confirmer.
+                    </p>
+                  )}
+                  <FieldError message={errors.zoneId?.message} />
+                </div>
+              </div>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label htmlFor="buyerType">Tarifs</label>
+                  <select
+                    id="buyerType"
+                    value={buyerType}
+                    {...register("buyerType", {
+                      onChange: () => {
+                        setPublicOnly(false);
+                        if (organizations.length === 1)
+                          setValue("organizationId", organizations[0].id);
+                      },
+                    })}
+                  >
+                    <option value="PUBLIC">Prix publics</option>
+                    <option value="PROFESSIONAL">
+                      Tarifs professionnels (entreprise vérifiée)
+                    </option>
+                  </select>
+                </div>
+                {buyerType === "PROFESSIONAL" &&
+                  (organizations.length ? (
+                    <div>
+                      <label htmlFor="organization">Entreprise vérifiée</label>
+                      <select
+                        id="organization"
+                        value={organizationId}
+                        aria-invalid={Boolean(errors.organizationId)}
+                        {...register("organizationId")}
+                      >
+                        <option value="">Sélectionnez votre entreprise</option>
+                        {organizations.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}
+                          </option>
+                        ))}
+                      </select>
+                      <FieldError message={errors.organizationId?.message} />
+                    </div>
+                  ) : (
+                    !loading && (
+                      <p className="self-end text-sm text-muted-foreground">
+                        <Link
+                          href={`/connexion?${new URLSearchParams({ suite: comparisonHref({ variante: variant?.id }) })}`}
+                          className="text-primary underline"
+                        >
+                          Connectez-vous
+                        </Link>{" "}
+                        avec un compte rattaché à une entreprise vérifiée.
+                      </p>
+                    )
+                  ))}
+              </div>
+            </section>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full sm:w-auto"
+              disabled={
+                isSubmitting ||
+                loading ||
+                !configured.catalog ||
+                !cities.length ||
+                (Boolean(cityId) && !zones.length) ||
+                (buyerType === "PROFESSIONAL" && !organizations.length)
+              }
+            >
+              {isSubmitting && (
+                <LoaderCircle size={17} aria-hidden className="animate-spin" />
+              )}
+              Comparer les offres <ArrowRight size={17} aria-hidden />
+            </Button>
+          </>
+        )}
       </form>
       {error && (
         <p

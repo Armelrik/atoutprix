@@ -4,6 +4,7 @@ import { getDb, databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
 import { parseCriteria } from "@/features/comparison/criteria";
 import { catalogSearch } from "@/features/catalog/search";
+import { sheetSelect, toItems } from "@/server/services/public-catalog";
 import { limitVisitor } from "@/lib/visitor-limit";
 export async function GET(request: NextRequest) {
   try {
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     const { produit, variante } = parseCriteria(request.nextUrl.searchParams);
     if (!databaseConfigured())
       return NextResponse.json(
-        { products: [], configured: false },
+        { items: [], truncated: false, configured: false },
         { headers: privateHeaders },
       );
     if (!(await limitVisitor("public:catalog", request.headers, 120)))
@@ -35,21 +36,16 @@ export async function GET(request: NextRequest) {
         },
         ...catalogSearch(q),
       },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        category: { select: { name: true } },
-        variants: {
-          where: { active: true },
-          select: { id: true, label: true, unit: true, packSize: true },
-        },
-      },
+      select: sheetSelect,
       orderBy: [{ name: "asc" }, { id: "asc" }],
       take: 50,
     });
     return NextResponse.json(
-      { products, configured: true },
+      {
+        items: products.flatMap(toItems),
+        truncated: products.length === 50,
+        configured: true,
+      },
       { headers: privateHeaders },
     );
   } catch (error) {

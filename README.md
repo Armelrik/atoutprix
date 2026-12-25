@@ -70,7 +70,9 @@ Le fichier historique XLS reste dans `data/incoming/`. Son rapport est dans [doc
 
 `/comparaison` est l’unique parcours de comparaison des offres : produit, quantité et livraison, offres. L’accueil, le catalogue, les fiches produit, la réservation et les listes de besoins des entreprises y mènent avec leurs critères déjà remplis. Construire ces liens avec `comparisonHref` (`src/features/comparison/criteria.ts`), jamais à la main.
 
-L’adresse porte les critères : `q`, `produit` (slug), `variante`, `ville`, `zone`, `quantite`, `entreprise`. Un lien complet rejoue la comparaison aux prix du moment ; une valeur invalide est ignorée. `entreprise` ne donne aucun droit : le serveur vérifie l’adhésion.
+La recherche avance par étapes, chacune ne chargeant que ses données : type de produit, caractéristiques, puis quantité, accessoires et livraison. Les types et caractéristiques (`src/features/catalog/guide.ts`) sont lus dans le titre et la description publics. Une information absente ou contradictoire reste non précisée ; une caractéristique vérifiée prime sur le texte. Les accessoires fournis viennent aussi de la fiche : les offres fournisseurs n’ont pas encore ce champ.
+
+L’adresse porte les critères : `q`, `famille`, `produit` (slug), `variante`, `ville`, `zone`, `quantite`, `entreprise`. Un lien complet rejoue la comparaison aux prix du moment ; une valeur invalide est ignorée. `entreprise` ne donne aucun droit : le serveur vérifie l’adhésion.
 
 La comparaison des devis privés d’une entreprise reste dans son espace : elle porte sur des documents reçus, pas sur les offres du catalogue. `/demo` est une visite fictive, sans lien avec les offres.
 
@@ -109,7 +111,7 @@ Le raccordement demandé est décrit dans [docs/neon-setup.md](docs/neon-setup.m
 
 ## Visite guidée et invitations
 
-La page /demo est autonome. Les 500 produits, les 50 fournisseurs et les simulations restent dans le navigateur. Un changement de profil, un redémarrage ou une actualisation efface les modifications. L’ancien second comparateur /demo/instat et le paramètre `demo=true` des API publiques ont été retirés ; l’adresse redirige vers /comparaison.
+La page /demo est autonome. Les 500 produits, les 50 fournisseurs et les simulations restent dans le navigateur. Certains articles (ordinateurs, tablette, imprimante laser, chaise) se configurent avec caractéristiques et accessoires, à des suppléments fictifs (`src/app/demo/options.ts`). Un changement de profil, un redémarrage ou une actualisation efface les modifications. L’ancien second comparateur /demo/instat et le paramètre `demo=true` des API publiques ont été retirés ; l’adresse redirige vers /comparaison.
 
 Avant mise en service, appliquer la migration 202612220001_access_requests via le processus de déploiement Prisma, vérifier NEXTAUTH_URL et le SMTP et confirmer qu’un utilisateur existant possède la permission globale access-requests:review. Sur une base neuve, provisionner ce premier responsable avant d’ouvrir les inscriptions. Ne jamais donner cette permission aux visiteurs de la démo.
 

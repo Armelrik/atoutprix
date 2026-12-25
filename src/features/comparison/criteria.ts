@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { familyKeys } from "@/features/catalog/guide";
 
 // Critères du parcours unique de comparaison, portés par l'adresse de
 // /comparaison. Toutes les pages y mènent avec `comparisonHref`.
 const fields = {
   /** Recherche libre. */
   q: z.string().trim().min(1).max(120),
+  /** Première étape de la recherche guidée. */
+  famille: z.enum(familyKeys),
   /** Fiche produit (slug) : la variante reste à choisir s'il y en a plusieurs. */
   produit: z.string().min(1).max(200),
   variante: z.uuid(),

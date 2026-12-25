@@ -3,8 +3,14 @@ import { test, expect, type Page } from "@playwright/test";
 const variantId = "00000000-0000-4000-8000-000000000001";
 const cityId = "00000000-0000-4000-8000-000000000002";
 const zoneId = "00000000-0000-4000-8000-000000000003";
-const variant = { id: variantId, label: "8 Go", unit: "Unité", packSize: 1 };
-const product = { id: "p", name: "Ordinateur de test", variants: [variant] };
+const product = {
+  id: variantId,
+  name: "Ordinateur de test",
+  label: "8 Go",
+  unit: "Unité",
+  packSize: 1,
+  facets: {},
+};
 const offer = (label: string, total: number, days: number, lowest = false) => ({
   token: label,
   label,
@@ -28,9 +34,44 @@ async function mock(page: Page, products: object[] = [product]) {
     const params = new URL(route.request().url()).searchParams;
     const lookup = params.has("produit") || params.has("variante");
     return route.fulfill({
-      json: { configured: true, products: lookup ? products : [product] },
+      json: { configured: true, items: lookup ? products : [product] },
     });
   });
+  await page.route("**/api/public/guide*", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("famille=ordinateur")
+        ? {
+            configured: true,
+            truncated: false,
+            items: [
+              {
+                ...product,
+                facets: {
+                  marque: ["HP"],
+                  ram: ["8 Go"],
+                  accessoires: ["Sacoche"],
+                },
+              },
+              {
+                ...product,
+                id: cityId,
+                name: "PC B",
+                facets: { marque: ["HP"] },
+              },
+              {
+                ...product,
+                id: zoneId,
+                name: "PC C",
+                facets: { marque: ["Dell"] },
+              },
+            ],
+          }
+        : {
+            configured: true,
+            families: [{ key: "ordinateur", label: "Ordinateurs", count: 3 }],
+          },
+    }),
+  );
   await page.route("**/api/public/locations*", (route) =>
     route.fulfill({
       json: {
@@ -105,17 +146,13 @@ test("un produit retiré du catalogue laisse choisir une autre référence", asy
       exact: false,
     }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /Ordinateur de test/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ordinateurs/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /disponible/ })).toHaveCount(
     0,
   );
 });
 
-test("une panne se répare sans recharger et la comparaison exige un produit", async ({
-  page,
-}) => {
+test("une panne se répare sans recharger la page", async ({ page }) => {
   await mock(page);
   let failing = true;
   await page.route("**/api/public/locations*", (route) =>
@@ -123,17 +160,43 @@ test("une panne se répare sans recharger et la comparaison exige un produit", a
   );
   // Le compte injoignable ne bloque pas les prix publics.
   await page.route("**/api/account/organizations", (route) => route.abort());
-  await page.goto("/comparaison");
+  await page.goto(`/comparaison?variante=${variantId}`);
   await expect(
     page.getByText("Connexion impossible.", { exact: false }),
   ).toBeVisible();
   failing = false;
   await page.getByRole("button", { name: "Réessayer" }).click();
   await expect(page.getByLabel("Ville de livraison")).toHaveValue(cityId);
+});
+
+test("recherche en étapes : type, caractéristiques, puis quantité", async ({
+  page,
+}) => {
+  await mock(page);
+  await page.goto("/comparaison");
+  // Aucune référence n'est chargée avant le premier choix.
+  await expect(page.getByRole("button", { name: /Ordinateurs/ })).toBeVisible();
+  await expect(page.getByText("PC B")).toHaveCount(0);
+  await page.getByRole("button", { name: /Ordinateurs/ }).click();
+  await expect(page.getByText("3 références trouvées")).toBeVisible();
+  await page.getByRole("button", { name: /^Mémoire RAM : 8 Go/ }).click();
+  await expect(page.getByText("1 référence trouvée")).toBeVisible();
+  await expect(
+    page.getByText(/2 autres références ne précisent pas/),
+  ).toBeVisible();
+  await expect(page.getByLabel("Quantité", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /Ordinateur de test/ }).click();
+  await expect(page.getByText(/Sacoche \(d’après la fiche/)).toBeVisible();
+  await page.getByLabel("Quantité", { exact: true }).fill("2");
   await page.getByRole("button", { name: "Comparer les offres" }).click();
   await expect(
-    page.getByText("Choisissez un produit dans la liste"),
+    page.getByRole("heading", { name: "2 offres disponibles" }),
   ).toBeVisible();
+  // Revenir au choix garde les filtres et la quantité.
+  await page.getByRole("button", { name: "Changer de produit" }).click();
+  await expect(page.getByText("1 référence trouvée")).toBeVisible();
+  await page.getByRole("button", { name: /Ordinateur de test/ }).click();
+  await expect(page.getByLabel("Quantité", { exact: true })).toHaveValue("2");
 });
 
 test("un lien professionnel sans droit affiche les prix publics et le dit", async ({

@@ -207,6 +207,18 @@ body {
   background: transparent;
   color: var(--foreground);
 }
+.stage-chip {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 999px;
+  background: #ffffff1f;
+  padding: 0 1rem;
+  font-weight: 600;
+}
+.stage-chip:hover {
+  background: #ffffff38;
+}
 .home-stage a:focus-visible {
   outline-color: white;
 }
