@@ -20,6 +20,12 @@ const contentSecurityPolicy = [
 const config: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.PLAYWRIGHT_ISOLATED === "1" ? ".next-e2e" : ".next",
+  // Ancien second comparateur : le parcours unique est /comparaison.
+  async redirects() {
+    return [
+      { source: "/demo/instat", destination: "/comparaison", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { z } from "zod";
 import { Header } from "@/components/layout/header";
+import { comparisonHref } from "@/features/comparison/criteria";
 import { browseCatalog } from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -120,9 +121,13 @@ export default async function Catalogue({
                     </p>
                   </details>
                 )}
-                <p className="mt-5 text-xs text-muted-foreground">
-                  Disponibilité et prix à vérifier dans le comparateur.
-                </p>
+                <Link
+                  href={comparisonHref({ produit: product.slug })}
+                  aria-label={`Comparer les offres : ${product.name}`}
+                  className="mt-5 inline-block text-sm font-semibold text-primary underline"
+                >
+                  Comparer les offres
+                </Link>
               </article>
             ))}
           </div>
@@ -149,12 +154,6 @@ export default async function Catalogue({
             </Link>
           )}
         </nav>
-        <Link
-          href="/comparaison"
-          className="inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white"
-        >
-          Accéder au comparateur
-        </Link>
       </main>
     </>
   );

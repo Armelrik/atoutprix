@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { comparisonHref } from "@/features/comparison/criteria";
 import { ordersEnabled } from "@/features/orders/config";
 import { ORDER_HOLD_HOURS, orderSelection } from "@/features/orders/schema";
 import { currentUserId } from "@/lib/permissions";
@@ -31,11 +32,18 @@ export default async function Page({
     );
   }
   const selected = await getSelectedOffer(selection);
+  // Revient aux mêmes critères : la comparaison est rejouée.
+  const comparison = comparisonHref({
+    variante: selection.variante,
+    ville: selection.ville,
+    zone: selection.zone,
+    quantite: selection.quantite,
+  });
   return (
     <DashboardShell active="orders">
       <main id="contenu" className="workspace-content space-y-6">
         <Link
-          href="/comparaison"
+          href={comparison}
           className="text-sm font-semibold text-primary underline"
         >
           Retour à la comparaison
@@ -47,7 +55,7 @@ export default async function Page({
             <p className="my-4">
               Le stock ou le tarif a changé pour cette quantité et cette zone.
             </p>
-            <Link className="cta" href="/comparaison">
+            <Link className="cta" href={comparison}>
               Relancer la comparaison
             </Link>
           </section>

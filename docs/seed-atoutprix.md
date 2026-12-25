@@ -85,6 +85,8 @@ Demandé par l’utilisateur pour tester les comparaisons fournisseurs. Généra
 
 Cas couverts : 4 fournisseurs sur 5 par produit ; profils « prix bas, délai long », « express, plus cher », « forte dégressivité » (palier 50), « stock limité » (3 à 8 unités) et « Bamako Centre uniquement » ; paliers publics 1/10, tarif professionnel ; frais majorés en périphérie et hors Bamako ; un tarif expiré très bas que le moteur doit ignorer. Taxe simulée de 18 %, non validée.
 
+> Depuis décembre 2026, le mode `demo=true` et `/demo/instat` sont retirés : ce jeu reste en base, inactif, et n’est plus affiché nulle part. Il peut être archivé avec `npm run seed:archive -- --set=comparison`. Le texte ci-dessous décrit l’état antérieur.
+
 Toutes les lignes sont inactives et marquées DÉMO : elles n’apparaissent que dans le mode démo (`/demo`, `demo=true`), dont les filtres acceptent désormais le préfixe `ATP-SEED-ML-` (V1 et V2). Le comparateur réel, le catalogue public et le décompte d’offres actives ne sont pas affectés (contrôle après chargement : 0 offre active). Le mode démo n’affiche pas les tarifs professionnels sans adhésion réelle à une entreprise DÉMO vérifiée.
 
 ```sh

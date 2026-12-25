@@ -105,12 +105,6 @@ export function Tour({
                 );
               })}
             </div>
-            <Link
-              href="/demo/instat"
-              className="mt-10 inline-block text-sm underline"
-            >
-              Consulter la démo historique INSTAT · Bulletin 2021
-            </Link>
           </>
         )}
       </div>
@@ -525,9 +519,16 @@ function Workspace({
                 Les modifications disparaissent à la fermeture ou au redémarrage
                 de la démo.
               </p>
-              <Link className="cta" href={"/demande?profil=" + profile}>
-                Demander mon compte
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link className="cta" href={"/demande?profil=" + profile}>
+                  Demander mon compte
+                </Link>
+                {!seller && (
+                  <Link className="cta secondary" href="/comparaison">
+                    Comparer les offres réelles
+                  </Link>
+                )}
+              </div>
             </>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">

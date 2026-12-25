@@ -52,7 +52,6 @@ export async function getSelectedOffer(selection: OrderSelection) {
   });
   if (!zone) return null;
   const offers = await getComparison({
-    demo: false,
     country: zone.city.countryCode as ComparisonQuery["country"],
     variantId: selection.variante,
     cityId: selection.ville,

@@ -8,17 +8,16 @@ import type { ComparisonQuery } from "@/features/comparison/schema";
 import { requireProfessionalBuyer } from "@/lib/permissions";
 export async function getComparison(query: ComparisonQuery) {
   if (query.buyerType === "PROFESSIONAL")
-    await requireProfessionalBuyer(query.organizationId, query.demo);
+    await requireProfessionalBuyer(query.organizationId);
   const db = getDb();
   const zone = await db.deliveryZone.findFirst({
     where: {
       id: query.zoneId,
       cityId: query.cityId,
-      ...(query.demo ? {} : { active: true }),
+      active: true,
       city: {
-        ...(query.demo
-          ? { name: { contains: "DÉMO" } }
-          : { active: true, NOT: { name: { contains: "DÉMO" } } }),
+        active: true,
+        NOT: { name: { contains: "DÉMO" } },
         countryCode: query.country,
       },
     },
@@ -29,28 +28,23 @@ export async function getComparison(query: ComparisonQuery) {
   const offers = await db.supplierOffer.findMany({
     where: {
       variantId: query.variantId,
-      ...(query.demo
-        ? { supplierSku: { startsWith: "ATP-SEED-ML-" } }
-        : { active: true }),
+      active: true,
       deletedAt: null,
       organization: {
-        ...(query.demo
-          ? { legalName: { startsWith: "DÉMO" } }
-          : { NOT: { legalName: { startsWith: "DÉMO" } } }),
+        NOT: { legalName: { startsWith: "DÉMO" } },
         deletedAt: null,
-        ...(query.demo ? {} : { supplier: { status: "APPROVED" } }),
+        supplier: { status: "APPROVED" },
       },
       variant: {
-        ...(query.demo ? {} : { active: true }),
+        active: true,
         product: {
           deletedAt: null,
-          ...(query.demo
-            ? { name: { startsWith: "DÉMO" } }
-            : { active: true, NOT: { name: { startsWith: "DÉMO" } } }),
+          active: true,
+          NOT: { name: { startsWith: "DÉMO" } },
         },
       },
       deliveryRules: {
-        some: { zoneId: query.zoneId, ...(query.demo ? {} : { active: true }) },
+        some: { zoneId: query.zoneId, active: true },
       },
     },
     select: {
@@ -86,7 +80,7 @@ export async function getComparison(query: ComparisonQuery) {
       deliveryRules: {
         where: {
           zoneId: query.zoneId,
-          ...(query.demo ? {} : { active: true }),
+          active: true,
         },
         select: {
           zoneId: true,
@@ -105,7 +99,7 @@ export async function getComparison(query: ComparisonQuery) {
   const candidates: ComparisonCandidate[] = offers.map((o) => ({
     publicToken: o.publicToken,
     variantId: o.variantId,
-    active: query.demo || o.active,
+    active: o.active,
     supplierApproved: true,
     stockAvailable: o.inventory ? o.inventory.onHand - o.inventory.reserved : 0,
     prices: o.prices.map((p) => ({
@@ -116,7 +110,7 @@ export async function getComparison(query: ComparisonQuery) {
     delivery: o.deliveryRules.map((d) => ({
       zoneId: d.zoneId,
       cityId: d.zone.cityId,
-      active: query.demo || d.active,
+      active: d.active,
       currency: d.currency,
       fixedNet: d.fixedNet.toString(),
       perUnitNet: d.perUnitNet.toString(),
@@ -125,8 +119,5 @@ export async function getComparison(query: ComparisonQuery) {
       maxDays: d.maxDays,
     })),
   }));
-  return compareOffers(candidates, query, now).map((offer) => ({
-    ...offer,
-    isDemo: query.demo,
-  }));
+  return compareOffers(candidates, query, now);
 }

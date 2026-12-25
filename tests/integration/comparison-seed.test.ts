@@ -60,7 +60,6 @@ function candidates(variantId: string): ComparisonCandidate[] {
     }));
 }
 const query = (over: Partial<ComparisonQuery>): ComparisonQuery => ({
-  demo: true,
   country: "ML",
   variantId: id("variant-1"),
   cityId: id("city-bamako"),

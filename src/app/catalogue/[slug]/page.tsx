@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/header";
+import { comparisonHref } from "@/features/comparison/criteria";
 import { absoluteUrl } from "@/lib/site";
 import { getPublicProduct } from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
@@ -78,29 +79,32 @@ export default async function ProductPage({ params }: Props) {
             {product.variants.map((v) => (
               <li
                 key={v.id}
-                className="flex flex-wrap justify-between gap-2 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 p-4"
               >
-                <span className="break-words">{v.label}</span>
-                <span className="text-sm text-muted-foreground">
-                  {v.packSize > 1 ? `Lot de ${v.packSize} · ` : ""}
-                  {v.unit}
+                <span className="min-w-0 break-words">
+                  {v.label}
+                  <span className="block text-sm text-muted-foreground">
+                    {v.packSize > 1 ? `Lot de ${v.packSize} · ` : ""}
+                    {v.unit}
+                  </span>
                 </span>
+                <Link
+                  href={comparisonHref({ variante: v.id })}
+                  aria-label={`Comparer les offres : ${v.label}`}
+                  className="cta"
+                >
+                  Comparer les offres
+                </Link>
               </li>
             ))}
           </ul>
         </section>
-        <div className="mt-8 max-w-3xl rounded-2xl border border-border bg-muted p-6">
+        <div className="mt-8 max-w-3xl rounded-2xl border border-border bg-muted p-6 leading-7">
           <p>
             Les prix dépendent de votre ville, de la quantité et de la zone de
             livraison. Le comparateur calcule le total TTC livré de chaque offre
             disponible.
           </p>
-          <Link
-            href="/comparaison"
-            className="mt-4 inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white"
-          >
-            Comparer les offres
-          </Link>
         </div>
         <script
           type="application/ld+json"

@@ -1,7 +1,15 @@
 "use client";
+import Link from "next/link";
+import { comparisonHref } from "@/features/comparison/criteria";
 import { matchStatusLabels } from "@/features/purchase-requests/definitions";
 import type { RequestDetail } from "./types";
-export function RequestResults({ detail }: { detail: RequestDetail }) {
+export function RequestResults({
+  detail,
+  organizationId,
+}: {
+  detail: RequestDetail;
+  organizationId: string;
+}) {
   const run = detail.matchRun;
   if (!run)
     return (
@@ -64,6 +72,21 @@ export function RequestResults({ detail }: { detail: RequestDetail }) {
                       <li key={index}>{reason}</li>
                     ))}
                   </ul>
+                  {match.variantId && match.status !== "INCOMPATIBLE" && (
+                    <Link
+                      className="mt-3 inline-block text-sm font-semibold text-primary underline"
+                      aria-label={`Comparer les offres : ${match.name}`}
+                      href={comparisonHref({
+                        variante: match.variantId,
+                        quantite: detail.draft.items.find(
+                          (item) => item.clientId === line.clientId,
+                        )?.quantity,
+                        entreprise: organizationId,
+                      })}
+                    >
+                      Comparer les offres
+                    </Link>
+                  )}
                   {match.evidence.length > 0 && (
                     <details className="mt-3 text-xs">
                       <summary className="cursor-pointer">

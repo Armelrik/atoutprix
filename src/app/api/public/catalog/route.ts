@@ -2,21 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
+import { parseCriteria } from "@/features/comparison/criteria";
 import { catalogSearch } from "@/features/catalog/search";
 import { limitVisitor } from "@/lib/visitor-limit";
 export async function GET(request: NextRequest) {
   try {
-    const demo =
-      z
-        .enum(["true", "false"])
-        .optional()
-        .parse(request.nextUrl.searchParams.get("demo") ?? undefined) ===
-      "true";
     const q = z
       .string()
       .trim()
       .max(120)
       .parse(request.nextUrl.searchParams.get("q") ?? "");
+    // Produit déjà choisi (lien de comparaison) : lecture directe, hors recherche.
+    const { produit, variante } = parseCriteria(request.nextUrl.searchParams);
     if (!databaseConfigured())
       return NextResponse.json(
         { products: [], configured: false },
@@ -29,14 +26,13 @@ export async function GET(request: NextRequest) {
       );
     const products = await getDb().product.findMany({
       where: {
-        ...(demo
-          ? {
-              name: { startsWith: "DÉMO" },
-              slug: { startsWith: "atp-seed-ml-" },
-            }
-          : { active: true, NOT: { name: { startsWith: "DÉMO" } } }),
+        active: true,
+        NOT: { name: { startsWith: "DÉMO" } },
         deletedAt: null,
-        variants: { some: demo ? {} : { active: true } },
+        ...(produit ? { slug: produit } : {}),
+        variants: {
+          some: { active: true, ...(variante ? { id: variante } : {}) },
+        },
         ...catalogSearch(q),
       },
       select: {
@@ -45,7 +41,7 @@ export async function GET(request: NextRequest) {
         slug: true,
         category: { select: { name: true } },
         variants: {
-          where: demo ? {} : { active: true },
+          where: { active: true },
           select: { id: true, label: true, unit: true, packSize: true },
         },
       },
@@ -53,7 +49,7 @@ export async function GET(request: NextRequest) {
       take: 50,
     });
     return NextResponse.json(
-      { products, demo, configured: true },
+      { products, configured: true },
       { headers: privateHeaders },
     );
   } catch (error) {

@@ -68,7 +68,13 @@ Le fichier historique XLS reste dans `data/incoming/`. Son rapport est dans [doc
 
 ## Comparaison
 
-Sélection d’une variante, d’une ville, d’une zone, d’un type d’acheteur et d’une quantité. Le moteur exclut les fournisseurs non approuvés, offres inactives, prix hors validité, devises étrangères, stocks insuffisants et zones non desservies. Les quantités réservées sont soustraites. Une disponibilité non renseignée ne vaut pas un stock confirmé.
+`/comparaison` est l’unique parcours de comparaison des offres : produit, quantité et livraison, offres. L’accueil, le catalogue, les fiches produit, la réservation et les listes de besoins des entreprises y mènent avec leurs critères déjà remplis. Construire ces liens avec `comparisonHref` (`src/features/comparison/criteria.ts`), jamais à la main.
+
+L’adresse porte les critères : `q`, `produit` (slug), `variante`, `ville`, `zone`, `quantite`, `entreprise`. Un lien complet rejoue la comparaison aux prix du moment ; une valeur invalide est ignorée. `entreprise` ne donne aucun droit : le serveur vérifie l’adhésion.
+
+La comparaison des devis privés d’une entreprise reste dans son espace : elle porte sur des documents reçus, pas sur les offres du catalogue. `/demo` est une visite fictive, sans lien avec les offres.
+
+Le moteur compare une variante, une ville, une zone, un type d’acheteur et une quantité. Le moteur exclut les fournisseurs non approuvés, offres inactives, prix hors validité, devises étrangères, stocks insuffisants et zones non desservies. Les quantités réservées sont soustraites. Une disponibilité non renseignée ne vaut pas un stock confirmé.
 
 Le classement retient le total TTC avec livraison, puis le délai et le jeton opaque pour départager. Un professionnel conserve l’accès aux prix publics lorsque ceux-ci sont meilleurs. Les paliers applicables sont évalués et le total le plus bas est retenu pour chaque offre. Les prix historiques 2021 ne sont jamais utilisés comme offres actuelles.
 
@@ -103,7 +109,7 @@ Le raccordement demandé est décrit dans [docs/neon-setup.md](docs/neon-setup.m
 
 ## Visite guidée et invitations
 
-La page /demo est autonome. Les 500 produits, les 50 fournisseurs et les simulations restent dans le navigateur. Un changement de profil, un redémarrage ou une actualisation efface les modifications. /demo/instat conserve le comparateur historique et ses prérequis distincts.
+La page /demo est autonome. Les 500 produits, les 50 fournisseurs et les simulations restent dans le navigateur. Un changement de profil, un redémarrage ou une actualisation efface les modifications. L’ancien second comparateur /demo/instat et le paramètre `demo=true` des API publiques ont été retirés ; l’adresse redirige vers /comparaison.
 
 Avant mise en service, appliquer la migration 202612220001_access_requests via le processus de déploiement Prisma, vérifier NEXTAUTH_URL et le SMTP et confirmer qu’un utilisateur existant possède la permission globale access-requests:review. Sur une base neuve, provisionner ce premier responsable avant d’ouvrir les inscriptions. Ne jamais donner cette permission aux visiteurs de la démo.
 

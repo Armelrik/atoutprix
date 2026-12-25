@@ -84,7 +84,9 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
     }),
   );
   await page.goto("/comparaison");
-  await page.getByLabel("Produit et conditionnement").selectOption(variantId);
+  await page
+    .getByRole("button", { name: "Produit de test Conditionnement test" })
+    .click();
   await page.getByLabel("Ville de livraison").selectOption(cityId);
   await page
     .getByLabel("Zone de livraison", { exact: true })
@@ -104,6 +106,26 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
   await expect(
     page.getByText("TTC · 2 unité(s) · livraison incluse"),
   ).toBeVisible();
+  // L'adresse porte la comparaison : la recharger la rejoue.
+  await expect(page).toHaveURL(
+    `/comparaison?variante=${variantId}&ville=${cityId}&zone=${zoneId}&quantite=2`,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "1 offre disponible" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Quantité", { exact: true })).toHaveValue("2");
+  // Changer un critère retire les offres devenues fausses.
+  await page.getByLabel("Quantité", { exact: true }).fill("3");
+  await expect(page.getByRole("heading", { name: /offre/ })).toHaveCount(1);
+  // Le lien de navigation repart d'une comparaison vierge.
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Comparer les prix" })
+    .click();
+  await expect(page).toHaveURL(/\/comparaison$/);
+  await expect(page.getByLabel("Rechercher un produit")).toBeVisible();
+  await expect(page.getByLabel("Quantité", { exact: true })).toHaveValue("1");
 });
 test("refuse les imports et tarifs professionnels sans session", async ({
   request,
@@ -203,20 +225,19 @@ test("la recherche interroge tout le catalogue et retrouve un produit absent de 
     page.getByText("1 référence trouvée", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Imprimante de test Choisir · Unité × 1" })
+    .getByRole("button", { name: "Imprimante de test Modèle test · Unité × 1" })
     .click();
   await expect(page.getByLabel("Ville de livraison")).toBeDisabled();
   await expect(page.getByLabel("Zone de livraison")).toBeDisabled();
-  await expect(page.getByLabel("Produit et conditionnement")).toHaveValue(
-    variantId,
-  );
+  await expect(page.getByLabel("Rechercher un produit")).toHaveCount(0);
+  await page.getByRole("button", { name: "Changer de produit" }).click();
+  await expect(page.getByLabel("Rechercher un produit")).toBeFocused();
   await page.getByLabel("Rechercher un produit").fill("Introuvable");
-  await expect(page.getByLabel("Produit et conditionnement")).toHaveValue("");
   await expect(
-    page.getByRole("option", {
-      name: "Aucun produit ne correspond à votre recherche",
+    page.getByText("Aucun produit ne correspond à votre recherche", {
+      exact: false,
     }),
-  ).toBeAttached();
+  ).toBeVisible();
 });
 
 test("les nouveaux endpoints catalogue restent privés", async ({ request }) => {

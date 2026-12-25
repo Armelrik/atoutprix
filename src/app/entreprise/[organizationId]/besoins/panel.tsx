@@ -786,7 +786,12 @@ export function PurchaseRequestsPanel({
                   )}
                 </div>
               </section>
-              {detail && !dirty && <RequestResults detail={detail} />}
+              {detail && !dirty && (
+                <RequestResults
+                  detail={detail}
+                  organizationId={organizationId}
+                />
+              )}
               {detail?.matchRun && dirty && (
                 <p className="text-sm text-muted-foreground">
                   Les résultats précédents sont masqués car les besoins ont

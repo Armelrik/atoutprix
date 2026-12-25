@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { countrySchema } from "@/features/countries";
 export const comparisonQuerySchema = z.object({
-  demo: z
-    .enum(["true", "false"])
-    .optional()
-    .transform((v) => v === "true"),
   country: countrySchema.default("ML"),
   variantId: z.uuid(),
   cityId: z.uuid(),
