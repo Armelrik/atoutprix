@@ -23,7 +23,7 @@ const families = [
     key: "ordinateur",
     label: "Ordinateurs",
     match:
-      /ordinateurs?|\bpc\b|laptop|notebook|macbook|\bimac\b|unites? centrales?|stations? de travail|\bportables?\b/,
+      /ordinateurs?|\bpc\b|laptop|notebook|macbook|\bimac\b|unites? centrales?|stations? de travail|\bportables?/,
     terms: [
       "ordinateur",
       "pc",
@@ -36,6 +36,9 @@ const families = [
       "station de travail",
       "stations de travail",
       "portable",
+      "core i",
+      "pentium",
+      "ryzen",
     ],
     facets: [
       "format",
@@ -175,7 +178,10 @@ export function familyOf(name: string): FamilyKey {
     const at = match ? text.search(match) : -1;
     if (at >= 0 && at < found.at) found = { key, at };
   }
-  return found.key;
+  // « HP Elite x2, écran tactile 13", Core i7 » : un écran seul n'a pas de processeur.
+  return found.key === "ecran" && processors(text).length
+    ? "ordinateur"
+    : found.key;
 }
 
 const brands: [label: string, match: RegExp][] = [
@@ -185,7 +191,6 @@ const brands: [label: string, match: RegExp][] = [
     "Lenovo",
     "Acer",
     "Asus",
-    "Toshiba",
     "Samsung",
     "Sony",
     "Fujitsu",
@@ -214,6 +219,10 @@ const brands: [label: string, match: RegExp][] = [
     label,
     new RegExp(`\\b${label.toLowerCase()}\\b`),
   ]),
+  // Collées au mot précédent dans certaines désignations (« PortableTOSHIBA »).
+  ["Toshiba", /toshiba/],
+  ["Gigabyte", /gigabyte/],
+  ["Gateway", /\bgateway\b/],
   ["Apple", /\bapple\b|macbook|\bimac\b|\bipad\b|\biphone/],
   ["HP", /hewlett.packard/],
 ];
@@ -238,8 +247,8 @@ const labelled = (text: string, table: [string, RegExp][]) =>
   table.filter(([, match]) => match.test(text)).map(([label]) => label);
 
 const size = String.raw`(\d{1,4})\s*(go|gb|to|tb|mo|mb)\b`;
-const ramWord = String.raw`(?:ram|ddr\d?|memoire(?: vive)?(?: ram)?)`;
-const diskWord = String.raw`(?:ssd|hdd|disque(?: dur)?|stockage|emmc)`;
+const ramWord = String.raw`(?:ram|(?:lp)?ddr\d?|memoire(?: vive)?(?: ram)?)`;
+const diskWord = String.raw`(?:ssd|hdd|dis(?:que|k)(?: dure?)?|stockage|emmc)`;
 const between = String.raw`\s*(?:interne\s*)?(?:de |:)?\s*`;
 const capacities = (
   text: string,
@@ -248,14 +257,17 @@ const capacities = (
 ) =>
   [
     ...all(text, new RegExp(`\\b${word}${between}${size}`)),
-    ...all(text, new RegExp(`${size}\\s*(?:de )?${word}\\b`)),
+    ...all(text, new RegExp(`${size}\\s*\\(?(?:de )?${word}\\b`)),
   ].flatMap(([, amount, rawUnit]) => {
     const unit = rawUnit.replace("b", "o");
     const mega =
       Number(amount) * (unit === "to" ? 1e6 : unit === "go" ? 1e3 : 1);
-    return accepts(mega)
-      ? [`${amount} ${unit[0].toUpperCase()}${unit[1]}`]
-      : [];
+    if (!accepts(mega)) return [];
+    // 2048 Mo et 2 Go, 1000 Go et 1 To sont les mêmes capacités.
+    if (unit === "go" && [1000, 1024].includes(Number(amount))) return ["1 To"];
+    return unit === "mo" && Number(amount) % 1024 === 0
+      ? [`${Number(amount) / 1024} Go`]
+      : [`${amount} ${unit[0].toUpperCase()}${unit[1]}`];
   });
 
 function processors(text: string) {
@@ -302,10 +314,10 @@ export function facetsOf(sheet: PublicSheet): Facets {
     format: () =>
       single(
         labelled(text, [
-          ["Portable", /\bportables?\b|laptop|notebook|macbook/],
+          ["Portable", /\bportables?|laptop|notebook|macbook/],
           [
             "Bureau",
-            /ordinateurs? (?:fixes?|de bureau)|unites? centrales?|\bimac\b|\bdesktop\b|stations? de travail/,
+            /(?:ordinateurs?|\bpc) (?:fixes?|(?:de )?bureau)\b|unites? centrales?|\bimac\b|\bdesktop\b|stations? de travail/,
           ],
         ]),
       ),
@@ -314,7 +326,10 @@ export function facetsOf(sheet: PublicSheet): Facets {
     processeur: () => single(processors(text)),
     ram: () => single(capacities(text, ramWord, (m) => m <= 128e3)),
     stockage: () =>
-      single(capacities(text, diskWord, (m) => m >= 16e3)) ??
+      // Disque et SSD ensemble : une seule capacité serait trompeuse.
+      (/tr\/min|\bhdd\b|dis(?:que|k) dur/.test(text) && /\bssd\b/.test(text)
+        ? undefined
+        : single(capacities(text, diskWord, (m) => m >= 16e3))) ??
       // « Clé USB 64 Go » : la seule capacité écrite est celle du support.
       (familyOf(sheet.name) === "stockage"
         ? single(
@@ -327,7 +342,7 @@ export function facetsOf(sheet: PublicSheet): Facets {
     ecran: () =>
       single(
         all(text, /\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:pouces?\b|''|"|”)/).map(
-          (m) => `${m[1].replace(".", ",")} pouces`,
+          (m) => `${m[1].replace(/[.,]0+$/, "").replace(".", ",")} pouces`,
         ),
       ),
     technologie: () =>

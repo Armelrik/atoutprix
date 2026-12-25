@@ -301,6 +301,11 @@ export function ProductPicker({
           <StepTitle id="etape-caracteristiques" step={2}>
             Caractéristiques
           </StepTitle>
+          {choices.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Lues dans les fiches du catalogue, à confirmer avec l’offre.
+            </p>
+          )}
           {choices
             .filter(
               ({ key }, i) =>
