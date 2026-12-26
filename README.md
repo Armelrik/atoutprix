@@ -74,6 +74,8 @@ La recherche avance par étapes, chacune ne chargeant que ses données : type de
 
 L’adresse porte les critères : `q`, `famille`, `produit` (slug), `variante`, `ville`, `zone`, `quantite`, `entreprise`. Un lien complet rejoue la comparaison aux prix du moment ; une valeur invalide est ignorée. `entreprise` ne donne aucun droit : le serveur vérifie l’adhésion.
 
+En attendant de vrais fournisseurs, `scripts/sample-offers/add.sql` ajoute des offres fictives aux produits publiés et `remove.sql` les retire. Leur fournisseur commence par « DÉMO » : le comparateur les annonce comme des exemples, la réservation les refuse et elles disparaissent d’un produit dès qu’une offre réelle y est livrée dans la zone choisie.
+
 La comparaison des devis privés d’une entreprise reste dans son espace : elle porte sur des documents reçus, pas sur les offres du catalogue. `/demo` est une visite fictive, sans lien avec les offres.
 
 Le moteur compare une variante, une ville, une zone, un type d’acheteur et une quantité. Le moteur exclut les fournisseurs non approuvés, offres inactives, prix hors validité, devises étrangères, stocks insuffisants et zones non desservies. Les quantités réservées sont soustraites. Une disponibilité non renseignée ne vaut pas un stock confirmé.

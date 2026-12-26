@@ -60,7 +60,7 @@ export async function getSelectedOffer(selection: OrderSelection) {
     buyerType: "PUBLIC",
   });
   const offer = offers.find((o) => o.token === selection.offre);
-  if (!offer) return null;
+  if (!offer || offer.sample) return null;
   const variant = await db.productVariant.findUniqueOrThrow({
     where: { id: selection.variante },
     select: {

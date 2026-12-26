@@ -33,6 +33,7 @@ export function OfferResults({
 }) {
   const [copied, setCopied] = useState("");
   const [wanted, setWanted] = useState<string[]>([]);
+  const sample = offers.some((o) => o.sample);
   const accessories = sortAccessories(offers.flatMap((o) => o.accessories));
   const shown = offers.filter((o) =>
     wanted.every((name) => o.accessories.includes(name)),
@@ -52,7 +53,9 @@ export function OfferResults({
             className="text-lg font-bold outline-none"
           >
             {offers.length
-              ? `${offers.length} offre${offers.length > 1 ? "s" : ""} disponible${offers.length > 1 ? "s" : ""}`
+              ? sample
+                ? `${offers.length} offre${offers.length > 1 ? "s" : ""} d’exemple`
+                : `${offers.length} offre${offers.length > 1 ? "s" : ""} disponible${offers.length > 1 ? "s" : ""}`
               : "Aucune offre disponible"}
           </h2>
           <p className="mt-1 break-words text-sm text-muted-foreground">
@@ -93,6 +96,14 @@ export function OfferResults({
         </div>
       ) : (
         <>
+          {sample && (
+            <p className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+              <strong>Exemples fictifs.</strong> Aucun fournisseur ne livre
+              encore ce produit dans cette zone. Ces prix, stocks et délais
+              montrent le fonctionnement du comparateur : ils ne correspondent à
+              aucune offre réelle.
+            </p>
+          )}
           {accessories.length > 0 && (
             <fieldset className="mb-5">
               <legend className="mb-2 text-sm font-semibold">
@@ -160,6 +171,11 @@ export function OfferResults({
                     <div>
                       <h3 className="font-semibold">
                         {o.label}{" "}
+                        {o.sample && (
+                          <span className="ml-2 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-950">
+                            Exemple
+                          </span>
+                        )}
                         {cheapest && (
                           <span className="ml-2 rounded-full bg-teal-50 px-2 py-1 text-xs text-primary">
                             Prix le plus bas
@@ -223,7 +239,7 @@ export function OfferResults({
                         ))}
                       </dl>
                     </details>
-                    {orderHref && (
+                    {orderHref && !o.sample && (
                       <Link
                         className="cta"
                         aria-label={`Réserver l’o${o.label.slice(1)}`}
@@ -243,7 +259,7 @@ export function OfferResults({
         <p className="mt-4 flex items-start gap-1 text-xs text-muted-foreground">
           <MapPin size={12} aria-hidden className="mt-0.5 shrink-0" />
           Offres classées par total TTC croissant, livraison comprise.
-          Disponibilité à revérifier à la commande.
+          {!sample && " Disponibilité à revérifier à la commande."}
         </p>
       )}
     </section>
