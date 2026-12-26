@@ -9,6 +9,8 @@ export interface ComparisonCandidate {
   supplierApproved: boolean;
   stockAvailable: number;
   accessories: string[];
+  /** Offre fictive, montrée faute d'offre réelle. */
+  sample: boolean;
   prices: {
     cityId: string;
     audience: "PUBLIC" | "PROFESSIONAL";
@@ -51,6 +53,8 @@ export interface PublicComparisonOffer {
   fastestDelivery: boolean;
   /** Inclus dans le prix ; vide : non précisé par le vendeur. */
   accessories: string[];
+  /** Exemple fictif : à étiqueter, jamais réservable. */
+  sample: boolean;
 }
 const money = (value: Decimal) =>
   value.toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
@@ -82,7 +86,16 @@ export function compareOffers(
     PublicComparisonOffer,
     "label" | "lowestPrice" | "fastestDelivery"
   >[] = [];
+  // Une offre réelle, même indisponible, suffit à écarter les exemples.
+  const real = candidates.some(
+    (o) =>
+      !o.sample &&
+      o.active &&
+      o.supplierApproved &&
+      o.variantId === query.variantId,
+  );
   for (const offer of candidates) {
+    if (real && offer.sample) continue;
     if (
       !offer.active ||
       !offer.supplierApproved ||
@@ -135,6 +148,7 @@ export function compareOffers(
         return {
           token: offer.publicToken,
           accessories: offer.accessories,
+          sample: offer.sample,
           currency: "XOF" as const,
           quantity: query.quantity,
           unitNet: p.unitNet,

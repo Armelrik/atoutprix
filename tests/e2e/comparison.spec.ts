@@ -19,6 +19,7 @@ const offer = (
   accessories: string[] = [],
 ) => ({
   accessories,
+  sample: false,
   token: label,
   label,
   currency: "XOF",
@@ -141,6 +142,21 @@ test("un lien complet rejoue la comparaison, y compris sur mobile", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("des offres d’exemple sont annoncées comme fictives", async ({ page }) => {
+  await mock(page);
+  await page.route("**/api/public/comparison?*", (route) =>
+    route.fulfill({
+      json: { offers: [{ ...offer("Offre A", 250, 3, true), sample: true }] },
+    }),
+  );
+  await page.goto(link);
+  await expect(
+    page.getByRole("heading", { name: "1 offre d’exemple" }),
+  ).toBeVisible();
+  await expect(page.getByText("Exemples fictifs.")).toBeVisible();
+  await expect(page.getByText("Exemple", { exact: true })).toBeVisible();
 });
 
 test("la fiche d’un produit à variante unique le présélectionne", async ({

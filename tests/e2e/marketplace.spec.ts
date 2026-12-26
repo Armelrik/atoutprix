@@ -75,6 +75,7 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
             lowestPrice: true,
             fastestDelivery: true,
             accessories: [],
+            sample: false,
           },
         ],
       },

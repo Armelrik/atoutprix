@@ -25,6 +25,7 @@ function candidate(
     active: true,
     supplierApproved: true,
     accessories: ["Sacoche"],
+    sample: false,
     stockAvailable: 10,
     prices: [
       {
@@ -163,6 +164,7 @@ describe("comparaison TTC", () => {
         "deliveryMaxDays",
         "lowestPrice",
         "accessories",
+        "sample",
         "fastestDelivery",
       ].sort(),
     );

@@ -31,7 +31,6 @@ export async function getComparison(query: ComparisonQuery) {
       active: true,
       deletedAt: null,
       organization: {
-        NOT: { legalName: { startsWith: "DÉMO" } },
         deletedAt: null,
         supplier: { status: "APPROVED" },
       },
@@ -97,11 +96,27 @@ export async function getComparison(query: ComparisonQuery) {
       },
     },
   });
+  // Requête à part : le nom du fournisseur n'est jamais chargé ici.
+  const samples = new Set(
+    offers.length
+      ? (
+          await db.supplierOffer.findMany({
+            where: {
+              variantId: query.variantId,
+              organization: { legalName: { startsWith: "DÉMO" } },
+            },
+            select: { publicToken: true },
+          })
+        ).map((o) => o.publicToken)
+      : [],
+  );
   const candidates: ComparisonCandidate[] = offers.map((o) => ({
     publicToken: o.publicToken,
     variantId: o.variantId,
     active: o.active,
     accessories: o.accessories,
+    // Voir scripts/sample-offers.
+    sample: samples.has(o.publicToken),
     supplierApproved: true,
     stockAvailable: o.inventory ? o.inventory.onHand - o.inventory.reserved : 0,
     prices: o.prices.map((p) => ({
