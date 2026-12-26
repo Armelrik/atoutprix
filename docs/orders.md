@@ -22,7 +22,7 @@ Le client ne voit jamais le nom du fournisseur ; seuls les comptes `offers:manag
 ## Mise en production
 
 1. Sauvegarder la base.
-2. Appliquer la migration `202612240001_order_fulfilment` (`npm run db:deploy`).
+2. Migration `202612240001_order_fulfilment` : appliquée en production le 26/12/2026.
 3. Dans Vercel, définir `CRON_SECRET` (valeur aléatoire) et `ORDERS_ENABLED=true`, puis redéployer.
 
 Les réservations échues sont libérées à chaque lecture ou création de commande, et chaque jour à 5 h UTC par `/api/cron/orders`.

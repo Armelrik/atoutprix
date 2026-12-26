@@ -39,7 +39,7 @@ Les modèles envoyés avant l'ajout de la colonne « Accessoires inclus dans le 
 
 ## Mise en production des accessoires
 
-Appliquer `202612260001_offer_accessories` (`npm run db:deploy`) **avant** de déployer le code qui la lit, sinon la comparaison et les écrans d'offres échouent. Elle ajoute deux colonnes, sans modifier de donnée. `db:deploy` applique aussi toute migration antérieure en attente, dont `202612240001_order_fulfilment` (`orders.md`).
+`202612260001_offer_accessories` est appliquée en production depuis le 26/12/2026. Sur toute autre base, l'appliquer (`npm run db:deploy`) **avant** de déployer le code qui la lit, sinon la comparaison et les écrans d'offres échouent. Elle ajoute deux colonnes, sans modifier de donnée.
 
 ## Règles de publication
 
