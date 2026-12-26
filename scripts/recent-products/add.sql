@@ -1,8 +1,9 @@
 -- Produits récents du catalogue public. Modèles réels, configurations vérifiées
 -- en décembre 2026 sur des fiches de fabricants ou, à défaut, de revendeurs.
 -- Aucun prix ici. Rejouable : une référence déjà présente n'est pas modifiée.
+-- Identifiants stables, au format UUID v4 exigé par le site.
 INSERT INTO brands (id,name,slug)
-SELECT md5('marque:'||n)::uuid,n,lower(n) FROM unnest(ARRAY['HP','Lenovo','Asus','Dell','Apple','Samsung','Tecno','Xiaomi','Epson','Canon','Seagate','Kingston','Logitech','TP-Link']) n
+SELECT overlay(overlay(md5('marque:'||n) placing '4' from 13) placing '8' from 17)::uuid,n,lower(n) FROM unnest(ARRAY['HP','Lenovo','Asus','Dell','Apple','Samsung','Tecno','Xiaomi','Epson','Canon','Seagate','Kingston','Logitech','TP-Link']) n
 ON CONFLICT (slug) DO NOTHING;
 
 WITH liste(sku,marque,nom,details) AS (VALUES
@@ -34,11 +35,11 @@ WITH liste(sku,marque,nom,details) AS (VALUES
 ('REC-TPLINK-SG108','TP-Link','Switch TP-Link TL-SG108, 8 ports Gigabit','Commutateur de bureau non administrable, sans ventilateur.')
 ), produits AS (
  INSERT INTO products (id,name,slug,description,"categoryId","brandId",active)
- SELECT md5('produit:'||l.sku)::uuid,l.nom,lower(l.sku),l.details||' Configuration à confirmer auprès du fournisseur.',
+ SELECT overlay(overlay(md5('produit:'||l.sku) placing '4' from 13) placing '8' from 17)::uuid,l.nom,lower(l.sku),l.details||' Configuration à confirmer auprès du fournisseur.',
   (SELECT id FROM categories WHERE name='Informatique'),(SELECT id FROM brands WHERE slug=lower(l.marque)),true
  FROM liste l
  ON CONFLICT (slug) DO NOTHING
  RETURNING id,slug
 )
 INSERT INTO product_variants (id,"productId",sku,label,unit,"packSize",active)
-SELECT md5('variante:'||upper(slug))::uuid,id,upper(slug),'Unité','Unité',1,true FROM produits;
+SELECT overlay(overlay(md5('variante:'||upper(slug)) placing '4' from 13) placing '8' from 17)::uuid,id,upper(slug),'Unité','Unité',1,true FROM produits;

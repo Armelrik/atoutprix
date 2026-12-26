@@ -2,15 +2,16 @@
 -- Le préfixe « DÉMO » du fournisseur les signale au comparateur, qui les
 -- étiquette, interdit leur réservation et les masque dès qu'une offre réelle
 -- existe. Rejouable : les exemples précédents sont d'abord retirés (remove.sql).
+-- Identifiants stables, au format UUID v4 exigé par le site.
 INSERT INTO organizations (id,"legalName","countryCode")
-SELECT md5('exemple:'||nom)::uuid,'DÉMO Exemple — '||nom,'ML' FROM unnest(ARRAY['Prix bas','Équilibre','Express','Volume']) nom;
+SELECT overlay(overlay(md5('exemple:'||nom) placing '4' from 13) placing '8' from 17)::uuid,'DÉMO Exemple — '||nom,'ML' FROM unnest(ARRAY['Prix bas','Équilibre','Express','Volume']) nom;
 
 INSERT INTO supplier_profiles ("organizationId",status,"approvedAt")
 SELECT id,'APPROVED',now() FROM organizations WHERE "legalName" LIKE 'DÉMO Exemple — %';
 
 -- « Volume » ne couvre que deux produits sur trois, pour varier les résultats.
 INSERT INTO supplier_offers (id,"publicToken","organizationId","variantId","supplierSku",active,accessories)
-SELECT md5(o.id::text||v.id::text)::uuid,gen_random_uuid(),o.id,v.id,'EXEMPLE-'||v.id,true,
+SELECT overlay(overlay(md5(o.id::text||v.id::text) placing '4' from 13) placing '8' from 17)::uuid,gen_random_uuid(),o.id,v.id,'EXEMPLE-'||v.id,true,
  CASE
   WHEN o."legalName" LIKE '%Prix bas' THEN '{}'
   WHEN v.sku LIKE 'REC-%' AND p.name !~* '^(ordinateur|tablette)' THEN '{}'

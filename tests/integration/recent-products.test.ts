@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readdir, readFile } from "node:fs/promises";
+import { z } from "zod";
 import { displayName, facetsOf, familyOf } from "@/features/catalog/guide";
 
 it("ajoute des produits récents que la recherche en étapes sait lire", async () => {
@@ -33,6 +34,11 @@ it("ajoute des produits récents que la recherche en étapes sait lire", async (
   const offers = await pg.query<{ sku: string; ttc: number; extras: number }>(
     `SELECT v.sku,(x."unitNet"*1.18)::float ttc,cardinality(o.accessories) extras FROM supplier_offers o JOIN product_variants v ON v.id=o."variantId" JOIN supplier_offer_prices x ON x."offerId"=o.id AND x."minQuantity"=1`,
   );
+  const ids = await pg.query<{ id: string }>(
+    `SELECT id FROM products UNION SELECT id FROM product_variants UNION SELECT id FROM brands UNION SELECT id FROM organizations UNION SELECT id FROM supplier_offers`,
+  );
+  // Le site refuse les identifiants qui ne suivent pas la norme UUID.
+  expect(ids.rows.filter((r) => !z.uuid().safeParse(r.id).success)).toEqual([]);
   await pg.close();
   const of = (sku: string) => offers.rows.filter((o) => o.sku === sku);
   expect(new Set(offers.rows.map((o) => o.sku)).size).toBe(26);
