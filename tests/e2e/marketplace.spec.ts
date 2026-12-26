@@ -74,6 +74,7 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
             deliveryMaxDays: 2,
             lowestPrice: true,
             fastestDelivery: true,
+            accessories: [],
           },
         ],
       },

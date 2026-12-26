@@ -193,6 +193,7 @@ describe("plan d'import", () => {
       deleted: false,
       reserved: 5,
       onHand: 20,
+      accessories: ["Sacoche"],
       publicNet: { [id(20)]: "400000" },
     };
     const update = plan(
@@ -207,6 +208,38 @@ describe("plan d'import", () => {
     expect(
       update.offers[0].changes.map((c) => c.replace(/\s/g, " ")),
     ).toContain("Bamako : 400 000 → 420 000 HT");
+    // Colonne vide : la liste actuelle est conservée.
+    expect(update.offers[0].accessories).toBeNull();
+    const accessories = (...cells: string[]) =>
+      plan(
+        Buffer.from(
+          [
+            `${header};Accessoires inclus`,
+            ...cells.map(
+              (cell, i) =>
+                `R1;VAR-PC;Bamako;${["VILLE", "ACI"][i]};20;400000;;;;;2500;;1;3;;;${cell}`,
+            ),
+          ].join("\n"),
+        ),
+        context({ offers: [existing] }),
+      );
+    const added = accessories("souris et SACOCHES, câble");
+    expect(added.issues).toEqual([]);
+    expect(added.offers[0]).toMatchObject({
+      accessories: ["Sacoche", "Souris", "Câbles"],
+      changes: ["Accessoires : Sacoche, Souris, Câbles"],
+    });
+    expect(accessories("aucun").offers[0].accessories).toEqual([]);
+    for (const [cells, message] of [
+      [["Sacoche, tél 70 00 00 00"], "Accessoires non reconnus"],
+      [["sans souris"], "Accessoires non reconnus"],
+      [["Sacoche", "Souris"], "Accessoires différents"],
+    ] as const)
+      expect(
+        accessories(...cells)
+          .issues.map((i) => i.message)
+          .join(),
+      ).toContain(message);
     for (const [line, offer, message] of [
       ["R1;VAR-PAPIER;Bamako;;20;1;;;;;0;;1;1;;", existing, "autre variante"],
       ["R1;VAR-PC;Bamako;;2;1;;;;;0;;1;1;;", existing, "réservée"],

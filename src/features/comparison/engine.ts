@@ -8,6 +8,7 @@ export interface ComparisonCandidate {
   active: boolean;
   supplierApproved: boolean;
   stockAvailable: number;
+  accessories: string[];
   prices: {
     cityId: string;
     audience: "PUBLIC" | "PROFESSIONAL";
@@ -48,6 +49,8 @@ export interface PublicComparisonOffer {
   deliveryMaxDays: number;
   lowestPrice: boolean;
   fastestDelivery: boolean;
+  /** Inclus dans le prix ; vide : non précisé par le vendeur. */
+  accessories: string[];
 }
 const money = (value: Decimal) =>
   value.toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
@@ -131,6 +134,7 @@ export function compareOffers(
         const totalTax = merchandiseTax.add(deliveryTax);
         return {
           token: offer.publicToken,
+          accessories: offer.accessories,
           currency: "XOF" as const,
           quantity: query.quantity,
           unitNet: p.unitNet,

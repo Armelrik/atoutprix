@@ -1,3 +1,4 @@
+import { accessoryTable } from "@/features/commerce/accessories";
 // Recherche en étapes : famille de produit, puis caractéristiques. Le catalogue
 // n'a pas de caractéristiques structurées : elles sont lues dans le texte public
 // des fiches. Une information absente ou contradictoire reste « non précisée ».
@@ -226,14 +227,6 @@ const brands: [label: string, match: RegExp][] = [
   ["Apple", /\bapple\b|macbook|\bimac\b|\bipad\b|\biphone/],
   ["HP", /hewlett.packard/],
 ];
-const accessories: [label: string, match: RegExp][] = [
-  ["Sacoche", /sacoches?|housses?/],
-  ["Souris", /souris/],
-  ["Clavier", /claviers?/],
-  ["Chargeur", /chargeurs?/],
-  ["Câbles", /cables?/],
-  ["Casque", /casques?/],
-];
 
 const all = (text: string, pattern: RegExp) => [
   ...text.matchAll(new RegExp(pattern, "g")),
@@ -288,7 +281,7 @@ function included(text: string) {
     ),
     ...all(text, /[\w-]+ (?:inclus|fourni|offert)\w*/),
   ].map((m) => m[0].replace(/\bsans [\w-]+/g, ""));
-  return labelled(zones.join("\n"), accessories);
+  return labelled(zones.join("\n"), accessoryTable);
 }
 
 const verifiedKeys: Record<string, FacetKey> = {
@@ -424,3 +417,31 @@ export function facetChoices(
     return [{ key, options }];
   });
 }
+
+const specStart =
+  /[\s,(]+(?:[ée]crans?|bios|processeurs?|intel|amd|core|cor i\d|pentium|celeron|windows|r[ée]solution|web ?cam|m[ée]moire|ram|\d+ ?(?:go|gb|to)\b|\d+(?:[.,]\d+)? ?(?:"|pouces)).*$/is;
+/** Titre court : les désignations importées enchaînent toute la fiche technique. */
+export function displayName(name: string) {
+  const clean = name
+    .replace(/^\d+\.\s+/, "")
+    .replace(/mod[èe]le du syst[èe]me/i, "")
+    .replace(/(portable)(?=[A-Z])/i, "$1 ")
+    .replace(/\s*:\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\b(\w+) \1\b/i, "$1")
+    .trim();
+  if (clean.length <= 60) return clean;
+  const short = clean.replace(specStart, "").replace(/[\s,;:(–-]+$/, "");
+  // Trop court pour identifier quoi que ce soit : on garde le début.
+  const title = short.length >= 8 ? short : clean;
+  return title.length <= 80
+    ? title
+    : title.slice(0, 80).replace(/\s+\S*$/, "") + "…";
+}
+/** Caractéristiques à afficher, dans l'ordre de la famille. */
+export const describeFacets = (facets: Facets) =>
+  (Object.keys(facets) as FacetKey[]).map((key) => ({
+    key,
+    label: facetLabels[key],
+    value: facets[key]!.join(", "),
+  }));

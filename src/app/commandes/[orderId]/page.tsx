@@ -86,6 +86,11 @@ export default async function Page({
                   <p className="mt-1 text-sm text-muted-foreground">
                     {line.variantLabel} · {line.unit} × {line.packSize}
                   </p>
+                  {line.accessories.length > 0 && (
+                    <p className="mt-1 text-sm">
+                      Inclus : {line.accessories.join(", ")}
+                    </p>
+                  )}
                   <p className="mt-3">Quantité : {line.quantity}</p>
                   <p className="text-sm text-muted-foreground">
                     Produits HT {formatXof(line.merchandiseNet.toString())} ·

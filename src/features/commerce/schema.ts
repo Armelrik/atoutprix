@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { countrySchema } from "@/features/countries";
+import { accessoryNames, sortAccessories } from "./accessories";
+/** Absent : la liste de l'offre reste inchangée. */
+export const accessoriesInput = z
+  .array(z.enum(accessoryNames, "Accessoire inconnu."))
+  .max(20)
+  .transform(sortAccessories)
+  .optional();
 const text = z.string().trim().min(1).max(160);
 const money = z
   .string()
@@ -47,6 +54,7 @@ export const offerSchema = z
     supplierSku: text,
     active: z.boolean(),
     onHand: integer,
+    accessories: accessoriesInput,
     zoneId: z.uuid(),
     fixedNet: money,
     perUnitNet: money,

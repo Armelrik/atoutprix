@@ -21,13 +21,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Produit introuvable", robots: { index: false } };
   const path = `/catalogue/${encodeURIComponent(product.slug)}`;
   const description = summary(product.description, product.name);
+  // Plusieurs références partagent un même titre court.
+  const title = [product.title, ...product.specs.map((s) => s.value)]
+    .slice(0, 5)
+    .join(" · ");
   return {
-    title: product.name,
+    title,
     description,
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      title: product.name,
+      title,
       description,
       url: path,
     },
@@ -58,20 +62,35 @@ export default async function ProductPage({ params }: Props) {
           <Link href="/catalogue" className="text-primary underline">
             Catalogue
           </Link>{" "}
-          / {product.category.name}
+          /{" "}
+          <Link
+            href={`/catalogue?famille=${product.family}`}
+            className="text-primary underline"
+          >
+            {product.familyLabel}
+          </Link>
         </nav>
         <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold md:text-4xl">
-          {product.name}
+          {product.title}
         </h1>
-        {product.brand && (
-          <p className="mt-2 text-muted-foreground">
-            Marque : {product.brand.name}
-          </p>
-        )}
-        {product.description && (
-          <p className="mt-6 max-w-3xl whitespace-pre-line break-words leading-7 text-muted-foreground">
-            {product.description}
-          </p>
+        {product.specs.length > 0 && (
+          <section className="mt-6 max-w-3xl">
+            <h2 className="text-xl font-semibold">Caractéristiques</h2>
+            <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+              {product.specs.map(({ key, label, value }) => (
+                <div
+                  key={key}
+                  className="flex justify-between gap-4 border-b border-border py-3"
+                >
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="text-right font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Lues dans la fiche du produit, à confirmer avec l’offre.
+            </p>
+          </section>
         )}
         <section className="mt-8 max-w-3xl">
           <h2 className="text-xl font-semibold">Variantes référencées</h2>
@@ -84,8 +103,12 @@ export default async function ProductPage({ params }: Props) {
                 <span className="min-w-0 break-words">
                   {v.label}
                   <span className="block text-sm text-muted-foreground">
-                    {v.packSize > 1 ? `Lot de ${v.packSize} · ` : ""}
-                    {v.unit}
+                    {[
+                      v.packSize > 1 && `Lot de ${v.packSize}`,
+                      v.unit !== v.label && v.unit,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
                 <Link
@@ -99,6 +122,14 @@ export default async function ProductPage({ params }: Props) {
             ))}
           </ul>
         </section>
+        <details className="mt-8 max-w-3xl">
+          <summary className="cursor-pointer font-semibold text-primary">
+            Désignation complète
+          </summary>
+          <p className="mt-3 whitespace-pre-line break-words leading-7 text-muted-foreground">
+            {product.description || product.name}
+          </p>
+        </details>
         <div className="mt-8 max-w-3xl rounded-2xl border border-border bg-muted p-6 leading-7">
           <p>
             Les prix dépendent de votre ville, de la quantité et de la zone de

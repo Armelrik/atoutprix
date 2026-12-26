@@ -5,6 +5,7 @@ import {
   csvNormalize,
   readCsvTable,
 } from "@/features/imports/analyze";
+import { accessoryNames, parseAccessories } from "./accessories";
 import { MAX_OFFER_ROWS, OFFER_COLUMNS } from "./offer-import-format";
 export * from "./offer-import-format";
 
@@ -38,6 +39,7 @@ Object.assign(aliases, {
   palier: "quantite_palier",
   "taux tva": "tva",
   "frais livraison": "livraison_fixe_ht",
+  "accessoires inclus": "accessoires",
   "valide jusqu'au": "valide_jusqu_au",
   "valide jusqu au": "valide_jusqu_au",
 } satisfies Record<string, ColumnKey>);
@@ -60,6 +62,8 @@ export interface OfferCsvRow {
   maxDays: number;
   validUntil: string | null;
   active: boolean;
+  /** null : non renseigné, l'offre garde sa liste actuelle. */
+  accessories: string[] | null;
 }
 export interface RowIssue {
   rowNumber: number;
@@ -188,6 +192,14 @@ export function parseOfferCsv(
     const minDays = parse("delai_min", "Délai minimum", (r) => integer(r, 365));
     const maxDays = parse("delai_max", "Délai maximum", (r) => integer(r, 365));
     const validUntil = parse("valide_jusqu_au", "Fin de validité", date, true);
+    const accessoriesRaw = cell("accessoires");
+    const accessories = accessoriesRaw
+      ? parseAccessories(accessoriesRaw)
+      : null;
+    if (accessoriesRaw && !accessories)
+      problems.push(
+        `Accessoires non reconnus : « ${accessoriesRaw.slice(0, 60)} ». Valeurs acceptées : ${accessoryNames.join(", ")}, ou « aucun ».`,
+      );
     const activeRaw = cell("actif").toLocaleLowerCase("fr");
     if (activeRaw && !yes.has(activeRaw) && !no.has(activeRaw))
       problems.push(
@@ -223,6 +235,7 @@ export function parseOfferCsv(
       maxDays: maxDays!,
       validUntil,
       active: !no.has(activeRaw),
+      accessories,
     });
   });
   return {
@@ -263,6 +276,7 @@ export interface OfferImportContext {
     deleted: boolean;
     reserved: number;
     onHand: number;
+    accessories: string[];
     publicNet: Record<string, string>; // ville → prix public HT unitaire actuel
   }[];
 }
@@ -280,6 +294,8 @@ export interface PlannedOffer {
   variantLabel: string;
   active: boolean;
   onHand: number;
+  /** null : liste actuelle conservée. */
+  accessories: string[] | null;
   cities: { cityId: string; cityName: string; prices: PlannedPrice[] }[];
   zones: {
     zoneId: string;
@@ -365,6 +381,11 @@ export function planOfferImport(
         add(
           r.rowNumber,
           `Stock différent pour la même référence ${supplierSku}.`,
+        );
+      if (r.accessories?.join() !== first.accessories?.join())
+        add(
+          r.rowNumber,
+          `Accessoires différents pour la même référence ${supplierSku}.`,
         );
       if (r.active !== first.active)
         add(
@@ -493,6 +514,13 @@ export function planOfferImport(
             `${c.cityName} : ${Number(was).toLocaleString("fr-FR")} → ${Number(now).toLocaleString("fr-FR")} HT`,
           );
       }
+      if (
+        first.accessories &&
+        first.accessories.join() !== old.accessories.join()
+      )
+        changes.push(
+          `Accessoires : ${first.accessories.join(", ") || "aucun"}`,
+        );
       if (old.active !== active)
         changes.push(active ? "Activation" : "Désactivation");
     }
@@ -511,6 +539,7 @@ export function planOfferImport(
       variantLabel: variant.productName,
       active,
       onHand: first.onHand,
+      accessories: first.accessories,
       cities: [...cities.values()].map((c) => ({
         cityId: c.cityId,
         cityName: c.cityName,

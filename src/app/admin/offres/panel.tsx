@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { listCommerce } from "@/server/services/commerce";
 import type { OfferInput } from "@/features/commerce/schema";
+import { accessoryNames } from "@/features/commerce/accessories";
 import { countries } from "@/features/countries";
 import { Button } from "@/components/ui/button";
 type Data = Awaited<ReturnType<typeof listCommerce>>;
@@ -12,6 +13,7 @@ const empty = (): OfferInput => ({
   supplierSku: "",
   active: false,
   onHand: 0,
+  accessories: [],
   zoneId: "",
   fixedNet: "",
   perUnitNet: "",
@@ -369,6 +371,31 @@ export function CommercePanel() {
                   onChange={(e) => set("onHand", Number(e.target.value))}
                 />
               </Field>
+              <fieldset className="md:col-span-2">
+                <legend className="mb-2 text-sm font-medium">
+                  Accessoires inclus dans le prix
+                </legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  {accessoryNames.map((name) => (
+                    <label key={name} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="size-4! shrink-0"
+                        checked={offer.accessories?.includes(name) ?? false}
+                        onChange={(e) =>
+                          set("accessories", [
+                            ...(offer.accessories ?? []).filter(
+                              (a) => a !== name,
+                            ),
+                            ...(e.target.checked ? [name] : []),
+                          ])
+                        }
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <Field label="Zone de livraison">
                 <select
                   required

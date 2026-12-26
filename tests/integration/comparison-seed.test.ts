@@ -26,6 +26,7 @@ function candidates(variantId: string): ComparisonCandidate[] {
       variantId,
       active: true,
       supplierApproved: true,
+      accessories: [],
       stockAvailable: Number(
         t.supplier_inventory.find((i) => i.offerId === o.id)!.onHand,
       ),

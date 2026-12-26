@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  displayName,
   applyFacets,
   facetChoices,
   facetsOf,
@@ -139,4 +140,22 @@ it("ne propose que des choix utiles, triés et recomptés", () => {
     )?.options,
   ).toEqual([{ value: "4 Go", count: 1 }]);
   expect(applyFacets(items, { marque: "HP", ram: "4 Go" })).toHaveLength(1);
+});
+
+it.each([
+  [
+    'HP Elite x 21013G3-2TT39EA Écran tactile 13.0" LCD - IPS Résolution Full HD 1920 x 1280 pixels',
+    "HP Elite x 21013G3-2TT39EA",
+  ],
+  [
+    "Ordinateur Bureau HP: Modèle du Systeme HP 3500 MT , BIOS Date: 09/09/2011, Processeur Intel(R) Pentium(R)",
+    "Ordinateur Bureau HP 3500 MT",
+  ],
+  [
+    "Micro-ordinateur PortableTOSHIBA: Modèle du Systeme Satellite L350 core I3, BIOS InsydeH2O Version 1.80",
+    "Micro-ordinateur Portable TOSHIBA Satellite L350",
+  ],
+  ["Papier A4 80 g, ramette", "Papier A4 80 g, ramette"],
+])("raccourcit le titre %#", (name, expected) => {
+  expect(displayName(name)).toBe(expected);
 });

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { accessoryNames } from "@/features/commerce/accessories";
 import { formatXof } from "@/lib/utils";
 import {
   listSupplierOffers,
@@ -85,6 +86,10 @@ export default async function Page({
             {o.prices[0] &&
               ` · ${o.prices.length > 1 ? "À partir de" : "Prix HT :"} ${formatXof(Math.min(...o.prices.map((p) => Number(p.unitNet))))}`}
           </p>
+          <p className="mt-1 text-sm">
+            Accessoires inclus :{" "}
+            {o.accessories.length ? o.accessories.join(", ") : "non précisés"}
+          </p>
           <details className="mt-4">
             <summary className="cta secondary">Modifier</summary>
             <div className="mt-4">
@@ -133,6 +138,25 @@ export default async function Page({
                     </label>
                   </fieldset>
                 ))}
+                <fieldset className="border-t border-border pt-3">
+                  <legend className="pr-3 text-sm font-semibold">
+                    Accessoires inclus dans le prix
+                  </legend>
+                  <div className="flex flex-wrap gap-x-5 gap-y-3">
+                    {accessoryNames.map((name) => (
+                      <label key={name} className="flex! items-center gap-2">
+                        <input
+                          name="accessory"
+                          type="checkbox"
+                          value={name}
+                          className="size-5! shrink-0"
+                          defaultChecked={o.accessories.includes(name)}
+                        />
+                        {name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 <label className="flex! items-center gap-3">
                   <input
                     name="active"

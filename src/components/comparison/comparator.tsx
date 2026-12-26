@@ -313,8 +313,10 @@ export function Comparator({
               <p className="mb-5 rounded-xl bg-muted p-4 text-sm">
                 <strong>Accessoires fournis :</strong>{" "}
                 {accessories
-                  ? `${accessories.join(", ")} (d’après la fiche du produit)`
-                  : "non précisés sur la fiche de ce produit."}
+                  ? `${accessories.join(", ")} d’après la fiche du produit.`
+                  : "non précisés sur la fiche."}{" "}
+                Chaque offre indique ensuite ce que le vendeur inclut dans son
+                prix.
               </p>
               <div className="grid gap-4 md:grid-cols-[120px_1fr_1fr]">
                 <div>

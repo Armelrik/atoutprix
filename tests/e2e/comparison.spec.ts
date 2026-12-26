@@ -11,7 +11,14 @@ const product = {
   packSize: 1,
   facets: {},
 };
-const offer = (label: string, total: number, days: number, lowest = false) => ({
+const offer = (
+  label: string,
+  total: number,
+  days: number,
+  lowest = false,
+  accessories: string[] = [],
+) => ({
+  accessories,
   token: label,
   label,
   currency: "XOF",
@@ -85,7 +92,10 @@ async function mock(page: Page, products: object[] = [product]) {
   await page.route("**/api/public/comparison?*", (route) =>
     route.fulfill({
       json: {
-        offers: [offer("Offre A", 250, 3, true), offer("Offre B", 300, 1)],
+        offers: [
+          offer("Offre A", 250, 3, true),
+          offer("Offre B", 300, 1, false, ["Sacoche"]),
+        ],
       },
     }),
   );
@@ -118,6 +128,14 @@ test("un lien complet rejoue la comparaison, y compris sur mobile", async ({
     page.getByText("Ordinateur de test × 2 · Bamako, ACI · tarifs publics"),
   ).toBeVisible();
   await expect(page.getByText(/par rapport à la moins chère/)).toHaveCount(1);
+  await expect(page.getByText("Accessoires non précisés")).toHaveCount(1);
+  await expect(page.getByText("Inclus : Sacoche")).toBeVisible();
+  const bag = page.getByRole("button", { name: "Sacoche" });
+  await bag.click();
+  await expect(page.getByText("1 offre sur 2")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Offre A" })).toHaveCount(0);
+  await bag.click();
+  await expect(page.getByRole("heading", { name: "Offre A" })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -186,7 +204,7 @@ test("recherche en étapes : type, caractéristiques, puis quantité", async ({
   ).toBeVisible();
   await expect(page.getByLabel("Quantité", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /Ordinateur de test/ }).click();
-  await expect(page.getByText(/Sacoche \(d’après la fiche/)).toBeVisible();
+  await expect(page.getByText(/Sacoche d’après la fiche/)).toBeVisible();
   await page.getByLabel("Quantité", { exact: true }).fill("2");
   await page.getByRole("button", { name: "Comparer les offres" }).click();
   await expect(

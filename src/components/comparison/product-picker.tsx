@@ -4,6 +4,7 @@ import { Check, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   applyFacets,
+  describeFacets,
   facetChoices,
   facetLabels,
   getFamily,
@@ -252,7 +253,10 @@ export function ProductPicker({
               >
                 <span className="line-clamp-3 font-medium">{variant.name}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">
-                  {pack(variant)}
+                  {[
+                    ...describeFacets(variant.facets).map((f) => f.value),
+                    pack(variant),
+                  ].join(" · ")}
                 </span>
               </button>
             </li>

@@ -1,6 +1,8 @@
 import "server-only";
 import { catalogSearch } from "@/features/catalog/search";
 import {
+  describeFacets,
+  displayName,
   facetsOf,
   familyKeys,
   familyOf,
@@ -14,6 +16,7 @@ export async function browseCatalog(input: Record<string, unknown>) {
     .object({
       q: z.string().trim().max(120).default(""),
       page: z.coerce.number().int().min(1).max(10000).default(1),
+      famille: z.enum(familyKeys).optional(),
     })
     .parse(input);
   if (!databaseConfigured()) return { ...query, products: [], hasNext: false };
@@ -24,21 +27,20 @@ export async function browseCatalog(input: Record<string, unknown>) {
       deletedAt: null,
       variants: { some: { active: true } },
       ...catalogSearch(query.q),
+      ...(query.famille ? { id: { in: await familyIds(query.famille) } } : {}),
     },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      description: true,
-      category: { select: { name: true } },
-    },
+    select: { ...sheetSelect, slug: true },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     skip: (query.page - 1) * 12,
     take: 13,
   });
   return {
     ...query,
-    products: products.slice(0, 12),
+    products: products.slice(0, 12).map((product) => ({
+      id: product.id,
+      slug: product.slug,
+      ...sheetSummary(product),
+    })),
     hasNext: products.length > 12,
   };
 }
@@ -53,23 +55,15 @@ const publicProduct = {
 /** Fiche produit publique : jamais de prix ni d'identité fournisseur ici. */
 export async function getPublicProduct(slug: string) {
   if (!databaseConfigured() || slug.length > 200) return null;
-  return getDb().product.findFirst({
+  const product = await getDb().product.findFirst({
     where: { slug, ...publicProduct },
     select: {
-      id: true,
-      name: true,
+      ...sheetSelect,
       slug: true,
-      description: true,
-      createdAt: true,
       category: { select: { name: true } },
-      brand: { select: { name: true } },
-      variants: {
-        where: { active: true },
-        select: { id: true, label: true, unit: true, packSize: true },
-        orderBy: { label: "asc" },
-      },
     },
   });
+  return product && { ...product, ...sheetSummary(product) };
 }
 
 export async function listPublicProductSlugs() {
@@ -120,10 +114,24 @@ type Sheet = {
     }[];
   }[];
 };
+/** Ce qu'une carte du catalogue montre : titre court, famille, caractéristiques. */
+const sheetSummary = (sheet: Sheet) => {
+  const facets = toItems(sheet).map((item) => describeFacets(item.facets));
+  const family = familyOf(sheet.name);
+  return {
+    title: displayName(sheet.name),
+    family,
+    familyLabel: getFamily(family).label,
+    // Des variantes différentes ne se résument pas en une seule liste.
+    specs: (facets[0] ?? []).filter(({ key, value }) =>
+      facets.every((f) => f.some((x) => x.key === key && x.value === value)),
+    ),
+  };
+};
 export const toItems = (sheet: Sheet) =>
   sheet.variants.map(({ verifiedAttributes, ...variant }) => ({
     ...variant,
-    name: sheet.name,
+    name: displayName(sheet.name),
     facets: facetsOf({
       ...sheet,
       verified: verifiedAttributes.map((v) => ({
@@ -154,8 +162,7 @@ export async function listFamilies() {
 
 const FAMILY_LIMIT = 300;
 /** Deuxième étape : les références d'une famille et leurs caractéristiques. */
-export async function listFamilyItems(key: FamilyKey) {
-  if (!databaseConfigured()) return { items: [], truncated: false };
+async function familyIds(key: FamilyKey) {
   const { terms } = getFamily(key);
   const names = await getDb().product.findMany({
     where: {
@@ -172,7 +179,11 @@ export async function listFamilyItems(key: FamilyKey) {
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: 5000,
   });
-  const ids = names.filter((p) => familyOf(p.name) === key).map((p) => p.id);
+  return names.filter((p) => familyOf(p.name) === key).map((p) => p.id);
+}
+export async function listFamilyItems(key: FamilyKey) {
+  if (!databaseConfigured()) return { items: [], truncated: false };
+  const ids = await familyIds(key);
   const products = await getDb().product.findMany({
     where: { ...publicProduct, id: { in: ids.slice(0, FAMILY_LIMIT) } },
     select: sheetSelect,

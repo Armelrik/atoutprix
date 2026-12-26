@@ -24,6 +24,7 @@ function candidate(
     variantId: query.variantId,
     active: true,
     supplierApproved: true,
+    accessories: ["Sacoche"],
     stockAvailable: 10,
     prices: [
       {
@@ -161,6 +162,7 @@ describe("comparaison TTC", () => {
         "deliveryMinDays",
         "deliveryMaxDays",
         "lowestPrice",
+        "accessories",
         "fastestDelivery",
       ].sort(),
     );

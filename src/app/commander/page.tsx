@@ -77,6 +77,10 @@ export default async function Page({
                     "Délai annoncé",
                     `${selected.offer.deliveryMinDays} à ${selected.offer.deliveryMaxDays} jours`,
                   ],
+                  [
+                    "Accessoires inclus",
+                    selected.offer.accessories.join(", ") || "Non précisés",
+                  ],
                   ["Produits HT", formatXof(selected.offer.merchandiseNet)],
                   ["Livraison HT", formatXof(selected.offer.deliveryNet)],
                   ["Taxes", formatXof(selected.offer.totalTax)],

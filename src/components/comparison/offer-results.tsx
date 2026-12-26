@@ -1,9 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Link2, MapPin, PackageSearch, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Link2,
+  MapPin,
+  Package,
+  PackageSearch,
+  Truck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PublicComparisonOffer } from "@/features/comparison/engine";
+import { sortAccessories } from "@/features/commerce/accessories";
 import { formatXof } from "@/lib/utils";
 
 const days = (n: number) => `${n} jour${n > 1 ? "s" : ""}`;
@@ -24,7 +32,12 @@ export function OfferResults({
   orderHref?: (offer: PublicComparisonOffer) => string;
 }) {
   const [copied, setCopied] = useState("");
-  const totals = offers.map((o) => Number(o.total));
+  const [wanted, setWanted] = useState<string[]>([]);
+  const accessories = sortAccessories(offers.flatMap((o) => o.accessories));
+  const shown = offers.filter((o) =>
+    wanted.every((name) => o.accessories.includes(name)),
+  );
+  const totals = shown.map((o) => Number(o.total));
   const lowest = Math.min(...totals);
   return (
     <section
@@ -80,7 +93,42 @@ export function OfferResults({
         </div>
       ) : (
         <>
-          {offers.length > 1 && (
+          {accessories.length > 0 && (
+            <fieldset className="mb-5">
+              <legend className="mb-2 text-sm font-semibold">
+                Offres incluant
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {accessories.map((name) => {
+                  const active = wanted.includes(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setWanted(
+                          active
+                            ? wanted.filter((w) => w !== name)
+                            : [...wanted, name],
+                        )
+                      }
+                      className={`min-h-11 rounded-full border px-4 text-sm ${active ? "border-primary bg-primary text-white" : "border-border bg-white"}`}
+                    >
+                      {name}
+                    </button>
+                  );
+                })}
+              </div>
+              <p role="status" className="mt-2 text-sm text-muted-foreground">
+                {wanted.length > 0 &&
+                  (shown.length
+                    ? `${shown.length} offre${shown.length > 1 ? "s" : ""} sur ${offers.length}`
+                    : "Aucune offre ne réunit tous ces accessoires.")}
+              </p>
+            </fieldset>
+          )}
+          {shown.length > 1 && (
             <dl className="comparison-metrics">
               {[
                 ["Total livré le plus bas", formatXof(lowest)],
@@ -90,7 +138,7 @@ export function OfferResults({
                 ],
                 [
                   "Livraison la plus rapide",
-                  days(Math.min(...offers.map((o) => o.deliveryMaxDays))),
+                  days(Math.min(...shown.map((o) => o.deliveryMaxDays))),
                 ],
               ].map(([label, value]) => (
                 <div className="metric-card" key={label}>
@@ -101,81 +149,93 @@ export function OfferResults({
             </dl>
           )}
           <ol className="space-y-3">
-            {offers.map((o, i) => (
-              <li
-                key={o.token}
-                className={`rounded-xl border p-5 ${o.lowestPrice ? "border-primary" : "border-border"}`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-semibold">
-                      {o.label}{" "}
-                      {o.lowestPrice && (
-                        <span className="ml-2 rounded-full bg-teal-50 px-2 py-1 text-xs text-primary">
-                          Prix le plus bas
-                        </span>
-                      )}
-                    </h3>
-                    <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <Truck size={14} aria-hidden />
-                      {delay(o)}
-                      {o.fastestDelivery &&
-                      offers.some((x) => !x.fastestDelivery)
-                        ? " · Livraison la plus rapide"
-                        : ""}
-                    </p>
-                  </div>
-                  <div className="sm:text-right">
-                    <p className="text-xl font-bold text-primary">
-                      {formatXof(o.total)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      TTC · {o.quantity} unité(s) · livraison incluse
-                    </p>
-                    {!o.lowestPrice && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        + {formatXof(totals[i] - lowest)} par rapport à la moins
-                        chère
+            {shown.map((o, i) => {
+              const cheapest = totals[i] === lowest;
+              return (
+                <li
+                  key={o.token}
+                  className={`rounded-xl border p-5 ${cheapest ? "border-primary" : "border-border"}`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-semibold">
+                        {o.label}{" "}
+                        {cheapest && (
+                          <span className="ml-2 rounded-full bg-teal-50 px-2 py-1 text-xs text-primary">
+                            Prix le plus bas
+                          </span>
+                        )}
+                      </h3>
+                      <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <Truck size={14} aria-hidden />
+                        {delay(o)}
+                        {o.fastestDelivery &&
+                        offers.some((x) => !x.fastestDelivery)
+                          ? " · Livraison la plus rapide"
+                          : ""}
                       </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <Package size={14} aria-hidden className="shrink-0" />
+                        {o.accessories.length
+                          ? `Inclus : ${o.accessories.join(", ")}`
+                          : "Accessoires non précisés"}
+                      </p>
+                    </div>
+                    <div className="sm:text-right">
+                      <p className="text-xl font-bold text-primary">
+                        {formatXof(o.total)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        TTC · {o.quantity} unité(s) · livraison incluse
+                      </p>
+                      {!cheapest && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          + {formatXof(totals[i] - lowest)} par rapport à la
+                          moins chère
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+                    <details className="min-w-0 grow text-sm">
+                      <summary className="cursor-pointer font-semibold text-primary">
+                        Détail du prix
+                      </summary>
+                      <dl className="mt-3 max-w-sm space-y-2">
+                        {[
+                          [
+                            `Produits HT (${o.quantity} × ${formatXof(o.unitNet)})`,
+                            o.merchandiseNet,
+                          ],
+                          ["Livraison HT", o.deliveryNet],
+                          ["Taxes", o.totalTax],
+                          ["Total TTC livré", o.total],
+                        ].map(([label, amount]) => (
+                          <div
+                            key={label}
+                            className="flex justify-between gap-4"
+                          >
+                            <dt className="text-muted-foreground">{label}</dt>
+                            <dd className="shrink-0 font-semibold">
+                              {formatXof(amount)}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                    {orderHref && (
+                      <Link
+                        className="cta"
+                        aria-label={`Réserver l’o${o.label.slice(1)}`}
+                        href={orderHref(o)}
+                      >
+                        Réserver <ArrowRight size={16} aria-hidden />
+                      </Link>
                     )}
                   </div>
-                </div>
-                <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-                  <details className="min-w-0 grow text-sm">
-                    <summary className="cursor-pointer font-semibold text-primary">
-                      Détail du prix
-                    </summary>
-                    <dl className="mt-3 max-w-sm space-y-2">
-                      {[
-                        [
-                          `Produits HT (${o.quantity} × ${formatXof(o.unitNet)})`,
-                          o.merchandiseNet,
-                        ],
-                        ["Livraison HT", o.deliveryNet],
-                        ["Taxes", o.totalTax],
-                        ["Total TTC livré", o.total],
-                      ].map(([label, amount]) => (
-                        <div key={label} className="flex justify-between gap-4">
-                          <dt className="text-muted-foreground">{label}</dt>
-                          <dd className="shrink-0 font-semibold">
-                            {formatXof(amount)}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </details>
-                  {orderHref && (
-                    <Link
-                      className="cta"
-                      aria-label={`Réserver l’o${o.label.slice(1)}`}
-                      href={orderHref(o)}
-                    >
-                      Réserver <ArrowRight size={16} aria-hidden />
-                    </Link>
-                  )}
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ol>
         </>
       )}

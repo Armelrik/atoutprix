@@ -21,6 +21,7 @@ Une ligne par référence fournisseur et par zone desservie. Séparateur `;` ou 
 | `delai_min`, `delai_max` | oui | Jours |
 | `valide_jusqu_au` | non | `AAAA-MM-JJ` ou `JJ/MM/AAAA`, fin de journée UTC |
 | `actif` | non | `oui`/`non`, `oui` par défaut |
+| `accessoires` | non | Inclus dans le prix, séparés par des virgules : Sacoche, Souris, Clavier, Chargeur, Câbles, Casque, Stylet, Adaptateur, Station d’accueil. `aucun` vide la liste ; cellule vide ou colonne absente : liste inchangée |
 
 Les tarifs d'une même référence doivent être identiques entre les zones d'une même ville.
 
@@ -33,6 +34,12 @@ Les tarifs d'une même référence doivent être identiques entre les zones d'un
 3. Déposer le classeur dans `/admin/offres/import`. Chaque produit est croisé avec chaque ville livrée (`src/features/commerce/supplier-workbook.ts`), puis l'aperçu habituel s'affiche. Une valeur obligatoire absente bloque, avec le numéro de ligne Excel ; aucun taux de TVA n'est supposé.
 
 La marque, le modèle, l'état et la garantie servent au rattachement ; ils ne sont pas importés. Un reconditionné ou une occasion ne doit pas être rattaché à la fiche d'un produit neuf.
+
+Les modèles envoyés avant l'ajout de la colonne « Accessoires inclus dans le prix » restent acceptés.
+
+## Mise en production des accessoires
+
+Appliquer `202612260001_offer_accessories` (`npm run db:deploy`) **avant** de déployer le code qui la lit, sinon la comparaison et les écrans d'offres échouent. Elle ajoute deux colonnes, sans modifier de donnée. `db:deploy` applique aussi toute migration antérieure en attente, dont `202612240001_order_fulfilment` (`orders.md`).
 
 ## Règles de publication
 

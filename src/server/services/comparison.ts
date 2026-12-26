@@ -51,6 +51,7 @@ export async function getComparison(query: ComparisonQuery) {
       publicToken: true,
       variantId: true,
       active: true,
+      accessories: true,
       inventory: { select: { onHand: true, reserved: true } },
       prices: {
         where: {
@@ -100,6 +101,7 @@ export async function getComparison(query: ComparisonQuery) {
     publicToken: o.publicToken,
     variantId: o.variantId,
     active: o.active,
+    accessories: o.accessories,
     supplierApproved: true,
     stockAvailable: o.inventory ? o.inventory.onHand - o.inventory.reserved : 0,
     prices: o.prices.map((p) => ({
