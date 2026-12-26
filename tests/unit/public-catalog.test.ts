@@ -31,26 +31,55 @@ it("exclut les produits non publiés et ne sélectionne aucune donnée fournisse
       },
     ],
   });
-  expect(args.select).toEqual({
-    id: true,
-    name: true,
-    slug: true,
-    description: true,
-    category: { select: { name: true } },
-  });
+  const selected = JSON.stringify(args.select);
+  for (const forbidden of ["offers", "prices", "organization", "supplier"])
+    expect(selected).not.toContain(forbidden);
   expect(args.skip).toBe(12);
   expect(args.take).toBe(13);
 });
 it("borne la page et indique la présence de résultats suivants", async () => {
-  mocks.find.mockResolvedValue(Array.from({ length: 13 }, (_, id) => ({ id })));
+  mocks.find.mockResolvedValue(
+    Array.from({ length: 13 }, (_, id) => ({
+      id,
+      name: "Ordinateur HP RAM 8 Go",
+      slug: `pc-${id}`,
+      variants: [
+        {
+          id,
+          label: "Base",
+          unit: "Unité",
+          packSize: 1,
+          verifiedAttributes: [],
+        },
+      ],
+    })),
+  );
   const result = await browseCatalog({});
   expect(result.products).toHaveLength(12);
   expect(result.hasNext).toBe(true);
+  expect(result.products[0]).toMatchObject({
+    title: "Ordinateur HP RAM 8 Go",
+    familyLabel: "Ordinateurs",
+    specs: [{ value: "HP" }, { value: "8 Go" }],
+  });
 });
 it("refuse les paramètres invalides sans interroger la base", async () => {
-  for (const input of [{ page: 0 }, { q: ["a", "b"] }, { q: "a".repeat(121) }])
+  for (const input of [
+    { page: 0 },
+    { famille: "x" },
+    { q: ["a", "b"] },
+    { q: "a".repeat(121) },
+  ])
     await expect(browseCatalog(input)).rejects.toThrow();
   expect(mocks.find).not.toHaveBeenCalled();
+});
+it("filtre par type de produit", async () => {
+  mocks.find.mockResolvedValueOnce([
+    { id: "pc", name: "Ordinateur portable" },
+    { id: "souris", name: "Souris pour ordinateur" },
+  ]);
+  await browseCatalog({ famille: "ordinateur" });
+  expect(mocks.find.mock.calls[1][0].where.id).toEqual({ in: ["pc"] });
 });
 it("affiche un catalogue vide sans base configurée", async () => {
   mocks.configured.mockReturnValue(false);

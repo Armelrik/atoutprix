@@ -430,6 +430,7 @@ const offerSelect = {
   id: true,
   supplierSku: true,
   active: true,
+  accessories: true,
   variant: {
     select: {
       sku: true,
@@ -464,6 +465,7 @@ const versionOf = (o: Offer) =>
     .update(
       JSON.stringify([
         o.active,
+        o.accessories,
         o.inventory?.onHand ?? 0,
         o.prices.map((p) => [p.id, p.unitNet.toString(), p.validUntil]),
       ]),
@@ -522,6 +524,7 @@ export async function listSupplierOffers(
         product: o.variant.product.name,
         label: `${o.variant.label} · ${o.variant.unit} × ${o.variant.packSize}`,
         active: o.active,
+        accessories: o.accessories,
         onHand,
         reserved,
         // Pourquoi l'offre n'apparaît pas dans le comparateur.
@@ -625,7 +628,7 @@ export async function updateSupplierOffer(
       });
     await tx.supplierOffer.update({
       where: { id: offer.id },
-      data: { active: input.active },
+      data: { active: input.active, accessories: input.accessories },
     });
     await tx.supplierInventory.upsert({
       where: { offerId: offer.id },
@@ -694,6 +697,7 @@ export async function listSupplierOrders(organizationId: string) {
           id: true,
           productName: true,
           variantLabel: true,
+          accessories: true,
           quantity: true,
           offer: { select: { supplierSku: true } },
         },

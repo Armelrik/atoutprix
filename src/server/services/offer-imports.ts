@@ -70,6 +70,7 @@ async function loadContext(
         supplierSku: true,
         variantId: true,
         active: true,
+        accessories: true,
         deletedAt: true,
         inventory: { select: { onHand: true, reserved: true } },
         prices: {
@@ -104,6 +105,7 @@ async function loadContext(
       supplierSku: o.supplierSku,
       variantId: o.variantId,
       active: o.active,
+      accessories: o.accessories,
       deleted: o.deletedAt !== null,
       reserved: o.inventory?.reserved ?? 0,
       onHand: o.inventory?.onHand ?? 0,
@@ -185,7 +187,10 @@ export async function writeOfferImport(
             ? (
                 await tx.supplierOffer.update({
                   where: { id: offer.existingId },
-                  data: { active: offer.active },
+                  data: {
+                    active: offer.active,
+                    accessories: offer.accessories ?? undefined,
+                  },
                   select: { id: true },
                 })
               ).id
@@ -196,6 +201,7 @@ export async function writeOfferImport(
                     variantId: offer.variantId,
                     supplierSku: offer.supplierSku,
                     active: offer.active,
+                    accessories: offer.accessories ?? [],
                   },
                   select: { id: true },
                 })

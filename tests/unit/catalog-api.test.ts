@@ -66,3 +66,24 @@ it("recherche chaque mot séparément dans les contenus publics", async () => {
     },
   ]);
 });
+
+it("lit directement le produit d’un lien de comparaison, sans exposer la démo", async () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  await GET(
+    new NextRequest(
+      `http://localhost/api/public/catalog?variante=${id}&demo=true`,
+    ),
+  );
+  expect(mocks.findMany.mock.calls[0][0].where).toMatchObject({
+    active: true,
+    NOT: { name: { startsWith: "DÉMO" } },
+    variants: { some: { id, active: true } },
+  });
+  await GET(
+    new NextRequest("http://localhost/api/public/catalog?produit=pc-bureau"),
+  );
+  expect(mocks.findMany.mock.calls[1][0].where).toMatchObject({
+    active: true,
+    slug: "pc-bureau",
+  });
+});

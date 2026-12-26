@@ -35,5 +35,5 @@ Chaque fournisseur gère ses offres et prépare ses commandes sur `/fournisseur`
 
 ## Mise en production
 
-Aucune migration propre à cet espace. Les commandes demandent celle de `docs/orders.md`.
+Migration requise : `202612260001_offer_accessories` (`docs/offer-import.md`). Les commandes demandent celle de `docs/orders.md`.
 Définir `SUPPLIER_PORTAL_ENABLED=true` dans Vercel, puis redéployer. Sans cette variable, les écrans répondent 404.

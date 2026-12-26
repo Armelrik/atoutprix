@@ -52,7 +52,6 @@ export async function getSelectedOffer(selection: OrderSelection) {
   });
   if (!zone) return null;
   const offers = await getComparison({
-    demo: false,
     country: zone.city.countryCode as ComparisonQuery["country"],
     variantId: selection.variante,
     cityId: selection.ville,
@@ -168,6 +167,7 @@ export async function createOrder(input: OrderInput) {
           offerId: source.id,
           productName: variant.product.name,
           variantLabel: variant.label,
+          accessories: offer.accessories,
           unit: variant.unit,
           packSize: variant.packSize,
           quantity: input.quantite,
@@ -238,6 +238,7 @@ const summary = {
           id: true,
           productName: true,
           variantLabel: true,
+          accessories: true,
           unit: true,
           packSize: true,
           quantity: true,

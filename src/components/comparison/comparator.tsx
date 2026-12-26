@@ -1,225 +1,283 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-  AlertCircle,
-  ArrowRight,
-  LoaderCircle,
-  MapPin,
-  PackageSearch,
-  Search,
-  Truck,
-} from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { countries, type CountryCode } from "@/features/countries";
-import { formatXof } from "@/lib/utils";
+import {
+  comparisonHref,
+  type ComparisonCriteria,
+} from "@/features/comparison/criteria";
 import type { PublicComparisonOffer } from "@/features/comparison/engine";
-interface Product {
-  id: string;
-  name: string;
-  variants: { id: string; label: string; unit: string; packSize: number }[];
-}
+import { errorMessage, getJson } from "./api";
+import { OfferResults } from "./offer-results";
+import { StepTitle } from "./step-title";
+import { ProductPicker, type SelectedVariant } from "./product-picker";
+
 interface City {
   id: string;
   name: string;
   zones: { id: string; name: string }[];
 }
-const formSchema = z.object({
-  variantId: z.string().min(1, "Choisissez un produit"),
-  cityId: z.string().min(1, "Choisissez une ville"),
-  zoneId: z.string().min(1, "Choisissez une zone"),
-  quantity: z.number().int().min(1).max(100_000),
-  buyerType: z.enum(["PUBLIC", "PROFESSIONAL"]),
-  organizationId: z.string(),
-});
+interface Organization {
+  id: string;
+  name: string;
+}
+const formSchema = z
+  .object({
+    variantId: z.string().min(1),
+    cityId: z.string().min(1, "Choisissez une ville"),
+    zoneId: z.string().min(1, "Choisissez une zone"),
+    quantity: z
+      .number("Quantité entre 1 et 100 000")
+      .int("Quantité entière uniquement")
+      .min(1, "Quantité entre 1 et 100 000")
+      .max(100_000, "Quantité entre 1 et 100 000"),
+    buyerType: z.enum(["PUBLIC", "PROFESSIONAL"]),
+    organizationId: z.string(),
+  })
+  .refine((v) => v.buyerType === "PUBLIC" || v.organizationId, {
+    path: ["organizationId"],
+    message: "Choisissez votre entreprise",
+  });
 type FormValues = z.infer<typeof formSchema>;
+
+const toCriteria = (v: FormValues): ComparisonCriteria => ({
+  variante: v.variantId,
+  ville: v.cityId || undefined,
+  zone: v.zoneId || undefined,
+  quantite: v.quantity,
+  entreprise:
+    v.buyerType === "PROFESSIONAL" && v.organizationId
+      ? v.organizationId
+      : undefined,
+});
+
+/** Parcours unique : produit, livraison, offres. `initial` vient de l'adresse. */
 export function Comparator({
-  initialSearch = "",
-  country = "ML",
-  demo = false,
-  ordersOpen = false,
+  initial,
+  country,
+  ordersOpen,
+  onCompared,
 }: {
-  initialSearch?: string;
-  country?: CountryCode;
-  demo?: boolean;
-  ordersOpen?: boolean;
+  initial: ComparisonCriteria;
+  country: CountryCode;
+  ordersOpen: boolean;
+  /** Critères comparés, à refléter dans l'adresse. */
+  onCompared: (criteria: ComparisonCriteria) => void;
 }) {
-  // Critères des offres affichées : le formulaire peut changer ensuite.
-  const [compared, setCompared] = useState<FormValues | null>(null);
-  const [catalogSearching, setCatalogSearching] = useState(false);
-  const [organizations, setOrganizations] = useState<
-    { id: string; name: string }[]
-  >([]);
-  const [products, setProducts] = useState<Product[]>([]),
-    [cities, setCities] = useState<City[]>([]),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [offers, setOffers] = useState<PublicComparisonOffer[] | null>(null),
-    [search, setSearch] = useState(initialSearch),
-    [configured, setConfigured] = useState(true);
+  const [variant, setVariant] = useState<SelectedVariant | null>(null);
+  const [cities, setCities] = useState<City[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [locationError, setLocationError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [configured, setConfigured] = useState({
+    catalog: true,
+    locations: true,
+  });
+  const [publicOnly, setPublicOnly] = useState(false);
+  const [error, setError] = useState("");
+  // Les offres gardent leurs critères : le formulaire peut changer ensuite.
+  const [result, setResult] = useState<{
+    values: FormValues;
+    summary: string;
+    offers: PublicComparisonOffer[];
+  } | null>(null);
+  const running = useRef<AbortController | null>(null);
   const {
     register,
     handleSubmit,
     control,
     setValue,
+    getValues,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      quantity: 1,
+      quantity: initial.quantite ?? 1,
       cityId: "",
       zoneId: "",
       variantId: "",
-      buyerType: "PUBLIC",
+      buyerType: initial.entreprise ? "PROFESSIONAL" : "PUBLIC",
       organizationId: "",
     },
   });
+  // Listes contrôlées : la valeur peut être fixée avant l’affichage des options.
   const cityId = useWatch({ control, name: "cityId" });
-  const selectedZones = cities.find((city) => city.id === cityId)?.zones ?? [];
-  // Une ville avec une seule zone (zone par défaut « Toute la ville ») la présélectionne.
-  const onlyZoneId = selectedZones.length === 1 ? selectedZones[0].id : "";
-  useEffect(() => {
-    if (onlyZoneId) setValue("zoneId", onlyZoneId);
-  }, [onlyZoneId, setValue]);
+  const zoneId = useWatch({ control, name: "zoneId" });
+  const organizationId = useWatch({ control, name: "organizationId" });
   const buyerType = useWatch({ control, name: "buyerType" });
+  const zones = cities.find((city) => city.id === cityId)?.zones ?? [];
+
+  /** Un critère a changé : les offres affichées ne valent plus. */
+  const invalidate = useCallback(() => {
+    running.current?.abort();
+    setResult(null);
+    setError("");
+  }, []);
+  const select = useCallback(
+    (next: SelectedVariant | null) => {
+      invalidate();
+      setVariant(next);
+      setValue("variantId", next?.id ?? "");
+    },
+    [invalidate, setValue],
+  );
+  const catalogConfigured = useCallback(
+    (catalog: boolean) => setConfigured((c) => ({ ...c, catalog })),
+    [],
+  );
+  const chooseCity = useCallback(
+    (city: City | undefined, zone?: string) => {
+      setValue("cityId", city?.id ?? "");
+      // Une ville avec une seule zone (« Toute la ville ») la présélectionne.
+      const only = city?.zones.length === 1 ? city.zones[0].id : "";
+      setValue("zoneId", city?.zones.some((z) => z.id === zone) ? zone! : only);
+      clearErrors(["cityId", "zoneId"]);
+    },
+    [setValue, clearErrors],
+  );
+
+  const { ville, zone: initialZone, entreprise } = initial;
   useEffect(() => {
     const abort = new AbortController();
     async function load() {
       try {
-        const responses = await Promise.all([
-          fetch(
-            demo
-              ? `/api/public/catalog?demo=true&q=${encodeURIComponent(initialSearch)}`
-              : initialSearch
-                ? `/api/public/catalog?${new URLSearchParams({ q: initialSearch })}`
-                : "/api/public/catalog",
-            { signal: abort.signal },
+        const [locations, account] = await Promise.all([
+          getJson<{ cities: City[]; configured: boolean }>(
+            country === "ML"
+              ? "/api/public/locations"
+              : `/api/public/locations?country=${country}`,
+            abort.signal,
           ),
-          fetch(
-            demo
-              ? `/api/public/locations?demo=true&country=${country}`
-              : country === "ML"
-                ? "/api/public/locations"
-                : `/api/public/locations?country=${country}`,
-            { signal: abort.signal },
-          ),
-          fetch(
-            demo
-              ? "/api/account/organizations?demo=true"
-              : "/api/account/organizations",
-            { signal: abort.signal },
-          ),
+          // Les tarifs publics restent comparables si le compte est injoignable.
+          getJson<{ organizations: Organization[] }>(
+            "/api/account/organizations",
+            abort.signal,
+          ).catch(() => ({ organizations: [] })),
         ]);
-        if (responses.some((r) => !r.ok))
-          throw new Error(
-            "Le catalogue est temporairement indisponible. Réessayez plus tard.",
-          );
-        const [catalog, locations, account] = await Promise.all(
-          responses.map((r) => r.json()),
-        );
-        setOrganizations(account.organizations);
-        setProducts(catalog.products);
+        if (abort.signal.aborted) return;
         setCities(locations.cities);
-        if (country === "ML" && !demo) {
-          const bamako = (locations.cities as City[]).find(
-            (city) => city.name.toLocaleLowerCase("fr") === "bamako",
-          );
-          if (bamako) setValue("cityId", bamako.id);
+        setConfigured((c) => ({ ...c, locations: locations.configured }));
+        setOrganizations(account.organizations);
+        const requested = locations.cities.find((c) => c.id === ville);
+        const bamako =
+          country === "ML"
+            ? locations.cities.find(
+                (c) => c.name.toLocaleLowerCase("fr") === "bamako",
+              )
+            : undefined;
+        chooseCity(requested ?? bamako, initialZone);
+        if (entreprise) {
+          const member = account.organizations.some((o) => o.id === entreprise);
+          setValue("organizationId", member ? entreprise : "");
+          if (!member) setValue("buyerType", "PUBLIC");
+          setPublicOnly(!member);
         }
-        setConfigured(catalog.configured && locations.configured);
       } catch (e) {
-        if (!abort.signal.aborted)
-          setError(e instanceof Error ? e.message : "Chargement impossible");
+        if (!abort.signal.aborted) setLocationError(errorMessage(e));
       } finally {
         if (!abort.signal.aborted) setLoading(false);
       }
     }
     void load();
     return () => abort.abort();
-  }, [initialSearch, country, demo, setValue]);
-  useEffect(() => {
-    if (loading) return;
-    const abort = new AbortController();
-    const timer = setTimeout(async () => {
-      setCatalogSearching(true);
+  }, [country, ville, initialZone, entreprise, attempt, chooseCity, setValue]);
+
+  const compare = useCallback(
+    async (values: FormValues) => {
+      invalidate();
+      const abort = new AbortController();
+      running.current = abort;
       try {
-        const response = await fetch(
-          `/api/public/catalog?${new URLSearchParams({ q: search.trim(), ...(demo ? { demo: "true" } : {}) })}`,
-          { signal: abort.signal },
+        const data = await getJson<{ offers: PublicComparisonOffer[] }>(
+          `/api/public/comparison?${new URLSearchParams({ country, variantId: values.variantId, cityId: values.cityId, zoneId: values.zoneId, buyerType: values.buyerType, quantity: String(values.quantity), ...(values.buyerType === "PROFESSIONAL" ? { organizationId: values.organizationId } : {}) })}`,
+          abort.signal,
         );
-        if (!response.ok)
-          throw new Error("La recherche est temporairement indisponible.");
-        const catalog = await response.json();
-        if (!abort.signal.aborted) setProducts(catalog.products);
-      } catch (error) {
-        if (!abort.signal.aborted) {
-          setProducts([]);
-          setError(
-            error instanceof Error ? error.message : "Recherche impossible",
-          );
-        }
-      } finally {
-        if (!abort.signal.aborted) setCatalogSearching(false);
+        if (abort.signal.aborted) return;
+        const city = cities.find((c) => c.id === values.cityId);
+        setResult({
+          values,
+          offers: data.offers,
+          summary: [
+            `${variant?.name} × ${values.quantity}`,
+            `${city?.name}, ${city?.zones.find((z) => z.id === values.zoneId)?.name}`,
+            values.buyerType === "PUBLIC"
+              ? "tarifs publics"
+              : "tarifs professionnels",
+          ].join(" · "),
+        });
+        onCompared(toCriteria(values));
+        requestAnimationFrame(() => document.getElementById("offres")?.focus());
+      } catch (e) {
+        if (!abort.signal.aborted) setError(errorMessage(e));
       }
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      abort.abort();
-    };
-  }, [search, loading, demo]);
-  async function submit(values: FormValues) {
-    setError("");
-    setOffers(null);
-    try {
-      const response = await fetch(
-        `/api/public/comparison?${new URLSearchParams({ ...(demo ? { demo: "true" } : {}), country, variantId: values.variantId, cityId: values.cityId, zoneId: values.zoneId, buyerType: values.buyerType, quantity: String(values.quantity), ...(values.organizationId ? { organizationId: values.organizationId } : {}) })}`,
-      );
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(data.error ?? "Comparaison indisponible");
-      setCompared(values);
-      setOffers(data.offers);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Comparaison indisponible");
-    }
-  }
+    },
+    [cities, country, invalidate, onCompared, variant],
+  );
+  useEffect(() => () => running.current?.abort(), []);
+
+  // Un lien complet affiche directement ses offres, une seule fois.
+  const replay = useRef(
+    Boolean(initial.variante && initial.ville && initial.zone),
+  );
+  useEffect(() => {
+    if (!replay.current || loading || !variant) return;
+    replay.current = false;
+    const values = getValues();
+    if (
+      values.variantId === initial.variante &&
+      values.cityId === initial.ville &&
+      values.zoneId === initial.zone
+    )
+      void handleSubmit(compare)();
+  }, [loading, variant, initial, getValues, handleSubmit, compare]);
+
+  const accessories = variant?.facets.accessoires;
   return (
-    <div
-      id="comparer"
-      className="scroll-mt-8 min-w-0 rounded-2xl border border-border bg-white p-5 shadow-[0_8px_32px_-20px_#134e4a40] sm:p-8"
-    >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">
-            Trouvez l’offre qui vous convient
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Le prix total, pour votre quantité et votre lieu de livraison.
-          </p>
+    <div className="min-w-0 rounded-2xl border border-border bg-white p-5 shadow-[0_8px_32px_-20px_#134e4a40] sm:p-8">
+      {!(configured.catalog && configured.locations) && (
+        <div className="mb-6 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
+          <strong>Le catalogue se prépare.</strong> Les offres seront
+          disponibles après validation des produits, des fournisseurs et de
+          leurs tarifs actuels.
         </div>
-        <span className="rounded-full bg-teal-50 px-3 py-1.5 text-xs font-semibold text-primary">
-          {buyerType === "PUBLIC" ? "Tarifs publics" : "Tarifs professionnels"}
-        </span>
-      </div>
-      {loading ? (
-        <div role="status" className="animate-pulse space-y-3">
-          <div className="h-12 rounded-xl bg-muted" />
-          <div className="h-12 rounded-xl bg-muted" />
-          <span className="sr-only">Chargement du catalogue</span>
-        </div>
-      ) : (
-        <>
-          {!configured && (
-            <div className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
-              <strong>Le catalogue se prépare.</strong> Les offres seront
-              disponibles après validation des produits, des fournisseurs et de
-              leurs tarifs actuels.
-            </div>
-          )}
-          {configured && !cities.length && (
+      )}
+      <form
+        noValidate
+        onChange={invalidate}
+        onSubmit={(e) => void handleSubmit(compare)(e)}
+        className="space-y-8"
+      >
+        {locationError && (
+          <div
+            role="alert"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+          >
+            {locationError}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setLoading(true);
+                setLocationError("");
+                setAttempt(attempt + 1);
+              }}
+            >
+              Réessayer
+            </Button>
+          </div>
+        )}
+        {!loading &&
+          !locationError &&
+          configured.locations &&
+          !cities.length && (
             <p
               role="status"
               className="mb-5 rounded-xl bg-muted p-4 text-sm text-muted-foreground"
@@ -229,357 +287,215 @@ export function Comparator({
               apparaîtront après validation des zones desservies.
             </p>
           )}
-          <form onSubmit={handleSubmit(submit)} className="space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="buyerType">Vous achetez en tant que</label>
-                <select id="buyerType" {...register("buyerType")}>
-                  <option value="PUBLIC">Particulier — prix publics</option>
-                  <option value="PROFESSIONAL">
-                    Entreprise — tarifs professionnels
-                  </option>
-                </select>
-              </div>
-              {buyerType === "PROFESSIONAL" && (
+        {publicOnly && (
+          <p role="status" className="mb-5 rounded-xl bg-muted p-4 text-sm">
+            Les tarifs professionnels de ce lien ne sont pas accessibles avec
+            votre compte. Les prix publics sont affichés.
+          </p>
+        )}
+        <ProductPicker
+          initial={initial}
+          selected={variant}
+          onSelect={select}
+          onConfigured={catalogConfigured}
+        />
+        {/* La dernière étape n'apparaît qu'une fois la référence choisie. */}
+        {variant && (
+          <>
+            <section
+              aria-labelledby="etape-livraison"
+              aria-busy={loading}
+              className="border-t border-border pt-6"
+            >
+              <StepTitle id="etape-livraison" step={3}>
+                Quantité, accessoires et livraison
+              </StepTitle>
+              <p className="mb-5 rounded-xl bg-muted p-4 text-sm">
+                <strong>Accessoires fournis :</strong>{" "}
+                {accessories
+                  ? `${accessories.join(", ")} d’après la fiche du produit.`
+                  : "non précisés sur la fiche."}{" "}
+                Chaque offre indique ensuite ce que le vendeur inclut dans son
+                prix.
+              </p>
+              <div className="grid gap-4 md:grid-cols-[120px_1fr_1fr]">
                 <div>
-                  <label htmlFor="organization">Entreprise vérifiée</label>
-                  <select id="organization" {...register("organizationId")}>
-                    <option value="">Sélectionnez votre entreprise</option>
-                    {organizations.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
+                  <label htmlFor="quantity">Quantité</label>
+                  <input
+                    id="quantity"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={100000}
+                    aria-invalid={Boolean(errors.quantity)}
+                    {...register("quantity", {
+                      valueAsNumber: true,
+                    })}
+                  />
+                  <FieldError message={errors.quantity?.message} />
+                </div>
+                <div>
+                  <label htmlFor="city">Ville de livraison</label>
+                  <select
+                    id="city"
+                    value={cityId}
+                    disabled={!cities.length}
+                    aria-invalid={Boolean(errors.cityId)}
+                    {...register("cityId", {
+                      onChange: (e) => {
+                        chooseCity(cities.find((c) => c.id === e.target.value));
+                      },
+                    })}
+                  >
+                    <option value="">
+                      {loading
+                        ? "Chargement…"
+                        : cities.length
+                          ? "Choisir une ville"
+                          : "Aucune ville disponible"}
+                    </option>
+                    {cities.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
                       </option>
                     ))}
                   </select>
-                  {!organizations.length && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      <a href="/connexion" className="text-primary underline">
-                        Connectez-vous
-                      </a>{" "}
-                      avec un compte entreprise vérifié.
-                    </p>
-                  )}
+                  <FieldError message={errors.cityId?.message} />
                 </div>
-              )}
-            </div>
-            <div>
-              <label htmlFor="search">Rechercher un produit</label>
-              <div className="relative">
-                <Search
-                  className="absolute left-3 top-3.5 text-muted-foreground"
-                  size={18}
-                />
-                <input
-                  id="search"
-                  className="pl-10"
-                  placeholder="Ordinateur, tablette, marque…"
-                  value={search}
-                  maxLength={120}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setValue("variantId", "");
-                    setOffers(null);
-                    setError("");
-                    setCatalogSearching(true);
-                  }}
-                />
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Recherchez plusieurs mots, par exemple « ordinateur HP ».
-                Choisissez ensuite une référence parmi les résultats.
-              </p>
-            </div>
-            <div
-              role="status"
-              aria-live="polite"
-              className="text-sm text-muted-foreground"
-            >
-              {catalogSearching
-                ? "Recherche en cours…"
-                : `${products.length}${products.length === 50 ? "+" : ""} référence${products.length > 1 ? "s" : ""} trouvée${products.length > 1 ? "s" : ""}`}
-              {!catalogSearching &&
-                !products.length &&
-                search.trim() &&
-                " — essayez une marque ou un autre mot. Certains produits ne sont pas encore publiés."}
-            </div>
-            {!catalogSearching && search.trim() && products.length > 0 && (
-              <div
-                className="grid gap-2 sm:grid-cols-2"
-                aria-label="Résultats de recherche"
-              >
-                {products.slice(0, 6).flatMap((product) =>
-                  product.variants.map((variant) => (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      className="rounded-xl border border-border p-3 text-left text-sm hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
-                      onClick={() => {
-                        setValue("variantId", variant.id, {
-                          shouldValidate: true,
-                        });
-                        setOffers(null);
-                        document.getElementById("variant")?.focus();
-                      }}
-                    >
-                      <span className="line-clamp-2 font-medium">
-                        {product.name}
-                      </span>
-                      <span className="mt-2 block text-xs text-primary">
-                        Choisir · {variant.unit} × {variant.packSize}
-                      </span>
-                    </button>
-                  )),
-                )}
-              </div>
-            )}
-            <div>
-              <label htmlFor="variant">Produit et conditionnement</label>
-              <select
-                id="variant"
-                {...register("variantId")}
-                disabled={catalogSearching}
-                aria-busy={catalogSearching}
-                aria-invalid={Boolean(errors.variantId)}
-              >
-                <option value="">
-                  {catalogSearching
-                    ? "Recherche en cours…"
-                    : products.length
-                      ? "Sélectionnez un produit"
-                      : search.trim()
-                        ? "Aucun produit ne correspond à votre recherche"
-                        : "Aucun produit validé pour le moment"}
-                </option>
-                {products.flatMap((p) =>
-                  p.variants.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {p.name} · {v.label} · {v.unit} × {v.packSize}
+                <div>
+                  <label htmlFor="zone">Zone de livraison</label>
+                  <select
+                    id="zone"
+                    value={zoneId}
+                    disabled={!zones.length}
+                    aria-invalid={Boolean(errors.zoneId)}
+                    {...register("zoneId")}
+                  >
+                    <option value="">
+                      {cityId && !zones.length
+                        ? "Aucune zone desservie"
+                        : "Choisir une zone"}
                     </option>
-                  )),
-                )}
-              </select>
-              {errors.variantId && (
-                <p role="alert" className="mt-1 text-xs text-red-700">
-                  {errors.variantId.message}
-                </p>
-              )}
-            </div>
-            <div className="grid gap-4 md:grid-cols-[1fr_1fr_120px]">
-              <div>
-                <label htmlFor="city">Ville de livraison</label>
-                <select
-                  id="city"
-                  disabled={!cities.length}
-                  {...register("cityId", {
-                    onChange: () => setValue("zoneId", ""),
-                  })}
-                >
-                  <option value="">
-                    {cities.length
-                      ? "Choisir une ville"
-                      : "Aucune ville configurée"}
-                  </option>
-                  {cities.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.cityId && (
-                  <p role="alert" className="mt-1 text-xs text-red-700">
-                    {errors.cityId.message}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label htmlFor="zone">Zone de livraison</label>
-                <select
-                  id="zone"
-                  disabled={!cityId || !selectedZones.length}
-                  {...register("zoneId")}
-                >
-                  <option value="">
-                    {cityId && !selectedZones.length
-                      ? "Aucune zone configurée pour cette ville"
-                      : "Choisir une zone"}
-                  </option>
-                  {cities
-                    .find((c) => c.id === cityId)
-                    ?.zones.map((z) => (
+                    {zones.map((z) => (
                       <option key={z.id} value={z.id}>
                         {z.name}
                       </option>
                     ))}
-                </select>
-                {cityId && !selectedZones.length && (
-                  <p
-                    role="status"
-                    className="mt-2 text-xs text-muted-foreground"
+                  </select>
+                  {cityId && !zones.length && (
+                    <p
+                      role="status"
+                      className="mt-2 text-xs text-muted-foreground"
+                    >
+                      Les zones desservies dans cette ville restent à confirmer.
+                    </p>
+                  )}
+                  <FieldError message={errors.zoneId?.message} />
+                </div>
+              </div>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label htmlFor="buyerType">Tarifs</label>
+                  <select
+                    id="buyerType"
+                    value={buyerType}
+                    {...register("buyerType", {
+                      onChange: () => {
+                        setPublicOnly(false);
+                        if (organizations.length === 1)
+                          setValue("organizationId", organizations[0].id);
+                      },
+                    })}
                   >
-                    Les zones desservies dans cette ville restent à confirmer.
-                    La recherche de produits est disponible.
-                  </p>
-                )}
-                {errors.zoneId && (
-                  <p role="alert" className="mt-1 text-xs text-red-700">
-                    {errors.zoneId.message}
-                  </p>
-                )}
+                    <option value="PUBLIC">Prix publics</option>
+                    <option value="PROFESSIONAL">
+                      Tarifs professionnels (entreprise vérifiée)
+                    </option>
+                  </select>
+                </div>
+                {buyerType === "PROFESSIONAL" &&
+                  (organizations.length ? (
+                    <div>
+                      <label htmlFor="organization">Entreprise vérifiée</label>
+                      <select
+                        id="organization"
+                        value={organizationId}
+                        aria-invalid={Boolean(errors.organizationId)}
+                        {...register("organizationId")}
+                      >
+                        <option value="">Sélectionnez votre entreprise</option>
+                        {organizations.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}
+                          </option>
+                        ))}
+                      </select>
+                      <FieldError message={errors.organizationId?.message} />
+                    </div>
+                  ) : (
+                    !loading && (
+                      <p className="self-end text-sm text-muted-foreground">
+                        <Link
+                          href={`/connexion?${new URLSearchParams({ suite: comparisonHref({ variante: variant?.id }) })}`}
+                          className="text-primary underline"
+                        >
+                          Connectez-vous
+                        </Link>{" "}
+                        avec un compte rattaché à une entreprise vérifiée.
+                      </p>
+                    )
+                  ))}
               </div>
-              <div>
-                <label htmlFor="quantity">Quantité</label>
-                <input
-                  id="quantity"
-                  type="number"
-                  min={1}
-                  max={100000}
-                  {...register("quantity", { valueAsNumber: true })}
-                />
-                {errors.quantity && (
-                  <p role="alert" className="mt-1 text-xs text-red-700">
-                    Quantité entre 1 et 100 000
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-col justify-between gap-4 border-t border-border pt-5 sm:flex-row sm:items-center">
-              <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                Vous achetez pour une entreprise ? Les tarifs professionnels
-                nécessitent un compte entreprise vérifié.
-              </p>
-              <Button
-                type="submit"
-                size="lg"
-                disabled={
-                  isSubmitting ||
-                  catalogSearching ||
-                  !products.length ||
-                  !cities.length ||
-                  (Boolean(cityId) && !selectedZones.length) ||
-                  (buyerType === "PROFESSIONAL" && !organizations.length)
-                }
-              >
-                {isSubmitting ? (
-                  <LoaderCircle size={17} className="animate-spin" />
-                ) : (
-                  <Search size={17} />
-                )}
-                Comparer les offres <ArrowRight size={17} />
-              </Button>
-            </div>
-          </form>
-        </>
-      )}
+            </section>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full sm:w-auto"
+              disabled={
+                isSubmitting ||
+                loading ||
+                !configured.catalog ||
+                !cities.length ||
+                (Boolean(cityId) && !zones.length) ||
+                (buyerType === "PROFESSIONAL" && !organizations.length)
+              }
+            >
+              {isSubmitting && (
+                <LoaderCircle size={17} aria-hidden className="animate-spin" />
+              )}
+              Comparer les offres <ArrowRight size={17} aria-hidden />
+            </Button>
+          </>
+        )}
+      </form>
       {error && (
         <p
           role="alert"
-          className="mt-5 flex items-center gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+          className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800"
         >
-          <AlertCircle size={17} />
           {error}
         </p>
       )}
-      {offers !== null && (
-        <div aria-live="polite" className="mt-7 border-t border-border pt-6">
-          {offers.length > 0 && (
-            <div
-              className="comparison-metrics"
-              aria-label="Indicateurs de comparaison"
-            >
-              {[
-                ["Offres comparées", String(offers.length)],
-                [
-                  "Total livré le plus bas",
-                  formatXof(
-                    String(Math.min(...offers.map((o) => Number(o.total)))),
-                  ),
-                ],
-                [
-                  "Écart entre les offres",
-                  formatXof(
-                    String(
-                      Math.max(...offers.map((o) => Number(o.total))) -
-                        Math.min(...offers.map((o) => Number(o.total))),
-                    ),
-                  ),
-                ],
-                [
-                  "Délai maximum le plus court",
-                  `${Math.min(...offers.map((o) => o.deliveryMaxDays))} jours`,
-                ],
-              ].map(([label, value]) => (
-                <div className="metric-card" key={label}>
-                  <p>{label}</p>
-                  <strong>{value}</strong>
-                </div>
-              ))}
-            </div>
-          )}
-          <h3 className="mb-4 font-bold">
-            {offers.length} offre{offers.length > 1 ? "s" : ""} éligible
-            {offers.length > 1 ? "s" : ""}
-          </h3>
-          {!offers.length ? (
-            <div className="rounded-xl bg-muted p-6 text-center">
-              <PackageSearch className="mx-auto mb-3 text-primary" />
-              <p>Aucune offre disponible pour ces critères.</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Essayez une autre quantité ou une autre zone.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {offers.map((o) => (
-                <article
-                  key={o.token}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border p-5"
-                >
-                  <div>
-                    <h4 className="font-semibold">
-                      {o.label}{" "}
-                      {o.lowestPrice && (
-                        <span className="ml-2 rounded-full bg-teal-50 px-2 py-1 text-xs text-primary">
-                          Prix le plus bas
-                        </span>
-                      )}
-                    </h4>
-                    <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Truck size={14} />
-                      {o.deliveryMinDays} à {o.deliveryMaxDays} jours
-                      {o.fastestDelivery ? " · Livraison la plus rapide" : ""}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xl font-bold text-primary">
-                      {formatXof(o.total)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      TTC · {o.quantity} unité(s) · livraison incluse
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Taxes : {formatXof(o.totalTax)} · Livraison HT :{" "}
-                      {formatXof(o.deliveryNet)}
-                    </p>
-                    {ordersOpen && compared?.buyerType === "PUBLIC" && (
-                      <Link
-                        className="cta mt-3"
-                        aria-label={`Réserver l’o${o.label.slice(1)}`}
-                        href={`/commander?${new URLSearchParams({ offre: o.token, variante: compared.variantId, ville: compared.cityId, zone: compared.zoneId, quantite: String(o.quantity) })}`}
-                      >
-                        Réserver <ArrowRight size={16} />
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-          <p className="mt-4 flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin size={12} /> Offres classées par total TTC croissant,
-            livraison comprise. Disponibilité à revérifier à la commande.
-          </p>
-        </div>
+      {result && (
+        <OfferResults
+          offers={result.offers}
+          summary={result.summary}
+          orderHref={
+            ordersOpen && result.values.buyerType === "PUBLIC"
+              ? (o) =>
+                  `/commander?${new URLSearchParams({ offre: o.token, variante: result.values.variantId, ville: result.values.cityId, zone: result.values.zoneId, quantite: String(o.quantity) })}`
+              : undefined
+          }
+        />
       )}
     </div>
   );
+}
+
+function FieldError({ message }: { message?: string }) {
+  return message ? (
+    <p role="alert" className="mt-1 text-xs text-red-700">
+      {message}
+    </p>
+  ) : null;
 }

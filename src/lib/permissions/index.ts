@@ -30,10 +30,7 @@ export async function requirePlatformPermission(permission: string) {
   if (!role) throw new AccessError(403, "Accès refusé");
   return userId;
 }
-export async function requireProfessionalBuyer(
-  organizationId?: string,
-  demo = false,
-) {
+export async function requireProfessionalBuyer(organizationId?: string) {
   const userId = await currentUserId();
   if (!userId)
     throw new AccessError(
@@ -49,9 +46,7 @@ export async function requireProfessionalBuyer(
       active: true,
       organization: {
         deletedAt: null,
-        ...(demo
-          ? { legalName: { startsWith: "DÉMO" } }
-          : { NOT: { legalName: { startsWith: "DÉMO" } } }),
+        NOT: { legalName: { startsWith: "DÉMO" } },
         buyer: { professionalVerifiedAt: { not: null } },
       },
       roles: {

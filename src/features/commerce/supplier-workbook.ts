@@ -17,6 +17,7 @@ const productHeaders = {
   tierQuantity: "Prix dégressif : à partir de (quantité)",
   tierNet: "Prix dégressif : prix HT unitaire",
   until: "Prix valables jusqu’au",
+  accessories: "Accessoires inclus dans le prix",
   variant: "Référence Atoutprix (réservé)",
 };
 const deliveryHeaders = {
@@ -37,6 +38,7 @@ function table<K extends string>(
   rows: SheetCell[][],
   headers: Record<K, string>,
   sheet: string,
+  optional: NoInfer<K>[] = [],
 ) {
   const keys = Object.keys(headers) as K[];
   const top = rows.findIndex((row) =>
@@ -45,7 +47,7 @@ function table<K extends string>(
   const at = keys.map((key) =>
     top < 0 ? -1 : rows[top].findIndex((cell) => text(cell) === headers[key]),
   );
-  const missing = keys.filter((_, i) => at[i] < 0);
+  const missing = keys.filter((key, i) => at[i] < 0 && !optional.includes(key));
   if (missing.length)
     throw Error(
       `Onglet « ${sheet} » : colonnes introuvables (${missing.map((k) => headers[k]).join(", ")}). Repartez du modèle.`,
@@ -74,9 +76,13 @@ export function supplierOfferRows(
     if (empty.length)
       problems.push(`${sheet}, ligne ${line} : ${empty.join(", ")} à remplir.`);
   };
-  const products = table(productRows, productHeaders, PRODUCT_SHEET).filter(
-    (p) => p.sku !== "EXEMPLE" && (p.sku || p.name || p.net || p.stock),
-  );
+  const products = table(
+    productRows,
+    productHeaders,
+    PRODUCT_SHEET,
+    // Absente des modèles déjà envoyés.
+    ["accessories"],
+  ).filter((p) => p.sku !== "EXEMPLE" && (p.sku || p.name || p.net || p.stock));
   const cities = table(deliveryRows, deliveryHeaders, DELIVERY_SHEET).filter(
     (d) => {
       if (d.city === "EXEMPLE" || /^non$/i.test(d.served)) return false;
@@ -130,6 +136,7 @@ export function supplierOfferRows(
           delai_max: d.max,
           valide_jusqu_au: p.until,
           actif: "",
+          accessoires: p.accessories,
         };
         return OFFER_COLUMNS.map((c) => row[c.key]);
       }),

@@ -2,24 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb, databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
+import { parseCriteria } from "@/features/comparison/criteria";
 import { catalogSearch } from "@/features/catalog/search";
+import { sheetSelect, toItems } from "@/server/services/public-catalog";
 import { limitVisitor } from "@/lib/visitor-limit";
 export async function GET(request: NextRequest) {
   try {
-    const demo =
-      z
-        .enum(["true", "false"])
-        .optional()
-        .parse(request.nextUrl.searchParams.get("demo") ?? undefined) ===
-      "true";
     const q = z
       .string()
       .trim()
       .max(120)
       .parse(request.nextUrl.searchParams.get("q") ?? "");
+    // Produit déjà choisi (lien de comparaison) : lecture directe, hors recherche.
+    const { produit, variante } = parseCriteria(request.nextUrl.searchParams);
     if (!databaseConfigured())
       return NextResponse.json(
-        { products: [], configured: false },
+        { items: [], truncated: false, configured: false },
         { headers: privateHeaders },
       );
     if (!(await limitVisitor("public:catalog", request.headers, 120)))
@@ -29,31 +27,25 @@ export async function GET(request: NextRequest) {
       );
     const products = await getDb().product.findMany({
       where: {
-        ...(demo
-          ? {
-              name: { startsWith: "DÉMO" },
-              slug: { startsWith: "atp-seed-ml-" },
-            }
-          : { active: true, NOT: { name: { startsWith: "DÉMO" } } }),
+        active: true,
+        NOT: { name: { startsWith: "DÉMO" } },
         deletedAt: null,
-        variants: { some: demo ? {} : { active: true } },
+        ...(produit ? { slug: produit } : {}),
+        variants: {
+          some: { active: true, ...(variante ? { id: variante } : {}) },
+        },
         ...catalogSearch(q),
       },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        category: { select: { name: true } },
-        variants: {
-          where: demo ? {} : { active: true },
-          select: { id: true, label: true, unit: true, packSize: true },
-        },
-      },
+      select: sheetSelect,
       orderBy: [{ name: "asc" }, { id: "asc" }],
       take: 50,
     });
     return NextResponse.json(
-      { products, demo, configured: true },
+      {
+        items: products.flatMap(toItems),
+        truncated: products.length === 50,
+        configured: true,
+      },
       { headers: privateHeaders },
     );
   } catch (error) {

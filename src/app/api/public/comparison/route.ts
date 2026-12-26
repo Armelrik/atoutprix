@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
       );
     const offers = await getComparison(query);
     return NextResponse.json(
-      { demo: query.demo, currency: "XOF", quantity: query.quantity, offers },
+      { currency: "XOF", quantity: query.quantity, offers },
       { headers: privateHeaders },
     );
   } catch (error) {

@@ -4,7 +4,9 @@ Toutes les réponses JSON d’erreur masquent les détails Prisma et les donnée
 
 | Méthode et chemin | Autorisation | Réponse |
 |---|---|---|
-| GET `/api/public/catalog?q=` | publique | 50 premiers produits actifs au maximum, variantes actives et catégories ; champs limités |
+| GET `/api/public/catalog?q=` (ou `produit=`, `variante=`) | publique | Variantes actives des 50 premiers produits publiés, avec les caractéristiques lues dans la fiche |
+| GET `/api/public/guide` | publique | Première étape de la recherche : familles qui ont des produits publiés |
+| GET `/api/public/guide?famille=` | publique | Deuxième étape : références de la famille et leurs caractéristiques, 300 produits au maximum |
 | GET `/api/public/locations` | publique | villes actives du Mali et zones actives, maximum 200 villes |
 | GET `/api/public/comparison` | publique ou membre entreprise vérifié | offres anonymisées éligibles classées par coût total |
 | GET `/api/account/organizations` | session pour obtenir des résultats | organisations propres à l’utilisateur ayant droit aux tarifs professionnels ; liste vide sans session |

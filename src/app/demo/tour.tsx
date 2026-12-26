@@ -16,6 +16,12 @@ import {
   zones,
   type Profile,
 } from "./data";
+import {
+  configure,
+  emptyConfiguration,
+  optionsFor,
+  type Configuration,
+} from "./options";
 const missions = [
   "Achetez 100 sacs de ciment pour votre chantier à Bamako et comparez les coûts livrés.",
   "Trouvez le meilleur prix pour un sac de riz livré à domicile.",
@@ -105,12 +111,6 @@ export function Tour({
                 );
               })}
             </div>
-            <Link
-              href="/demo/instat"
-              className="mt-10 inline-block text-sm underline"
-            >
-              Consulter la démo historique INSTAT · Bulletin 2021
-            </Link>
           </>
         )}
       </div>
@@ -128,12 +128,19 @@ function Workspace({
     pro = profile === "Entreprise";
   const [step, setStep] = useState(0),
     [guided, guide] = useState(true);
-  const [id, select] = useState(scenario?.produit ?? (pro || seller ? 0 : 50)),
+  const [id, setProduct] = useState(
+      scenario?.produit ?? (pro || seller ? 0 : 50),
+    ),
     [query, search] = useState("");
   const [qty, quantity] = useState(
       scenario?.quantite ?? (pro || seller ? 100 : 1),
     ),
     [zone, locate] = useState(scenario?.zone ?? 0);
+  const [config, setConfig] = useState<Configuration>(emptyConfiguration);
+  function select(next: number) {
+    setProduct(next);
+    setConfig(emptyConfiguration);
+  }
   const [prices, update] = useState<Record<number, number>>({});
   const [saved, save] = useState<string[]>([]);
   const focus = useRef<HTMLHeadingElement>(null);
@@ -143,7 +150,9 @@ function Workspace({
   }
   const product = products[id],
     price = prices[id] ?? product.base;
-  const offers = compare(id, qty, zone, pro),
+  const options = optionsFor(id);
+  const chosen = configure(id, config);
+  const offers = compare(id, qty, zone, pro, chosen.supplement, chosen.wanted),
     best = offers[0],
     saving = offers[offers.length - 1].total - best.total;
   const valid =
@@ -188,8 +197,8 @@ function Workspace({
             " · " +
             zones[scenario.zone]
           : missions[pro ? 0 : 1],
-        "Cherchez un article, puis choisissez sa référence.",
-        "Réglez la quantité et choisissez votre destination au Mali.",
+        "Choisissez un article, puis ses caractéristiques. Essayez « ordinateur ».",
+        "Réglez la quantité, les accessoires voulus et votre destination au Mali.",
         "Les offres sont triées par total TTC livré. Regardez les frais de transport.",
         "Comparez la meilleure offre à la plus chère, à quantité égale.",
         "Retrouvez votre simulation ici ou demandez un compte.",
@@ -380,10 +389,52 @@ function Workspace({
               ) : (
                 <p role="status">Aucune référence. Essayez « ciment ».</p>
               )}
+              {!seller &&
+                list.length > 0 &&
+                options.characteristics.map(({ label, choices }, i) => (
+                  <fieldset key={id + label}>
+                    <legend className="mb-2 text-sm font-semibold">
+                      {label}
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {choices.map((choice, rank) => {
+                        const active = (config.picks[i] ?? 0) === rank;
+                        return (
+                          <button
+                            key={choice.label}
+                            type="button"
+                            aria-pressed={active}
+                            className={
+                              "min-h-11 rounded-full border px-4 text-sm " +
+                              (active
+                                ? "border-primary bg-primary text-white"
+                                : "border-border hover:border-primary")
+                            }
+                            onClick={() =>
+                              setConfig({
+                                ...config,
+                                picks: options.characteristics.map((_, k) =>
+                                  k === i ? rank : (config.picks[k] ?? 0),
+                                ),
+                              })
+                            }
+                          >
+                            {choice.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ))}
             </>
           )}
           {step >= 2 && step <= 4 && (
-            <p className="font-semibold">{product.name}</p>
+            <div>
+              <p className="font-semibold">{product.name}</p>
+              {!seller && chosen.summary && (
+                <p className="text-sm">{chosen.summary}</p>
+              )}
+            </div>
           )}
           {step === 2 &&
             (seller ? (
@@ -424,6 +475,41 @@ function Workspace({
                 </label>
               </div>
             ))}
+          {step === 2 && !seller && options.accessories.length > 0 && (
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">
+                Accessoires à inclure
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {options.accessories.map(({ label }) => {
+                  const active = config.accessories.includes(label);
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={active}
+                      className={
+                        "min-h-11 rounded-full border px-4 text-sm " +
+                        (active
+                          ? "border-primary bg-primary text-white"
+                          : "border-border hover:border-primary")
+                      }
+                      onClick={() =>
+                        setConfig({
+                          ...config,
+                          accessories: active
+                            ? config.accessories.filter((a) => a !== label)
+                            : [...config.accessories, label],
+                        })
+                      }
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
           {step === 2 && (
             <>
               <details className="rounded-xl bg-muted p-4">
@@ -489,6 +575,20 @@ function Workspace({
                   {o.discount ? "(remise de " + o.discount + " % incluse)" : ""}{" "}
                   + {money(o.delivery)} de livraison
                 </p>
+                {o.accessories.length > 0 && (
+                  <p className="mt-1 text-sm">
+                    {o.accessories
+                      .map((a) =>
+                        a.offered
+                          ? a.label + " : offert"
+                          : a.label +
+                            " : " +
+                            money(a.price) +
+                            " compris dans le prix unitaire",
+                      )
+                      .join(" · ")}
+                  </p>
+                )}
               </div>
             ))}
           {!seller && step === 4 && (
@@ -525,9 +625,16 @@ function Workspace({
                 Les modifications disparaissent à la fermeture ou au redémarrage
                 de la démo.
               </p>
-              <Link className="cta" href={"/demande?profil=" + profile}>
-                Demander mon compte
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link className="cta" href={"/demande?profil=" + profile}>
+                  Demander mon compte
+                </Link>
+                {!seller && (
+                  <Link className="cta secondary" href="/comparaison">
+                    Comparer les offres réelles
+                  </Link>
+                )}
+              </div>
             </>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
@@ -553,6 +660,9 @@ function Workspace({
                 if (step === 4)
                   save([
                     product.name +
+                      (!seller && chosen.summary
+                        ? " (" + chosen.summary + ")"
+                        : "") +
                       " × " +
                       qty +
                       " · " +

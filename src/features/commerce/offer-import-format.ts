@@ -1,3 +1,5 @@
+import { accessoryNames } from "./accessories";
+
 // Format du CSV d'offres, sans dépendance serveur (utilisable côté client).
 export const MAX_OFFER_ROWS = 2000;
 export const OFFER_IMPORT_VERSION = "offers-csv-v1";
@@ -19,6 +21,11 @@ export const OFFER_COLUMNS = [
   { key: "delai_max", required: true, label: "Délai max. (jours)" },
   { key: "valide_jusqu_au", required: false, label: "Fin de validité" },
   { key: "actif", required: false, label: "Actif (oui/non)" },
+  {
+    key: "accessoires",
+    required: false,
+    label: `Accessoires inclus dans le prix : ${accessoryNames.join(", ")}, ou « aucun » ; vide : inchangé`,
+  },
 ] as const;
 /** Modèle CSV téléchargeable depuis l'administration. */
 export const OFFER_CSV_TEMPLATE =
@@ -41,5 +48,6 @@ export const OFFER_CSV_TEMPLATE =
     "3",
     "",
     "oui",
+    "Sacoche, Souris",
   ].join(";") +
   "\n";

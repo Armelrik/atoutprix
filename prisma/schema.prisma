@@ -387,6 +387,8 @@ model SupplierOffer {
   organizationId String                 @db.Uuid
   variantId      String                 @db.Uuid
   supplierSku    String
+  /// Inclus dans le prix ; vide : non précisé.
+  accessories    String[]               @default([])
   active         Boolean                @default(false)
   deletedAt      DateTime?              @db.Timestamptz(3)
   organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -661,6 +663,7 @@ model PurchaseOrderLine {
   offerId            String            @db.Uuid
   productName        String
   variantLabel       String
+  accessories        String[]          @default([])
   unit               String
   packSize           Int
   quantity           Int

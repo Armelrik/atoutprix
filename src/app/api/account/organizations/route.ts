@@ -1,16 +1,9 @@
-import { z } from "zod";
 import { NextResponse } from "next/server";
 import { currentUserId } from "@/lib/permissions";
 import { getDb } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const demo =
-      z
-        .enum(["true", "false"])
-        .optional()
-        .parse(new URL(request.url).searchParams.get("demo") ?? undefined) ===
-      "true";
     const userId = await currentUserId();
     if (!userId)
       return NextResponse.json(
@@ -23,9 +16,7 @@ export async function GET(request: Request) {
         active: true,
         organization: {
           deletedAt: null,
-          ...(demo
-            ? { legalName: { startsWith: "DÉMO" } }
-            : { NOT: { legalName: { startsWith: "DÉMO" } } }),
+          NOT: { legalName: { startsWith: "DÉMO" } },
           buyer: { professionalVerifiedAt: { not: null } },
         },
         roles: {

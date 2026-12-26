@@ -1,12 +1,19 @@
 "use client";
+import Form from "next/form";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Check, Play } from "lucide-react";
+import { ArrowUpRight, Check, Play, Search } from "lucide-react";
 import { select, useSelection } from "./selection";
 import { identities, roles, views, type View } from "./views";
 
 /** Vitrine : une seule bascule de profil pilote la navigation, le héros, le mur et l'appel final. */
-export function Showcase({ children }: { children: ReactNode }) {
+export function Showcase({
+  families,
+  children,
+}: {
+  families: ReactNode;
+  children: ReactNode;
+}) {
   const { identity, role } = useSelection();
   const view = views[identity][role];
   const key = identity + role;
@@ -46,8 +53,33 @@ export function Showcase({ children }: { children: ReactNode }) {
             <p className="mt-7 max-w-xl text-lg leading-8 text-teal-50/85">
               {view.lead}
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href={account} className="stage-button bright">
+            {role === "Client" && (
+              <Form action="/comparaison" className="stage-search mt-9">
+                <label htmlFor="recherche-accueil" className="sr-only">
+                  Produit à comparer
+                </label>
+                <input
+                  id="recherche-accueil"
+                  name="q"
+                  type="search"
+                  maxLength={120}
+                  autoComplete="off"
+                  placeholder="Votre produit"
+                />
+                <button className="stage-button bright">
+                  <Search size={18} aria-hidden />
+                  Comparer
+                </button>
+              </Form>
+            )}
+            {role === "Client" && families}
+            <div
+              className={`flex flex-wrap gap-3 ${role === "Client" ? "mt-4" : "mt-9"}`}
+            >
+              <Link
+                href={account}
+                className={`stage-button ${role === "Client" ? "" : "bright"}`}
+              >
                 Créer un compte
               </Link>
               <Link href={demo} className="stage-button">

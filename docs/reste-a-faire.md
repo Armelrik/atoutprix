@@ -21,11 +21,11 @@ Point de reprise unique. Remplace la numérotation de `archive/roadmap.md` (anci
 | --- | --- | --- |
 | Socle (Next 16, Prisma 7, Neon, Auth.js e-mail Brevo, RBAC, S3 privé, CI GitHub, Vercel) | Livré | Oui |
 | Catalogue : import CSV, mapping, CREATE/MATCH/SKIP, publication atomique, `/catalogue`, `/admin/catalogue` | Livré | Oui (43 produits, lot informatique Bamako) |
-| Comparateur (TTC Decimal, paliers, zones, public/pro, anonymisation) | Livré | Oui, mais **aucune offre réelle active**. Jeu de démo `ATP-SEED-ML-V2` chargé (5 fournisseurs, 12 produits, 48 offres inactives), visible dans `/demo` après fusion de la PR #2 |
+| Comparateur (TTC Decimal, paliers, zones, public/pro, anonymisation) | Livré | Oui, mais **aucune offre réelle active**. Jeu de démo `ATP-SEED-ML-V2` chargé (5 fournisseurs, 12 produits, 48 offres inactives), plus affiché depuis le retrait de `/demo/instat`. Parcours unique `/comparaison`, partageable par lien |
 | Administration offres/prix/stock (`/admin/offres`) | Livré, côté plateforme uniquement | Oui |
 | Prix de référence INSTAT 2021 (15 villes, non validés) | Chargés, tag `ATP-REF-INSTAT-2021-V1` (`reference-prices.md`) | Oui (18 nov.), visibles seulement dans l'espace devis, donc pas avant `QUOTES_ENABLED` |
 | Villes : 15 villes XLS du Mali | Livré | Oui : zone « Toute la ville » active pour chacune (16 nov.), **sans règle de livraison fournisseur** |
-| Commandes : service, écrans client et administration | Livré, désactivé | Migration `order_fulfilment` **à appliquer** (`docs/orders.md`) |
+| Commandes : service, écrans client et administration | Livré, désactivé | Migration `order_fulfilment` appliquée le 26/12/2026 ; reste à définir `ORDERS_ENABLED` (`docs/orders.md`) |
 | Espace fournisseur : offres, import, commandes, équipe | Livré, désactivé | `SUPPLIER_PORTAL_ENABLED` à définir (`docs/supplier-portal.md`) |
 | Procurement phase 1 (entreprises, membres, invitations, départements, politiques, approbations) | Livré | Oui (`PROCUREMENT_ENABLED=true`), zéro entreprise cliente |
 | Procurement phase 2 (listes de besoins, caractéristiques, CSV, matching) | Livré (PR #1), recetté sur branche jetable | **Oui** depuis le 16 nov. : migration `202611140002` appliquée, `PURCHASE_REQUESTS_ENABLED=true` |
@@ -90,7 +90,7 @@ Objectif : une démonstration avec de **vrais prix** à Bamako.
 - [ ] Publier les 2–3 fournisseurs pilotes ; désactiver/archiver le seed `ATP-SEED-ML-V1`.
 - [x] Vérification des entreprises acheteuses : `/admin/acheteurs`, décision motivée, contrôle de version, audit (`organizations.buyer-verify`) — 16 nov.
 - [ ] Domaine propre + expéditeur authentifié (SPF/DKIM/DMARC), `NEXTAUTH_URL` mis à jour.
-- [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. **Reste** : présélection du produit dans le comparateur depuis la fiche.
+- [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. Présélection du produit dans le comparateur depuis la fiche et le catalogue.
 - [ ] Recette authentifiée complète sur Vercel (admin, téléchargement S3) — jamais faite à distance selon `deployment.md`.
 
 ### Jalon 2 — Procurement phase 3 : devis et comparaison privés
@@ -109,7 +109,7 @@ Spécification : `procurement/functional-specifications.md` §5. Réalisation : 
 
 ### Jalon 3 — Commandes (3–4 semaines, dépend de D3, D7, D8)
 
-Pilote sans paiement développé le 24/12/2026, désactivé par défaut (`ORDERS_ENABLED`). Migration non appliquée en production.
+Pilote sans paiement développé le 24/12/2026, désactivé par défaut (`ORDERS_ENABLED`). Migration appliquée en production le 26/12/2026.
 
 - [x] Service commandes pour une offre : réservation → confirmation → livraison/annulation/expiration (`docs/orders.md`).
 - [ ] Panier à plusieurs offres et commande au tarif professionnel.

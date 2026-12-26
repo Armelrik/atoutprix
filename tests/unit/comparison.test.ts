@@ -9,7 +9,6 @@ import {
 } from "@/features/comparison/schema";
 const now = new Date("2026-11-10T12:00:00Z");
 const query: ComparisonQuery = {
-  demo: false,
   country: "ML",
   variantId: "00000000-0000-4000-8000-000000000001",
   cityId: "00000000-0000-4000-8000-000000000002",
@@ -25,6 +24,7 @@ function candidate(
     variantId: query.variantId,
     active: true,
     supplierApproved: true,
+    accessories: ["Sacoche"],
     stockAvailable: 10,
     prices: [
       {
@@ -162,6 +162,7 @@ describe("comparaison TTC", () => {
         "deliveryMinDays",
         "deliveryMaxDays",
         "lowestPrice",
+        "accessories",
         "fastestDelivery",
       ].sort(),
     );

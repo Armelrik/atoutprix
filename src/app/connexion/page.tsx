@@ -14,9 +14,10 @@ export default async function SignIn({
 }) {
   // Reprise après connexion : uniquement ces pages internes.
   const wanted = String((await searchParams).suite ?? "");
-  const next = /^\/(commandes$|fournisseur$|commander\?)/.test(wanted)
-    ? wanted
-    : "/compte";
+  const next =
+    /^\/(commandes$|fournisseur$|comparaison(\?|$)|commander\?)/.test(wanted)
+      ? wanted
+      : "/compte";
   return (
     <>
       <Header />

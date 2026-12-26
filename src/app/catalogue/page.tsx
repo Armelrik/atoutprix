@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { z } from "zod";
 import { Header } from "@/components/layout/header";
-import { browseCatalog } from "@/server/services/public-catalog";
+import { comparisonHref } from "@/features/comparison/criteria";
+import { browseCatalog, listFamilies } from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Catalogue",
@@ -13,10 +14,17 @@ export default async function Catalogue({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  let catalog;
+  let catalog, families;
   try {
     const input = await searchParams;
-    catalog = await browseCatalog({ q: input.q, page: input.page });
+    [catalog, families] = await Promise.all([
+      browseCatalog({
+        q: input.q,
+        page: input.page,
+        famille: input.famille || undefined,
+      }),
+      listFamilies(),
+    ]);
   } catch (error) {
     if (!(error instanceof z.ZodError)) throw error;
     return (
@@ -34,8 +42,14 @@ export default async function Catalogue({
       </>
     );
   }
-  const href = (page: number) =>
-    `/catalogue?${new URLSearchParams({ q: catalog.q, page: String(page) })}`;
+  const href = (page: number, famille = catalog.famille) => {
+    const query = new URLSearchParams({
+      ...(catalog.q ? { q: catalog.q } : {}),
+      ...(famille ? { famille } : {}),
+      ...(page > 1 ? { page: String(page) } : {}),
+    });
+    return `/catalogue${query.size ? `?${query}` : ""}`;
+  };
   return (
     <>
       <Header />
@@ -45,14 +59,17 @@ export default async function Catalogue({
         </p>
         <h1 className="mt-3 text-4xl font-bold">Le catalogue Atoutprix</h1>
         <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">
-          Explorez les produits référencés. La présence au catalogue ne garantit
-          ni un stock disponible ni un prix actuel : la comparaison dépend des
-          offres et de votre destination.
+          Le prix et le stock dépendent des offres et de votre ville : ils
+          s’affichent dans le comparateur. Les caractéristiques sont lues dans
+          les fiches, à confirmer avec l’offre.
         </p>
         <form
           action="/catalogue"
           className="my-8 flex flex-wrap items-end gap-3"
         >
+          {catalog.famille && (
+            <input type="hidden" name="famille" value={catalog.famille} />
+          )}
           <div className="min-w-0 flex-1">
             <label
               htmlFor="catalogue-search"
@@ -76,13 +93,38 @@ export default async function Catalogue({
             Tout afficher
           </Link>
         </form>
+        {families.length > 1 && (
+          <nav
+            aria-label="Types de produits"
+            className="mb-8 flex flex-wrap gap-2"
+          >
+            {families.map(({ key, label, count }) => {
+              const active = catalog.famille === key;
+              return (
+                <Link
+                  key={key}
+                  // Un second clic retire le filtre.
+                  href={
+                    active
+                      ? `/catalogue${catalog.q ? `?${new URLSearchParams({ q: catalog.q })}` : ""}`
+                      : href(1, key)
+                  }
+                  aria-current={active ? "true" : undefined}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${active ? "border-primary bg-primary text-white" : "border-border bg-white hover:border-primary"}`}
+                >
+                  {label} <span className="opacity-70">{count}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         {!catalog.products.length ? (
           <div
             role="status"
             className="rounded-2xl border border-border bg-muted p-8"
           >
             <h2 className="text-xl font-bold">
-              {catalog.q || catalog.page > 1
+              {catalog.q || catalog.famille || catalog.page > 1
                 ? "Aucun produit sur cette page"
                 : "Le catalogue se prépare"}
             </h2>
@@ -97,32 +139,38 @@ export default async function Catalogue({
             {catalog.products.map((product) => (
               <article
                 key={product.id}
-                className="min-w-0 rounded-2xl border border-border bg-white p-6"
+                className="flex min-w-0 flex-col rounded-2xl border border-border bg-white p-6"
               >
                 <p className="text-xs font-semibold text-primary">
-                  {product.category.name}
+                  {product.familyLabel}
                 </p>
-                <h2 className="mt-3 break-words text-lg font-bold">
+                <h2 className="mt-2 break-words text-lg font-bold">
                   <Link
                     href={`/catalogue/${encodeURIComponent(product.slug)}`}
                     className="hover:text-primary hover:underline"
                   >
-                    {product.name}
+                    {product.title}
                   </Link>
                 </h2>
-                {product.description && (
-                  <details className="mt-5 text-sm">
-                    <summary className="cursor-pointer font-semibold text-primary">
-                      Description de la référence
-                    </summary>
-                    <p className="mt-3 whitespace-pre-line break-words leading-6 text-muted-foreground">
-                      {product.description}
-                    </p>
-                  </details>
+                {product.specs.length > 0 && (
+                  <ul
+                    aria-label="Caractéristiques"
+                    className="mt-3 flex flex-wrap gap-2 text-sm"
+                  >
+                    {product.specs.map(({ key, value }) => (
+                      <li key={key} className="rounded-lg bg-muted px-2.5 py-1">
+                        {key === "ram" ? `RAM ${value}` : value}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                <p className="mt-5 text-xs text-muted-foreground">
-                  Disponibilité et prix à vérifier dans le comparateur.
-                </p>
+                <Link
+                  href={comparisonHref({ produit: product.slug })}
+                  aria-label={`Comparer les offres : ${product.title}`}
+                  className="mt-auto pt-5 text-sm font-semibold text-primary underline"
+                >
+                  Comparer les offres
+                </Link>
               </article>
             ))}
           </div>
@@ -149,12 +197,6 @@ export default async function Catalogue({
             </Link>
           )}
         </nav>
-        <Link
-          href="/comparaison"
-          className="inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white"
-        >
-          Accéder au comparateur
-        </Link>
       </main>
     </>
   );

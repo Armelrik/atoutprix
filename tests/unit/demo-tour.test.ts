@@ -32,3 +32,30 @@ test("catalogue fictif : références, couverture et totaux livrés", () => {
   expect(seen.size).toBe(50);
   expect(seen).toEqual(new Set(suppliers));
 });
+import { configure, optionsFor } from "../../src/app/demo/options";
+test("options de démo : base inchangée, supplément et accessoires facturés ou inclus", () => {
+  const id = products.findIndex((p) =>
+    p.name.startsWith("Ordinateur portable"),
+  );
+  expect(configure(id, { picks: [], accessories: [] }).supplement).toBe(0);
+  const { supplement, wanted, summary } = configure(id, {
+    picks: [1, 1, 0],
+    accessories: ["Sacoche"],
+  });
+  expect(summary).toBe("Core i7, 16 Go, SSD 256 Go, Sacoche");
+  const plain = compare(id, 2, 0, false, supplement);
+  const equipped = compare(id, 2, 0, false, supplement, wanted);
+  expect(plain[0].total).toBeGreaterThan(compare(id, 2, 0, false)[0].total);
+  for (const offer of equipped) {
+    const before = plain.find((o) => o.name === offer.name)!;
+    expect(offer.unit - before.unit).toBe(
+      offer.accessories[0].offered ? 0 : wanted[0].price,
+    );
+    expect(offer.total).toBe(2 * offer.unit + offer.delivery);
+  }
+  expect(new Set(equipped.map((o) => o.accessories[0].offered)).size).toBe(2);
+  // Chaque nom configuré existe bien dans le catalogue fictif.
+  expect(
+    products.filter((_, i) => optionsFor(i).characteristics.length),
+  ).toHaveLength(7);
+});

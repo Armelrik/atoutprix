@@ -206,8 +206,15 @@ it("modifie une offre sans passer sous le stock réservé", async () => {
   await expect(
     portal.updateSupplierOffer(A, { ...input, onHand: 1 }),
   ).rejects.toThrow("2 unité(s) sont réservées");
-  await portal.updateSupplierOffer(A, input);
+  await expect(
+    portal.updateSupplierOffer(A, { ...input, accessories: ["70 00 00 00"] }),
+  ).rejects.toThrow("Accessoire inconnu");
+  await portal.updateSupplierOffer(A, {
+    ...input,
+    accessories: ["Souris", "Sacoche"],
+  });
   const { offers } = await portal.listSupplierOffers(A, 1, "");
+  expect(offers[0].accessories).toEqual(["Sacoche", "Souris"]);
   expect(offers[0]).toMatchObject({ onHand: 8, reserved: 2 });
   expect(offers[0].prices[0].unitNet).toBe("1200.5");
   // Page restée ouverte : l'ancienne version n'écrase rien.

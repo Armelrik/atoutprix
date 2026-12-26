@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { accessoriesInput } from "@/features/commerce/schema";
 import { roleDefinitions } from "@/features/organizations/roles";
 
 // Rôles réellement utilisables dans le portail (les devis viendront plus tard).
@@ -35,6 +36,7 @@ export const offerUpdate = z.object({
   id: z.uuid(),
   expectedVersion: z.string().length(64),
   active: z.boolean(),
+  accessories: accessoriesInput,
   onHand: z.coerce
     .number("Stock invalide.")
     .int("Stock invalide.")

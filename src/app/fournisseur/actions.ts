@@ -57,6 +57,7 @@ export async function saveOffer(_: PortalState, form: FormData) {
       id: text(form, "id"),
       expectedVersion: text(form, "version"),
       active: form.get("active") === "on",
+      accessories: form.getAll("accessory"),
       onHand: text(form, "onHand").replace(/\s/g, "") || "vide",
       prices: form.getAll("price").map((id) => ({
         id: String(id),

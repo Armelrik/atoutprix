@@ -49,6 +49,7 @@ const product = (over: Record<number, SheetCell> = {}) =>
       5,
       285000,
       new Date("2027-03-31"),
+      "Sacoche, Souris",
       "VAR-PC",
     ] as SheetCell[],
     over,
@@ -70,7 +71,15 @@ test("le modèle rempli passe la lecture réelle de l'import", () => {
     fill(
       products,
       product(),
-      product({ 0: "PC-02", 9: 0, 11: null, 12: null, 13: null, 14: null }),
+      product({
+        0: "PC-02",
+        9: 0,
+        11: null,
+        12: null,
+        13: null,
+        14: null,
+        15: null,
+      }),
     ),
     fill(
       delivery,
@@ -99,16 +108,37 @@ test("le modèle rempli passe la lecture réelle de l'import", () => {
     fixedNet: "2500",
     minDays: 1,
     maxDays: 3,
+    accessories: ["Sacoche", "Souris"],
     validUntil: "2027-03-31T23:59:59.000Z",
   });
   // 0 % est respecté, jamais remplacé par le taux par défaut.
-  expect(parsed.rows[2]).toMatchObject({ taxRate: "0", validUntil: null });
+  expect(parsed.rows[2]).toMatchObject({
+    taxRate: "0",
+    validUntil: null,
+    accessories: null,
+  });
+});
+
+test("un modèle déjà envoyé, sans colonne accessoires, reste accepté", () => {
+  const old = fill(products, product()).map((row) =>
+    row.filter((_, i) => i !== 15),
+  );
+  const rows = supplierOfferRows(
+    old,
+    fill(delivery, ["Bamako", "oui", 2500, null, 1, 3]),
+  );
+  const parsed = parseOfferCsv(Buffer.from(toCsv(rows)), "offres.csv");
+  expect(parsed.issues).toEqual([]);
+  expect(parsed.rows[0]).toMatchObject({
+    variantSku: "VAR-PC",
+    accessories: null,
+  });
 });
 
 test("signale les manques avec la ligne Excel", () => {
   expect(() =>
     supplierOfferRows(
-      fill(products, product({ 9: null, 15: null })),
+      fill(products, product({ 9: null, 16: null })),
       fill(delivery, ["Bamako", null, 2500, null, 1, 3]),
     ),
   ).toThrow(

@@ -51,6 +51,11 @@ export default async function Page({
               </b>
               <br />
               {l.variantLabel} · Réf. {l.offer.supplierSku}
+              {l.accessories.length > 0 && (
+                <>
+                  <br />À joindre : {l.accessories.join(", ")}
+                </>
+              )}
             </p>
           ))}
           {o.contact ? (

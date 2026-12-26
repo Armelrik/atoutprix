@@ -155,6 +155,8 @@ export default async function Page({
                   {supplier.lines.map((line) => (
                     <p key={line.id}>
                       {line.productName} · {line.variantLabel} × {line.quantity}
+                      {line.accessories.length > 0 &&
+                        ` · avec ${line.accessories.join(", ")}`}
                       <br />
                       Réf. {line.offer.supplierSku}
                     </p>

@@ -17,7 +17,7 @@ test("accueil français, catalogue vide explicite et navigation accessible", asy
   });
   await expect(
     page.getByRole("button", { name: "Comparer les offres" }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
 });
 test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
   const variantId = "00000000-0000-4000-8000-000000000001",
@@ -27,18 +27,14 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
     route.fulfill({
       json: {
         configured: true,
-        products: [
+        items: [
           {
-            id: "fixture",
+            id: variantId,
             name: "Produit de test",
-            variants: [
-              {
-                id: variantId,
-                label: "Conditionnement test",
-                unit: "Unité",
-                packSize: 1,
-              },
-            ],
+            label: "Conditionnement test",
+            unit: "Unité",
+            packSize: 1,
+            facets: {},
           },
         ],
       },
@@ -78,13 +74,19 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
             deliveryMaxDays: 2,
             lowestPrice: true,
             fastestDelivery: true,
+            accessories: [],
           },
         ],
       },
     }),
   );
   await page.goto("/comparaison");
-  await page.getByLabel("Produit et conditionnement").selectOption(variantId);
+  // La dernière étape attend le choix d'une référence.
+  await expect(page.getByLabel("Ville de livraison")).toHaveCount(0);
+  await page.getByLabel("Rechercher un produit").fill("test");
+  await page
+    .getByRole("button", { name: "Produit de test Conditionnement test" })
+    .click();
   await page.getByLabel("Ville de livraison").selectOption(cityId);
   await page
     .getByLabel("Zone de livraison", { exact: true })
@@ -104,6 +106,27 @@ test("comparaison publique avec ville, zone et quantité", async ({ page }) => {
   await expect(
     page.getByText("TTC · 2 unité(s) · livraison incluse"),
   ).toBeVisible();
+  // L'adresse porte la comparaison : la recharger la rejoue.
+  await expect(page).toHaveURL(
+    `/comparaison?variante=${variantId}&ville=${cityId}&zone=${zoneId}&quantite=2`,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "1 offre disponible" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Quantité", { exact: true })).toHaveValue("2");
+  // Changer un critère retire les offres devenues fausses.
+  await page.getByLabel("Quantité", { exact: true }).fill("3");
+  await expect(page.getByRole("heading", { name: /disponible/ })).toHaveCount(
+    0,
+  );
+  // Le lien de navigation repart d'une comparaison vierge.
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Comparer les prix" })
+    .click();
+  await expect(page).toHaveURL(/\/comparaison$/);
+  await expect(page.getByLabel("Rechercher un produit")).toBeVisible();
 });
 test("refuse les imports et tarifs professionnels sans session", async ({
   request,
@@ -170,20 +193,16 @@ test("la recherche interroge tout le catalogue et retrouve un produit absent de 
     return route.fulfill({
       json: {
         configured: true,
-        products:
+        items:
           query === "Imprimante"
             ? [
                 {
-                  id: "fixture-recherche",
+                  id: variantId,
                   name: "Imprimante de test",
-                  variants: [
-                    {
-                      id: variantId,
-                      label: "Modèle test",
-                      unit: "Unité",
-                      packSize: 1,
-                    },
-                  ],
+                  label: "Modèle test",
+                  unit: "Unité",
+                  packSize: 1,
+                  facets: {},
                 },
               ]
             : [],
@@ -203,20 +222,19 @@ test("la recherche interroge tout le catalogue et retrouve un produit absent de 
     page.getByText("1 référence trouvée", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Imprimante de test Choisir · Unité × 1" })
+    .getByRole("button", { name: "Imprimante de test Modèle test · Unité × 1" })
     .click();
   await expect(page.getByLabel("Ville de livraison")).toBeDisabled();
   await expect(page.getByLabel("Zone de livraison")).toBeDisabled();
-  await expect(page.getByLabel("Produit et conditionnement")).toHaveValue(
-    variantId,
-  );
+  await expect(page.getByLabel("Rechercher un produit")).toHaveCount(0);
+  await page.getByRole("button", { name: "Changer de produit" }).click();
+  await expect(page.getByRole("heading", { name: "Produit" })).toBeFocused();
   await page.getByLabel("Rechercher un produit").fill("Introuvable");
-  await expect(page.getByLabel("Produit et conditionnement")).toHaveValue("");
   await expect(
-    page.getByRole("option", {
-      name: "Aucun produit ne correspond à votre recherche",
+    page.getByText("Aucun produit ne correspond à votre recherche", {
+      exact: false,
     }),
-  ).toBeAttached();
+  ).toBeVisible();
 });
 
 test("les nouveaux endpoints catalogue restent privés", async ({ request }) => {
@@ -321,7 +339,21 @@ test("le pays se synchronise, persiste et renouvelle les destinations", async ({
   page,
 }) => {
   await page.route("**/api/public/catalog*", (route) =>
-    route.fulfill({ json: { configured: true, products: [] } }),
+    route.fulfill({
+      json: {
+        configured: true,
+        items: [
+          {
+            id: "00000000-0000-4000-8000-000000000041",
+            name: "Produit de test",
+            label: "Base",
+            unit: "Unité",
+            packSize: 1,
+            facets: {},
+          },
+        ],
+      },
+    }),
   );
   await page.route("**/api/public/locations*", (route) =>
     route.fulfill({ json: { configured: true, cities: [] } }),
@@ -343,7 +375,6 @@ test("le pays se synchronise, persiste et renouvelle les destinations", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "Aucune ville de livraison" }),
   ).toContainText("Côte d’Ivoire");
-  await expect(page.getByLabel("Ville de livraison")).toHaveValue("");
 });
 test("marges de portable et espaces de compte protégés", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -368,11 +399,25 @@ test("marges de portable et espaces de compte protégés", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test("sélectionne Bamako par défaut et conserve le changement de ville pendant la recherche", async ({
+test("sélectionne Bamako par défaut et conserve le changement de ville quand le produit change", async ({
   page,
 }) => {
   await page.route("**/api/public/catalog*", (route) =>
-    route.fulfill({ json: { configured: true, products: [] } }),
+    route.fulfill({
+      json: {
+        configured: true,
+        items: [
+          {
+            id: "00000000-0000-4000-8000-000000000041",
+            name: "Produit de test",
+            label: "Base",
+            unit: "Unité",
+            packSize: 1,
+            facets: {},
+          },
+        ],
+      },
+    }),
   );
   await page.route("**/api/public/locations", (route) =>
     route.fulfill({
@@ -393,15 +438,14 @@ test("sélectionne Bamako par défaut et conserve le changement de ville pendant
       },
     }),
   );
-  await page.goto("/comparaison");
+  await page.goto("/comparaison?variante=00000000-0000-4000-8000-000000000041");
   const city = page.getByLabel("Ville de livraison");
   await expect(city).toHaveValue("00000000-0000-4000-8000-000000000011");
   await expect(page.getByLabel("Zone de livraison")).toBeDisabled();
   await city.selectOption("00000000-0000-4000-8000-000000000012");
+  await page.getByRole("button", { name: "Changer de produit" }).click();
   await page.getByLabel("Rechercher un produit").fill("HP");
-  await expect(
-    page.getByText("Recherche en cours…", { exact: true }).first(),
-  ).not.toBeVisible();
+  await page.getByRole("button", { name: /Produit de test/ }).click();
   await expect(city).toHaveValue("00000000-0000-4000-8000-000000000012");
 });
 
@@ -439,7 +483,21 @@ test("présélectionne la zone unique d’une ville et laisse choisir sinon", as
   page,
 }) => {
   await page.route("**/api/public/catalog*", (route) =>
-    route.fulfill({ json: { configured: true, products: [] } }),
+    route.fulfill({
+      json: {
+        configured: true,
+        items: [
+          {
+            id: "00000000-0000-4000-8000-000000000041",
+            name: "Produit de test",
+            label: "Base",
+            unit: "Unité",
+            packSize: 1,
+            facets: {},
+          },
+        ],
+      },
+    }),
   );
   await page.route("**/api/public/locations", (route) =>
     route.fulfill({
@@ -468,7 +526,7 @@ test("présélectionne la zone unique d’une ville et laisse choisir sinon", as
       },
     }),
   );
-  await page.goto("/comparaison");
+  await page.goto("/comparaison?variante=00000000-0000-4000-8000-000000000041");
   const city = page.getByLabel("Ville de livraison");
   const zone = page.getByLabel("Zone de livraison");
   await expect(city).toHaveValue("00000000-0000-4000-8000-000000000021");

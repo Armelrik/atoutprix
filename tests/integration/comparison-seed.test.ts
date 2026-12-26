@@ -26,6 +26,7 @@ function candidates(variantId: string): ComparisonCandidate[] {
       variantId,
       active: true,
       supplierApproved: true,
+      accessories: [],
       stockAvailable: Number(
         t.supplier_inventory.find((i) => i.offerId === o.id)!.onHand,
       ),
@@ -60,7 +61,6 @@ function candidates(variantId: string): ComparisonCandidate[] {
     }));
 }
 const query = (over: Partial<ComparisonQuery>): ComparisonQuery => ({
-  demo: true,
   country: "ML",
   variantId: id("variant-1"),
   cityId: id("city-bamako"),

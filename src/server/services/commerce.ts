@@ -95,6 +95,7 @@ export async function listCommerce(input: Record<string, unknown>) {
       variantId: o.variantId,
       supplierSku: o.supplierSku,
       active: o.active,
+      accessories: o.accessories,
       onHand: o.inventory?.onHand ?? 0,
       zoneId: o.deliveryRules[0]?.zoneId ?? "",
       fixedNet: o.deliveryRules[0]?.fixedNet.toString() ?? "",
@@ -284,6 +285,7 @@ export async function mutateCommerce(input: unknown) {
                 data: {
                   supplierSku: command.supplierSku,
                   active: command.active,
+                  accessories: command.accessories,
                 },
                 select: { id: true },
               })
@@ -293,6 +295,7 @@ export async function mutateCommerce(input: unknown) {
                   variantId: command.variantId,
                   supplierSku: command.supplierSku,
                   active: command.active,
+                  accessories: command.accessories,
                 },
                 select: { id: true },
               });
