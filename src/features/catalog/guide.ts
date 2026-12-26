@@ -266,6 +266,11 @@ const capacities = (
 function processors(text: string) {
   return [
     ...all(text, /\b(?:core\s*)?i([3579])\b/).map((m) => `Core i${m[1]}`),
+    ...all(text, /\bcore ultra\s*([579])\b/).map((m) => `Core Ultra ${m[1]}`),
+    ...all(
+      text,
+      /\b(?:apple|puce|macbook (?:air|pro)(?: \d{2})?) m([1-9])\b/,
+    ).map((m) => `Apple M${m[1]}`),
     ...all(text, /\bryzen\s*([3579])\b/).map((m) => `Ryzen ${m[1]}`),
     ...all(text, /\bcore\s*2\s*duo\b|\bcore2duo\b/).map(() => "Core 2 Duo"),
     ...all(text, /\b(pentium|celeron|xeon|atom)\b/).map(

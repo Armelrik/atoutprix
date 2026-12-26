@@ -30,7 +30,8 @@ export async function browseCatalog(input: Record<string, unknown>) {
       ...(query.famille ? { id: { in: await familyIds(query.famille) } } : {}),
     },
     select: { ...sheetSelect, slug: true },
-    orderBy: [{ name: "asc" }, { id: "asc" }],
+    // Les références récentes d'abord.
+    orderBy: [{ createdAt: "desc" }, { name: "asc" }, { id: "asc" }],
     skip: (query.page - 1) * 12,
     take: 13,
   });
@@ -187,7 +188,7 @@ export async function listFamilyItems(key: FamilyKey) {
   const products = await getDb().product.findMany({
     where: { ...publicProduct, id: { in: ids.slice(0, FAMILY_LIMIT) } },
     select: sheetSelect,
-    orderBy: [{ name: "asc" }, { id: "asc" }],
+    orderBy: [{ createdAt: "desc" }, { name: "asc" }, { id: "asc" }],
   });
   return {
     items: products.flatMap(toItems),
