@@ -32,6 +32,7 @@ export default async function Home() {
           >
             <Link href="/comparaison">Comparer les prix</Link>
             <Link href="/catalogue">Catalogue</Link>
+            <Link href="/devenir-fournisseur">Devenir fournisseur</Link>
             <Link href="/demande">Créer un compte</Link>
             <Link href="/connexion">Connexion</Link>
           </nav>

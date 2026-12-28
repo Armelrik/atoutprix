@@ -14,14 +14,6 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     siteName: "Atoutprix",
-    images: [
-      {
-        url: "/brand/atoutprix-original.png",
-        width: 1024,
-        height: 410,
-        alt: "Atoutprix",
-      },
-    ],
   },
   twitter: { card: "summary_large_image" },
   icons: {

@@ -16,7 +16,7 @@ export function Header() {
   const links =
     role === "Fournisseur"
       ? [
-          ["/#fonctionnement", "Vendre sur Atoutprix"],
+          ["/devenir-fournisseur", "Vendre sur Atoutprix"],
           ["/catalogue", "Catalogue"],
           demo,
         ]

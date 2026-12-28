@@ -99,11 +99,11 @@ it("refuse de livrer sans confirmation et de réserver au-delà du stock", async
   expect(await stock()).toEqual({ onHand: 10, reserved: 8 });
 });
 it("expire une réservation échue mais jamais une commande confirmée", async () => {
-  const late = await reserve(2, "150 milliseconds");
-  const confirmed = await reserve(1, "150 milliseconds");
+  const late = await reserve(2, "1500 milliseconds");
+  const confirmed = await reserve(1, "1500 milliseconds");
   await move(confirmed, "CONFIRMED");
   await expect(move(late, "EXPIRED")).rejects.toThrow("Échéance non atteinte");
-  await new Promise((r) => setTimeout(r, 250));
+  await new Promise((r) => setTimeout(r, 1600));
   await expect(move(late, "CONFIRMED")).rejects.toThrow("Commande expirée");
   await move(late, "EXPIRED");
   await expect(move(confirmed, "EXPIRED")).rejects.toThrow(

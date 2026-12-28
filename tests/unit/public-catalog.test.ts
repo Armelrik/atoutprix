@@ -8,6 +8,7 @@ import {
   browseCatalog,
   getPublicProduct,
   listPublicProductSlugs,
+  listSimilarProducts,
 } from "@/server/services/public-catalog";
 beforeEach(() => {
   vi.resetAllMocks();
@@ -109,4 +110,41 @@ it("fiche produit et plan du site : publiés, hors DÉMO, sans prix ni fournisse
     variants: { some: { active: true } },
   });
   expect(await getPublicProduct("x".repeat(201))).toBeNull();
+});
+
+it("propose des produits similaires du même type, sans la fiche elle-même", async () => {
+  const sheet = (id: string, name: string) => ({
+    id,
+    slug: id,
+    name,
+    variants: [
+      {
+        id,
+        label: "Unité",
+        unit: "Unité",
+        packSize: 1,
+        verifiedAttributes: [],
+      },
+    ],
+  });
+  const all = [
+    sheet("soi", "Ordinateur HP RAM 8 Go, SSD 512 Go"),
+    sheet("loin", "Ordinateur Dell RAM 32 Go"),
+    sheet("proche", "Ordinateur HP RAM 8 Go, SSD 256 Go"),
+    sheet("souris", "Souris pour ordinateur HP"),
+  ];
+  mocks.find.mockResolvedValueOnce(all);
+  mocks.find.mockImplementationOnce(async ({ where }) =>
+    all.filter((p) => where.id.in.includes(p.id)),
+  );
+  const similar = await listSimilarProducts({
+    id: "soi",
+    family: "ordinateur",
+    specs: [
+      { key: "marque", label: "Marque", value: "HP" },
+      { key: "ram", label: "Mémoire RAM", value: "8 Go" },
+    ],
+  });
+  expect(similar.map((p) => p.id)).toEqual(["proche", "loin"]);
+  expect(JSON.stringify(mocks.find.mock.calls)).not.toMatch(/offer|supplier/);
 });

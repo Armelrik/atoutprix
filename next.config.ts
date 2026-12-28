@@ -26,6 +26,10 @@ const config: NextConfig = {
       { source: "/demo/instat", destination: "/comparaison", permanent: true },
     ];
   },
+  // Logo lu à l'exécution par les images de partage des produits.
+  outputFileTracingIncludes: {
+    "/catalogue/*/opengraph-image": ["./public/brand/atoutprix-original.png"],
+  },
   async headers() {
     return [
       {

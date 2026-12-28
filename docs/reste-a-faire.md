@@ -91,6 +91,7 @@ Objectif : une démonstration avec de **vrais prix** à Bamako.
 - [x] Vérification des entreprises acheteuses : `/admin/acheteurs`, décision motivée, contrôle de version, audit (`organizations.buyer-verify`) — 16 nov.
 - [ ] Domaine propre + expéditeur authentifié (SPF/DKIM/DMARC), `NEXTAUTH_URL` mis à jour.
 - [x] `robots.ts`, `sitemap.ts` (produits publiés, régénéré toutes les heures), Open Graph, fiche produit publique `/catalogue/[slug]` avec données structurées — 16 nov. Présélection du produit dans le comparateur depuis la fiche et le catalogue.
+- [x] Page publique `/devenir-fournisseur` (modèle Excel, demande), images de partage du site et des produits, produits similaires sur les fiches — 28 déc.
 - [ ] Recette authentifiée complète sur Vercel (admin, téléchargement S3) — jamais faite à distance selon `deployment.md`.
 
 ### Jalon 2 — Procurement phase 3 : devis et comparaison privés
