@@ -1,8 +1,15 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ configured: vi.fn(), find: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  configured: vi.fn(),
+  find: vi.fn(),
+  rows: vi.fn(),
+}));
 vi.mock("@/lib/db", () => ({
   databaseConfigured: mocks.configured,
-  getDb: () => ({ product: { findMany: mocks.find, findFirst: mocks.find } }),
+  getDb: () => ({
+    product: { findMany: mocks.find, findFirst: mocks.find },
+    category: { findMany: mocks.rows },
+  }),
 }));
 import {
   browseCatalog,
@@ -14,6 +21,12 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.configured.mockReturnValue(true);
   mocks.find.mockResolvedValue([]);
+  mocks.rows.mockResolvedValue([
+    { id: "info", slug: "informatique", name: "Informatique", parentId: null },
+    { id: "pc", slug: "ordinateur", name: "Ordinateurs", parentId: "info" },
+    { id: "portable", slug: "portables", name: "Portables", parentId: "pc" },
+    { id: "tab", slug: "tablette", name: "Tablettes", parentId: "info" },
+  ]);
 });
 it("exclut les produits non publiés et ne sélectionne aucune donnée fournisseur", async () => {
   await browseCatalog({ q: " HP ", page: 2 });
@@ -44,6 +57,7 @@ it("borne la page et indique la présence de résultats suivants", async () => {
       id,
       name: "Ordinateur HP RAM 8 Go",
       slug: `pc-${id}`,
+      category: { name: "Ordinateurs" },
       variants: [
         {
           id,
@@ -60,27 +74,28 @@ it("borne la page et indique la présence de résultats suivants", async () => {
   expect(result.hasNext).toBe(true);
   expect(result.products[0]).toMatchObject({
     title: "Ordinateur HP RAM 8 Go",
-    familyLabel: "Ordinateurs",
+    categoryLabel: "Ordinateurs",
     specs: [{ value: "HP" }, { value: "8 Go" }],
   });
 });
 it("refuse les paramètres invalides sans interroger la base", async () => {
   for (const input of [
     { page: 0 },
-    { famille: "x" },
+    { categorie: "../x" },
     { q: ["a", "b"] },
     { q: "a".repeat(121) },
   ])
     await expect(browseCatalog(input)).rejects.toThrow();
   expect(mocks.find).not.toHaveBeenCalled();
 });
-it("filtre par type de produit", async () => {
-  mocks.find.mockResolvedValueOnce([
-    { id: "pc", name: "Ordinateur portable" },
-    { id: "souris", name: "Souris pour ordinateur" },
-  ]);
-  await browseCatalog({ famille: "ordinateur" });
-  expect(mocks.find.mock.calls[1][0].where.id).toEqual({ in: ["pc"] });
+it("filtre par catégorie, sous-catégories comprises", async () => {
+  await browseCatalog({ categorie: "ordinateur" });
+  expect(mocks.find.mock.calls[0][0].where.categoryId).toEqual({
+    in: ["pc", "portable"],
+  });
+  // Une catégorie disparue montre tout le catalogue au lieu d'une erreur.
+  expect((await browseCatalog({ categorie: "ancienne" })).category).toBeNull();
+  expect(mocks.find.mock.calls[1][0].where.categoryId).toBeUndefined();
 });
 it("affiche un catalogue vide sans base configurée", async () => {
   mocks.configured.mockReturnValue(false);
@@ -112,11 +127,13 @@ it("fiche produit et plan du site : publiés, hors DÉMO, sans prix ni fournisse
   expect(await getPublicProduct("x".repeat(201))).toBeNull();
 });
 
-it("propose des produits similaires du même type, sans la fiche elle-même", async () => {
-  const sheet = (id: string, name: string) => ({
+it("propose des produits de la même catégorie, puis des voisines", async () => {
+  const sheet = (id: string, name: string, categoryId: string) => ({
     id,
     slug: id,
     name,
+    categoryId,
+    category: { name: categoryId },
     variants: [
       {
         id,
@@ -127,24 +144,23 @@ it("propose des produits similaires du même type, sans la fiche elle-même", as
       },
     ],
   });
-  const all = [
-    sheet("soi", "Ordinateur HP RAM 8 Go, SSD 512 Go"),
-    sheet("loin", "Ordinateur Dell RAM 32 Go"),
-    sheet("proche", "Ordinateur HP RAM 8 Go, SSD 256 Go"),
-    sheet("souris", "Souris pour ordinateur HP"),
-  ];
-  mocks.find.mockResolvedValueOnce(all);
-  mocks.find.mockImplementationOnce(async ({ where }) =>
-    all.filter((p) => where.id.in.includes(p.id)),
-  );
+  mocks.find.mockResolvedValueOnce([
+    sheet("voisin", "Ordinateur HP RAM 8 Go", "pc"),
+    sheet("loin", "Ordinateur Dell RAM 32 Go", "portable"),
+    sheet("proche", "Ordinateur HP RAM 8 Go, SSD 256 Go", "portable"),
+  ]);
   const similar = await listSimilarProducts({
     id: "soi",
-    family: "ordinateur",
+    categoryId: "portable",
     specs: [
       { key: "marque", label: "Marque", value: "HP" },
       { key: "ram", label: "Mémoire RAM", value: "8 Go" },
     ],
   });
-  expect(similar.map((p) => p.id)).toEqual(["proche", "loin"]);
+  expect(similar.map((p) => p.id)).toEqual(["proche", "loin", "voisin"]);
+  expect(mocks.find.mock.calls[0][0].where).toMatchObject({
+    id: { not: "soi" },
+    categoryId: { in: ["pc", "portable"] },
+  });
   expect(JSON.stringify(mocks.find.mock.calls)).not.toMatch(/offer|supplier/);
 });

@@ -19,6 +19,6 @@ export default async function Image({
       product.specs
         .slice(0, 5)
         .map((s) => s.value)
-        .join(" · ") || product.familyLabel,
+        .join(" · ") || product.categoryLabel,
   });
 }

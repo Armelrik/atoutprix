@@ -24,7 +24,7 @@ Pouvez-vous me le renvoyer avant le [date] ?
 
 Bonjour [Nom],
 
-Atoutprix (https://atoutprix.vercel.app) permet aux particuliers et aux entreprises du Mali de comparer les offres sur leur coût total : produit, taxes et livraison.
+Atoutprix (https://www.atoutprix.site) permet aux particuliers et aux entreprises du Mali de comparer les offres sur leur coût total : produit, taxes et livraison.
 
 Nous préparons un premier pilote à Bamako avec quelques fournisseurs en informatique, et j’aimerais que [nom du commerce] en fasse partie.
 

@@ -4,22 +4,29 @@ import {
   describeFacets,
   displayName,
   facetsOf,
-  familyKeys,
-  familyOf,
-  getFamily,
-  type FamilyKey,
 } from "@/features/catalog/guide";
+import {
+  buildTree,
+  pathTo,
+  withDescendants,
+  type CategoryRow,
+} from "@/features/catalog/taxonomy";
+import { categorySlug } from "@/features/comparison/criteria";
 import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 import { databaseConfigured, getDb } from "@/lib/db";
 export async function browseCatalog(input: Record<string, unknown>) {
   const query = z
     .object({
       q: z.string().trim().max(120).default(""),
       page: z.coerce.number().int().min(1).max(10000).default(1),
-      famille: z.enum(familyKeys).optional(),
+      categorie: categorySlug.optional(),
     })
     .parse(input);
-  if (!databaseConfigured()) return { ...query, products: [], hasNext: false };
+  if (!databaseConfigured())
+    return { ...query, category: null, products: [], hasNext: false };
+  // Une catégorie disparue est ignorée : l'ancien lien reste utilisable.
+  const category = query.categorie ? await findCategory(query.categorie) : null;
   const products = await getDb().product.findMany({
     where: {
       active: true,
@@ -27,7 +34,7 @@ export async function browseCatalog(input: Record<string, unknown>) {
       deletedAt: null,
       variants: { some: { active: true } },
       ...catalogSearch(query.q),
-      ...(query.famille ? { id: { in: await familyIds(query.famille) } } : {}),
+      ...(category ? { categoryId: { in: category.ids } } : {}),
     },
     select: { ...sheetSelect, slug: true },
     // Les références récentes d'abord.
@@ -37,6 +44,7 @@ export async function browseCatalog(input: Record<string, unknown>) {
   });
   return {
     ...query,
+    category,
     products: products.slice(0, 12).map((product) => ({
       id: product.id,
       slug: product.slug,
@@ -58,43 +66,54 @@ export async function getPublicProduct(slug: string) {
   if (!databaseConfigured() || slug.length > 200) return null;
   const product = await getDb().product.findFirst({
     where: { slug, ...publicProduct },
-    select: {
-      ...sheetSelect,
-      slug: true,
-      category: { select: { name: true } },
-    },
+    select: { ...sheetSelect, slug: true, categoryId: true },
   });
-  return product && { ...product, ...sheetSummary(product) };
+  if (!product) return null;
+  const path = pathTo(await listCategoryRows(), product.categoryId);
+  return {
+    ...product,
+    ...sheetSummary(product),
+    path: path.map(({ slug, name }) => ({ slug, name })),
+  };
 }
 
 export type CatalogCard = ReturnType<typeof sheetSummary> & {
   id: string;
   slug: string;
 };
-/** Même type de produit, le plus de caractéristiques communes d'abord. */
+/** Même catégorie d'abord, puis les voisines qui se ressemblent le plus. */
 export async function listSimilarProducts(
-  product: Pick<CatalogCard, "id" | "family" | "specs">,
+  product: Pick<CatalogCard, "id" | "specs"> & { categoryId: string },
   count = 3,
 ): Promise<CatalogCard[]> {
   if (!databaseConfigured()) return [];
-  const ids = (await familyIds(product.family))
-    .filter((id) => id !== product.id)
-    .slice(0, FAMILY_LIMIT);
-  if (!ids.length) return [];
+  const rows = await listCategoryRows();
+  // « Ordinateurs portables » s'élargit à « Ordinateurs », jamais au rayon.
+  const path = pathTo(rows, product.categoryId);
+  const branch = path[1]?.id ?? product.categoryId;
   const products = await getDb().product.findMany({
-    where: { ...publicProduct, id: { in: ids } },
-    select: { ...sheetSelect, slug: true },
+    where: {
+      ...publicProduct,
+      id: { not: product.id },
+      categoryId: { in: withDescendants(rows, branch) },
+    },
+    select: { ...sheetSelect, slug: true, categoryId: true },
     // À égalité, les références récentes.
     orderBy: [{ createdAt: "desc" }, { name: "asc" }, { id: "asc" }],
+    take: CATEGORY_LIMIT,
   });
   const own = new Set(product.specs.map((s) => `${s.key}:${s.value}`));
   return products
     .map((p) => {
       const card = { id: p.id, slug: p.slug, ...sheetSummary(p) };
       const common = card.specs.filter((s) => own.has(`${s.key}:${s.value}`));
-      return { card, common: common.length };
+      return {
+        card,
+        same: Number(p.categoryId === product.categoryId),
+        common: common.length,
+      };
     })
-    .sort((a, b) => b.common - a.common)
+    .sort((a, b) => b.same - a.same || b.common - a.common)
     .slice(0, count)
     .map(({ card }) => card);
 }
@@ -115,6 +134,7 @@ export const sheetSelect = {
   name: true,
   description: true,
   brand: { select: { name: true } },
+  category: { select: { name: true } },
   variants: {
     where: { active: true },
     select: {
@@ -136,6 +156,7 @@ type Sheet = {
   name: string;
   description: string | null;
   brand: { name: string } | null;
+  category: { name: string };
   variants: {
     id: string;
     label: string;
@@ -147,14 +168,12 @@ type Sheet = {
     }[];
   }[];
 };
-/** Ce qu'une carte du catalogue montre : titre court, famille, caractéristiques. */
+/** Ce qu'une carte du catalogue montre : titre court, catégorie, caractéristiques. */
 const sheetSummary = (sheet: Sheet) => {
   const facets = toItems(sheet).map((item) => describeFacets(item.facets));
-  const family = familyOf(sheet.name);
   return {
     title: displayName(sheet.name),
-    family,
-    familyLabel: getFamily(family).label,
+    categoryLabel: sheet.category.name,
     // Des variantes différentes ne se résument pas en une seule liste.
     specs: (facets[0] ?? []).filter(({ key, value }) =>
       facets.every((f) => f.some((x) => x.key === key && x.value === value)),
@@ -174,56 +193,56 @@ export const toItems = (sheet: Sheet) =>
     }),
   }));
 
-/** Première étape : uniquement les familles qui ont des produits publiés. */
-export async function listFamilies() {
+export const listCategoryRows = (
+  db: Prisma.TransactionClient = getDb(),
+): Promise<CategoryRow[]> =>
+  db.category.findMany({
+    select: { id: true, name: true, slug: true, parentId: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+
+/** Première étape : uniquement les catégories qui ont des produits publiés. */
+export async function listCategories() {
   if (!databaseConfigured()) return [];
-  const products = await getDb().product.findMany({
-    where: publicProduct,
-    select: { name: true },
-    take: 5000,
-  });
-  const counts = new Map<FamilyKey, number>();
-  for (const { name } of products) {
-    const key = familyOf(name);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return familyKeys.flatMap((key) => {
-    const count = counts.get(key);
-    return count ? [{ key, label: getFamily(key).label, count }] : [];
-  });
+  const [rows, counts] = await Promise.all([
+    listCategoryRows(),
+    getDb().product.groupBy({
+      by: ["categoryId"],
+      where: publicProduct,
+      _count: { _all: true },
+    }),
+  ]);
+  return buildTree(
+    rows,
+    new Map(counts.map((c) => [c.categoryId, c._count._all])),
+  );
 }
 
-const FAMILY_LIMIT = 300;
-/** Deuxième étape : les références d'une famille et leurs caractéristiques. */
-async function familyIds(key: FamilyKey) {
-  const { terms } = getFamily(key);
-  const names = await getDb().product.findMany({
-    where: {
-      ...publicProduct,
-      ...(terms
-        ? {
-            OR: terms.map((term) => ({
-              name: { contains: term, mode: "insensitive" as const },
-            })),
-          }
-        : {}),
-    },
-    select: { id: true, name: true },
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    take: 5000,
-  });
-  return names.filter((p) => familyOf(p.name) === key).map((p) => p.id);
+async function findCategory(slug: string) {
+  const rows = await listCategoryRows();
+  const row = rows.find((r) => r.slug === slug);
+  if (!row) return null;
+  return {
+    slug,
+    path: pathTo(rows, row.id).map(({ slug, name }) => ({ slug, name })),
+    ids: withDescendants(rows, row.id),
+  };
 }
-export async function listFamilyItems(key: FamilyKey) {
-  if (!databaseConfigured()) return { items: [], truncated: false };
-  const ids = await familyIds(key);
+
+const CATEGORY_LIMIT = 300;
+/** Deuxième étape : les références d'une catégorie et leurs caractéristiques. */
+export async function listCategoryItems(slug: string) {
+  const category = databaseConfigured() ? await findCategory(slug) : null;
+  if (!category) return { category: null, items: [], truncated: false };
   const products = await getDb().product.findMany({
-    where: { ...publicProduct, id: { in: ids.slice(0, FAMILY_LIMIT) } },
+    where: { ...publicProduct, categoryId: { in: category.ids } },
     select: sheetSelect,
     orderBy: [{ createdAt: "desc" }, { name: "asc" }, { id: "asc" }],
+    take: CATEGORY_LIMIT + 1,
   });
   return {
-    items: products.flatMap(toItems),
-    truncated: ids.length > FAMILY_LIMIT,
+    category: { slug, path: category.path.map((c) => c.name) },
+    items: products.slice(0, CATEGORY_LIMIT).flatMap(toItems),
+    truncated: products.length > CATEGORY_LIMIT,
   };
 }

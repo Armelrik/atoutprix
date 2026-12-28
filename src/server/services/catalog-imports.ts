@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
+import { classify } from "@/features/catalog/taxonomy";
 import {
   ImportConflictError,
   ImportValidationError,
@@ -340,6 +341,18 @@ async function category(tx: Tx, name: string) {
     select: { id: true },
   });
 }
+/** « Informatique » dans la source : le produit est rangé plus précisément. */
+async function refineCategory(tx: Tx, target: { id: string }, name: string) {
+  const slug = classify(name);
+  if (!slug || !(await tx.category.count({ where: { parentId: target.id } })))
+    return target;
+  return (
+    (await tx.category.findUnique({
+      where: { slug },
+      select: { id: true },
+    })) ?? target
+  );
+}
 async function brand(tx: Tx, name: string | null) {
   if (!name) return null;
   const existing = await tx.brand.findMany({
@@ -394,7 +407,11 @@ export async function applyCatalogImport(
         variantId = decision.variantId;
         result.matched++;
       } else {
-        const targetCategory = await category(tx, data.category);
+        const targetCategory = await refineCategory(
+          tx,
+          await category(tx, data.category),
+          data.name,
+        );
         const targetBrand = await brand(tx, data.brand);
         const created = await tx.product.create({
           data: {

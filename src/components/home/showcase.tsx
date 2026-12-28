@@ -8,10 +8,10 @@ import { identities, roles, views, type View } from "./views";
 
 /** Vitrine : une seule bascule de profil pilote la navigation, le héros, le mur et l'appel final. */
 export function Showcase({
-  families,
+  categories,
   children,
 }: {
-  families: ReactNode;
+  categories: ReactNode;
   children: ReactNode;
 }) {
   const { identity, role } = useSelection();
@@ -72,7 +72,7 @@ export function Showcase({
                 </button>
               </Form>
             )}
-            {role === "Client" && families}
+            {role === "Client" && categories}
             <div
               className={`flex flex-wrap gap-3 ${role === "Client" ? "mt-4" : "mt-9"}`}
             >

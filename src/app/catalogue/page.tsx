@@ -2,7 +2,10 @@ import Link from "next/link";
 import { z } from "zod";
 import { ProductCard } from "@/components/catalog/product-card";
 import { Header } from "@/components/layout/header";
-import { browseCatalog, listFamilies } from "@/server/services/public-catalog";
+import {
+  browseCatalog,
+  listCategories,
+} from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Catalogue",
@@ -14,16 +17,17 @@ export default async function Catalogue({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  let catalog, families;
+  let catalog, tree;
   try {
     const input = await searchParams;
-    [catalog, families] = await Promise.all([
+    [catalog, tree] = await Promise.all([
       browseCatalog({
         q: input.q,
         page: input.page,
-        famille: input.famille || undefined,
+        // `famille` : liens partagés avant les catégories.
+        categorie: input.categorie || input.famille || undefined,
       }),
-      listFamilies(),
+      listCategories(),
     ]);
   } catch (error) {
     if (!(error instanceof z.ZodError)) throw error;
@@ -42,10 +46,16 @@ export default async function Catalogue({
       </>
     );
   }
-  const href = (page: number, famille = catalog.famille) => {
+  const path = catalog.category?.path ?? [];
+  // On descend d'un niveau à chaque choix ; le fil d'Ariane permet de remonter.
+  const level = path.reduce(
+    (nodes, { slug }) => nodes.find((n) => n.slug === slug)?.children ?? [],
+    tree,
+  );
+  const href = (page: number, categorie = catalog.category?.slug ?? "") => {
     const query = new URLSearchParams({
       ...(catalog.q ? { q: catalog.q } : {}),
-      ...(famille ? { famille } : {}),
+      ...(categorie ? { categorie } : {}),
       ...(page > 1 ? { page: String(page) } : {}),
     });
     return `/catalogue${query.size ? `?${query}` : ""}`;
@@ -67,8 +77,12 @@ export default async function Catalogue({
           action="/catalogue"
           className="my-8 flex flex-wrap items-end gap-3"
         >
-          {catalog.famille && (
-            <input type="hidden" name="famille" value={catalog.famille} />
+          {catalog.category && (
+            <input
+              type="hidden"
+              name="categorie"
+              value={catalog.category.slug}
+            />
           )}
           <div className="min-w-0 flex-1">
             <label
@@ -93,29 +107,38 @@ export default async function Catalogue({
             Tout afficher
           </Link>
         </form>
-        {families.length > 1 && (
-          <nav
-            aria-label="Types de produits"
-            className="mb-8 flex flex-wrap gap-2"
-          >
-            {families.map(({ key, label, count }) => {
-              const active = catalog.famille === key;
-              return (
-                <Link
-                  key={key}
-                  // Un second clic retire le filtre.
-                  href={
-                    active
-                      ? `/catalogue${catalog.q ? `?${new URLSearchParams({ q: catalog.q })}` : ""}`
-                      : href(1, key)
-                  }
-                  aria-current={active ? "true" : undefined}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${active ? "border-primary bg-primary text-white" : "border-border bg-white hover:border-primary"}`}
-                >
-                  {label} <span className="opacity-70">{count}</span>
-                </Link>
-              );
-            })}
+        {path.length > 0 && (
+          <nav aria-label="Catégorie choisie" className="mb-4 text-sm">
+            <Link href={href(1, "")} className="text-primary underline">
+              Tous les rayons
+            </Link>
+            {path.map(({ slug, name }, i) => (
+              <span key={slug}>
+                {" › "}
+                {i === path.length - 1 ? (
+                  <span aria-current="page" className="font-semibold">
+                    {name}
+                  </span>
+                ) : (
+                  <Link href={href(1, slug)} className="text-primary underline">
+                    {name}
+                  </Link>
+                )}
+              </span>
+            ))}
+          </nav>
+        )}
+        {level.length > 0 && (
+          <nav aria-label="Catégories" className="mb-8 flex flex-wrap gap-2">
+            {level.map(({ slug, name, count }) => (
+              <Link
+                key={slug}
+                href={href(1, slug)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 text-sm hover:border-primary"
+              >
+                {name} <span className="opacity-70">{count}</span>
+              </Link>
+            ))}
           </nav>
         )}
         {!catalog.products.length ? (
@@ -124,7 +147,7 @@ export default async function Catalogue({
             className="rounded-2xl border border-border bg-muted p-8"
           >
             <h2 className="text-xl font-bold">
-              {catalog.q || catalog.famille || catalog.page > 1
+              {catalog.q || catalog.category || catalog.page > 1
                 ? "Aucun produit sur cette page"
                 : "Le catalogue se prépare"}
             </h2>

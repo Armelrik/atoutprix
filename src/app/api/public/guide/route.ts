@@ -1,20 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { familyKeys } from "@/features/catalog/guide";
+import { categorySlug, readCategory } from "@/features/comparison/criteria";
 import { databaseConfigured } from "@/lib/db";
 import { apiError, privateHeaders } from "@/lib/http";
 import { limitVisitor } from "@/lib/visitor-limit";
 import {
-  listFamilies,
-  listFamilyItems,
+  listCategories,
+  listCategoryItems,
 } from "@/server/services/public-catalog";
-/** Étapes de la recherche : les familles, puis les références d'une famille. */
+/** Étapes de la recherche : les catégories, puis les références de l'une d'elles. */
 export async function GET(request: NextRequest) {
   try {
-    const family = z
-      .enum(familyKeys)
+    const category = categorySlug
       .optional()
-      .parse(request.nextUrl.searchParams.get("famille") ?? undefined);
+      .parse(readCategory(request.nextUrl.searchParams));
     const configured = databaseConfigured();
     if (
       configured &&
@@ -25,9 +23,9 @@ export async function GET(request: NextRequest) {
         { status: 429, headers: { "Retry-After": "60" } },
       );
     return NextResponse.json(
-      family
-        ? { configured, ...(await listFamilyItems(family)) }
-        : { configured, families: await listFamilies() },
+      category
+        ? { configured, ...(await listCategoryItems(category)) }
+        : { configured, categories: await listCategories() },
       { headers: privateHeaders },
     );
   } catch (error) {

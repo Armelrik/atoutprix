@@ -72,7 +72,7 @@ Le fichier historique XLS reste dans `data/incoming/`. Son rapport est dans [doc
 
 La recherche avance par étapes, chacune ne chargeant que ses données : type de produit, caractéristiques, puis quantité, accessoires et livraison. Les types et caractéristiques (`src/features/catalog/guide.ts`) sont lus dans le titre et la description publics. Une information absente ou contradictoire reste non précisée ; une caractéristique vérifiée prime sur le texte. Chaque offre indique les accessoires inclus dans son prix, choisis dans une liste fermée (`src/features/commerce/accessories.ts`) pour rester comparables et ne rien révéler du fournisseur ; les résultats se filtrent sur cette liste. Le catalogue se filtre par type de produit et affiche un titre court (`displayName`), la désignation complète restant sur la fiche.
 
-L’adresse porte les critères : `q`, `famille`, `produit` (slug), `variante`, `ville`, `zone`, `quantite`, `entreprise`. Un lien complet rejoue la comparaison aux prix du moment ; une valeur invalide est ignorée. `entreprise` ne donne aucun droit : le serveur vérifie l’adhésion.
+L’adresse porte les critères : `q`, `categorie` (`famille` dans les anciens liens), `produit` (slug), `variante`, `ville`, `zone`, `quantite`, `entreprise`. Un lien complet rejoue la comparaison aux prix du moment ; une valeur invalide est ignorée. `entreprise` ne donne aucun droit : le serveur vérifie l’adhésion.
 
 En attendant de vrais fournisseurs, `scripts/sample-offers/add.sql` ajoute des offres fictives aux produits publiés et `remove.sql` les retire. Leur fournisseur commence par « DÉMO » : le comparateur les annonce comme des exemples, la réservation les refuse et elles disparaissent d’un produit dès qu’une offre réelle y est livrée dans la zone choisie.
 
@@ -132,3 +132,7 @@ La gestion des offres reste réservée à offers:manage. Les imports de catalogu
 Les imports acceptent CSV et XLSX. Pour Excel, placer les en-têtes sur la première ligne de la première feuille. Mettre les codes avec zéros initiaux au format texte. Les valeurs sont converties localement en CSV avant analyse. Le serveur reçoit le CSV et applique les validations existantes. Conserver le classeur original séparément.
 
 Dans Scénarios de démo, choisir une référence, une quantité et une destination puis copier le lien. Il ne contient pas de coordonnées client et ne modifie aucun prix. Les indices du produit et de la zone dépendent de l’ordre du catalogue de démonstration.
+
+## Catégories du catalogue
+
+Trois niveaux au plus (rayon, type, sous-type), définis dans `src/features/catalog/taxonomy.ts` et enregistrés dans la table `categories`. Une catégorie sans produit publié n’est pas affichée. `npm run categories:preview` montre le classement sans rien écrire ; `npm run categories:apply` crée les catégories manquantes et range les produits restés à un niveau trop général, sans défaire un classement fait à la main. À lancer après l’ajout d’un rayon.

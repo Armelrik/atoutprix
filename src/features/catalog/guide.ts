@@ -6,9 +6,9 @@ import { accessoryTable } from "@/features/commerce/accessories";
 export const facetLabels = {
   format: "Format",
   marque: "Marque",
-  processeur: "Processeur",
   ram: "Mémoire RAM",
   stockage: "Stockage",
+  processeur: "Processeur",
   ecran: "Taille d’écran",
   technologie: "Technologie",
   couleur: "Impression",
@@ -25,22 +25,6 @@ const families = [
     label: "Ordinateurs",
     match:
       /ordinateurs?|\bpc\b|laptop|notebook|macbook|\bimac\b|unites? centrales?|stations? de travail|\bportables?/,
-    terms: [
-      "ordinateur",
-      "pc",
-      "laptop",
-      "notebook",
-      "macbook",
-      "imac",
-      "unité centrale",
-      "unite centrale",
-      "station de travail",
-      "stations de travail",
-      "portable",
-      "core i",
-      "pentium",
-      "ryzen",
-    ],
     facets: [
       "format",
       "marque",
@@ -55,81 +39,48 @@ const families = [
     key: "tablette",
     label: "Tablettes",
     match: /tablettes?|\bipad\b|liseuses?/,
-    terms: ["tablette", "ipad", "liseuse"],
     facets: ["marque", "ecran", "ram", "stockage", "accessoires"],
   },
   {
     key: "telephone",
     label: "Téléphones",
     match: /telephones?|smartphones?|iphones?/,
-    terms: ["téléphone", "telephone", "smartphone", "iphone"],
     facets: ["marque", "ram", "stockage", "accessoires"],
   },
   {
     key: "ecran",
     label: "Écrans et projecteurs",
     match: /ecrans?|moniteurs?|videoprojecteurs?/,
-    terms: [
-      "écran",
-      "ecran",
-      "moniteur",
-      "vidéoprojecteur",
-      "videoprojecteur",
-      "vidéo projecteur",
-    ],
     facets: ["marque", "ecran"],
   },
   {
     key: "imprimante",
     label: "Imprimantes et scanners",
     match: /imprimantes?|multifonctions?|photocopieu(?:r|se)s?|scanners?/,
-    terms: ["imprimante", "multifonction", "photocopieu", "scanner"],
     facets: ["marque", "technologie", "couleur", "papier", "accessoires"],
   },
   {
     key: "consommable",
     label: "Encres et toners",
     match: /toners?|cartouches?|\bencres?\b/,
-    terms: ["toner", "cartouche", "encre"],
     facets: ["marque"],
   },
   {
     key: "stockage",
     label: "Disques et clés USB",
     match: /disques?|\bssd\b|cles? usb|cartes? (?:memoire|microsd|sd)/,
-    terms: [
-      "disque",
-      "ssd",
-      "clé usb",
-      "cle usb",
-      "clés usb",
-      "carte mémoire",
-      "carte memoire",
-      "carte microsd",
-      "carte sd",
-    ],
     facets: ["marque", "stockage"],
   },
   {
     key: "clavier-souris",
     label: "Claviers et souris",
     match: /claviers?|souris/,
-    terms: ["clavier", "souris"],
     facets: ["marque"],
   },
   {
     key: "reseau",
     label: "Réseau",
     match: /routeurs?|modems?|switchs?|points? d.acces|repeteurs?/,
-    terms: [
-      "routeur",
-      "modem",
-      "switch",
-      "point d",
-      "points d",
-      "répéteur",
-      "repeteur",
-    ],
     facets: ["marque"],
   },
   {
@@ -137,22 +88,12 @@ const families = [
     label: "Fournitures de bureau",
     match:
       /papiers?|ramettes?|stylos?|classeurs?|agrafeuses?|cahiers?|enveloppes?/,
-    terms: [
-      "papier",
-      "ramette",
-      "stylo",
-      "classeur",
-      "agrafeuse",
-      "cahier",
-      "enveloppe",
-    ],
     facets: ["marque", "papier"],
   },
   {
     key: "autre",
     label: "Autres produits",
     match: null,
-    terms: null,
     facets: ["marque"],
   },
 ] as const;
@@ -164,7 +105,7 @@ export const familyKeys = families.map((f) => f.key) as [
 export const getFamily = (key: FamilyKey): (typeof families)[number] =>
   families.find((f) => f.key === key)!;
 
-const fold = (text: string) =>
+export const foldText = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -173,7 +114,7 @@ const fold = (text: string) =>
 
 /** Le premier mot reconnu l'emporte : « Souris pour ordinateur » est une souris. */
 export function familyOf(name: string): FamilyKey {
-  const text = fold(name);
+  const text = foldText(name);
   let found: { key: FamilyKey; at: number } = { key: "autre", at: Infinity };
   for (const { key, match } of families) {
     const at = match ? text.search(match) : -1;
@@ -307,7 +248,7 @@ export type PublicSheet = {
 };
 
 export function facetsOf(sheet: PublicSheet): Facets {
-  const text = fold(`${sheet.name}\n${sheet.description ?? ""}`);
+  const text = foldText(`${sheet.name}\n${sheet.description ?? ""}`);
   const read: Partial<Record<FacetKey, () => string[] | undefined>> = {
     format: () =>
       single(
@@ -399,11 +340,11 @@ export const applyFacets = <T extends { facets: Facets }>(
 
 /** Choix utiles seulement : une caractéristique qui ne départage rien est omise. */
 export function facetChoices(
-  family: FamilyKey,
   items: { facets: Facets }[],
   filter: FacetFilter,
 ): FacetChoice[] {
-  return getFamily(family).facets.flatMap((key) => {
+  return (Object.keys(facetLabels) as FacetKey[]).flatMap((key) => {
+    if (!items.some((i) => i.facets[key])) return [];
     const pool = items.filter((i) => matches(i.facets, filter, key));
     const counts = new Map<string, number>();
     for (const value of pool.flatMap((i) => i.facets[key] ?? []))

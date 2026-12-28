@@ -10,6 +10,8 @@ import {
   ImportValidationError,
 } from "@/features/imports/errors";
 import { catalogSearch } from "@/features/catalog/search";
+import { pathTo, withDescendants } from "@/features/catalog/taxonomy";
+import { listCategoryRows } from "@/server/services/public-catalog";
 import {
   createRequestSchema,
   requestMutationSchema,
@@ -152,18 +154,15 @@ async function validateDraft(
   const variantIds = [
     ...new Set(draft.items.flatMap((i) => (i.variantId ? [i.variantId] : []))),
   ];
-  const [categories, variants] = await Promise.all([
-    db.category.findMany({
-      where: { id: { in: categoryIds } },
-      select: { id: true },
-    }),
+  const [rows, variants] = await Promise.all([
+    listCategoryRows(db),
     db.productVariant.findMany({
       where: { id: { in: variantIds }, active: true, product: publicProduct },
       select: { id: true, product: { select: { categoryId: true } } },
     }),
   ]);
   if (
-    categories.length !== categoryIds.length ||
+    categoryIds.some((id) => !rows.some((row) => row.id === id)) ||
     variants.length !== variantIds.length
   )
     throw new ImportValidationError(
@@ -173,8 +172,9 @@ async function validateDraft(
     if (
       item.variantId &&
       item.categoryId &&
-      variants.find((v) => v.id === item.variantId)?.product.categoryId !==
-        item.categoryId
+      !withDescendants(rows, item.categoryId).includes(
+        variants.find((v) => v.id === item.variantId)!.product.categoryId,
+      )
     )
       throw new ImportValidationError(
         "La référence sélectionnée n’appartient pas à la catégorie choisie",
@@ -300,17 +300,13 @@ export async function purchaseReferenceData(
       categoryId: z.uuid().optional(),
     })
     .parse(raw);
-  const [defs, categories, candidates] = await Promise.all([
+  const rows = await listCategoryRows(db);
+  const [defs, used, candidates] = await Promise.all([
     definitions(db),
-    db.category.findMany({
-      where: {
-        products: {
-          some: { ...publicProduct, variants: { some: { active: true } } },
-        },
-      },
-      select: { id: true, name: true },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: 501,
+    db.product.findMany({
+      where: { ...publicProduct, variants: { some: { active: true } } },
+      distinct: ["categoryId"],
+      select: { categoryId: true },
     }),
     query.q.length >= 2 || query.categoryId
       ? db.productVariant.findMany({
@@ -319,7 +315,13 @@ export async function purchaseReferenceData(
             product: {
               ...publicProduct,
               ...catalogSearch(query.q),
-              ...(query.categoryId ? { categoryId: query.categoryId } : {}),
+              ...(query.categoryId
+                ? {
+                    categoryId: {
+                      in: withDescendants(rows, query.categoryId),
+                    },
+                  }
+                : {}),
             },
           },
           select: {
@@ -334,6 +336,19 @@ export async function purchaseReferenceData(
         })
       : [],
   ]);
+  // Un rayon se choisit aussi : il contient toutes ses sous-catégories.
+  const filled = new Set(
+    used.flatMap((u) => pathTo(rows, u.categoryId).map((c) => c.id)),
+  );
+  const categories = rows
+    .filter((row) => filled.has(row.id))
+    .map(({ id }) => ({
+      id,
+      name: pathTo(rows, id)
+        .map((c) => c.name)
+        .join(" › "),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
   return {
     definitions: defs,
     categories: categories.slice(0, 500),
@@ -545,10 +560,14 @@ export async function mutatePurchaseRequest(
         "Ajoutez au moins une ligne avant de rechercher des produits",
       );
     const defs = await definitions(tx);
+    const rows = await listCategoryRows(tx);
     const run = await tx.purchaseMatchRun.create({
       data: { organizationId, versionId: version.id },
     });
     for (const item of version.items) {
+      const allowed = item.categoryId
+        ? withDescendants(rows, item.categoryId)
+        : [];
       const inputItem: RequestItemInput = {
         ...item,
         productType: item.productType as RequestItemInput["productType"],
@@ -566,7 +585,7 @@ export async function mutatePurchaseRequest(
           active: true,
           product: {
             ...publicProduct,
-            ...(item.categoryId ? { categoryId: item.categoryId } : {}),
+            ...(item.categoryId ? { categoryId: { in: allowed } } : {}),
           },
           OR: [
             ...(item.variantId ? [{ id: item.variantId }] : []),
@@ -595,7 +614,11 @@ export async function mutatePurchaseRequest(
           {
             id: candidate.id,
             name: `${candidate.product.name} — ${candidate.label}`,
-            categoryId: candidate.product.categoryId,
+            // Une sous-catégorie répond à la catégorie demandée.
+            categoryId:
+              item.categoryId && allowed.includes(candidate.product.categoryId)
+                ? item.categoryId
+                : candidate.product.categoryId,
             unit: candidate.unit,
             packSize: candidate.packSize,
             evidence: candidate.verifiedAttributes.map((v) => ({

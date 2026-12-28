@@ -12,7 +12,7 @@ export function ProductCard({
   return (
     <article className="flex min-w-0 flex-col rounded-2xl border border-border bg-white p-6">
       <p className="text-xs font-semibold text-primary">
-        {product.familyLabel}
+        {product.categoryLabel}
       </p>
       <Heading className="mt-2 break-words text-lg font-bold">
         <Link
