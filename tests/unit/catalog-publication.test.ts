@@ -59,6 +59,8 @@ function fixture() {
     category: {
       findMany: vi.fn().mockResolvedValue([{ id: "category" }]),
       upsert: vi.fn(),
+      count: vi.fn().mockResolvedValue(0),
+      findUnique: vi.fn(),
     },
     brand: { findMany: vi.fn(), upsert: vi.fn() },
     auditLog: { create: vi.fn() },

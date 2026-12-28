@@ -15,9 +15,9 @@ Destination choisie le 13 novembre 2026 : nouveau dépôt **privé `atoutprix`**
 
 - Dépôt privé : https://github.com/Armelrik/atoutprix ; branche `main`.
 - Projet Vercel : `prj_7inF72gFTUT0eRRvb7YQrTycobc3`, équipe `armelriks-projects`, fonctions à Francfort.
-- Site : https://atoutprix-app.vercel.app ; alias supplémentaire https://atoutprix.vercel.app également confirmé après déploiement.
+- Site : https://www.atoutprix.site, adresse principale depuis le 28 décembre 2026 (`atoutprix.site` y redirige). Les adresses https://atoutprix-app.vercel.app et https://atoutprix.vercel.app restent servies, mais la connexion et les actions du compte ne fonctionnent que sur l’adresse principale.
 - Déploiement `dpl_3ScdZNiN6qbqwvHf4U3mDVCAF2t2`, commit `85bb2ff2729e09b75107e592e9591783465c762f`, statut READY.
-- Les huit variables privées ont été transférées en Production après accord explicite, sans être publiées dans GitHub. NEXTAUTH_URL utilise le domaine `atoutprix-app.vercel.app`.
+- Les huit variables privées ont été transférées en Production après accord explicite, sans être publiées dans GitHub. NEXTAUTH_URL vaut `https://www.atoutprix.site`.
 - CI GitHub `43504221581` : succès (Prisma, format, lint, types, tests, build, navigateur).
 
 ## Recette distante

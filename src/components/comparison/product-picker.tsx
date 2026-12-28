@@ -7,14 +7,14 @@ import {
   describeFacets,
   facetChoices,
   facetLabels,
-  getFamily,
   type FacetFilter,
   type FacetKey,
   type Facets,
-  type FamilyKey,
 } from "@/features/catalog/guide";
 import type { ComparisonCriteria } from "@/features/comparison/criteria";
 import { errorMessage, getJson } from "./api";
+import { CategoryTree } from "@/components/catalog/category-tree";
+import type { CategoryNode } from "@/features/catalog/taxonomy";
 import { StepTitle } from "./step-title";
 
 export interface SelectedVariant {
@@ -25,10 +25,10 @@ export interface SelectedVariant {
   packSize: number;
   facets: Facets;
 }
-type Family = { key: FamilyKey; label: string; count: number };
+type Category = { slug: string; path: string[] };
 type Lookup = Pick<
   ComparisonCriteria,
-  "q" | "famille" | "produit" | "variante"
+  "q" | "categorie" | "produit" | "variante"
 >;
 
 const VISIBLE = 6;
@@ -41,7 +41,7 @@ const plural = (n: number) =>
 const focus = (id: string) =>
   requestAnimationFrame(() => document.getElementById(id)?.focus());
 
-/** Étapes 1 et 2 : la famille (ou une recherche), puis les caractéristiques. */
+/** Étapes 1 et 2 : la catégorie (ou une recherche), puis les caractéristiques. */
 export function ProductPicker({
   initial,
   selected,
@@ -60,11 +60,12 @@ export function ProductPicker({
         ? { produit: initial.produit }
         : initial.q
           ? { q: initial.q }
-          : { famille: initial.famille },
+          : { categorie: initial.categorie },
   );
   const [typed, setTyped] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [families, setFamilies] = useState<Family[]>([]);
+  const [categories, setCategories] = useState<CategoryNode[]>([]);
+  const [category, setCategory] = useState<Category | null>(null);
   const [items, setItems] = useState<SelectedVariant[]>([]);
   const [truncated, setTruncated] = useState(false);
   const [filter, setFilter] = useState<FacetFilter>({});
@@ -87,7 +88,7 @@ export function ProductPicker({
 
   useEffect(() => {
     const abort = new AbortController();
-    const { q, famille, produit, variante } = lookup;
+    const { q, categorie, produit, variante } = lookup;
     const term = q?.trim();
     // Chaque étape ne charge que ce qu'elle affiche.
     const url = variante
@@ -96,15 +97,16 @@ export function ProductPicker({
         ? `/api/public/catalog?${new URLSearchParams({ produit })}`
         : term
           ? `/api/public/catalog?${new URLSearchParams({ q: term })}`
-          : famille
-            ? `/api/public/guide?famille=${famille}`
+          : categorie
+            ? `/api/public/guide?categorie=${categorie}`
             : "/api/public/guide";
     const timer = setTimeout(
       async () => {
         try {
           const data = await getJson<{
             configured: boolean;
-            families?: Family[];
+            categories?: CategoryNode[];
+            category?: Category | null;
             items?: SelectedVariant[];
             truncated?: boolean;
           }>(url, abort.signal);
@@ -115,7 +117,13 @@ export function ProductPicker({
             setLookup({});
             return;
           }
-          if (data.families) setFamilies(data.families);
+          // Catégorie supprimée ou renommée depuis le partage du lien.
+          if (data.category === null) {
+            setLookup({});
+            return;
+          }
+          if (data.categories) setCategories(data.categories);
+          setCategory(data.category ?? null);
           setItems(found);
           setTruncated(Boolean(data.truncated));
           setSearching(false);
@@ -187,9 +195,9 @@ export function ProductPicker({
   }
 
   const term = lookup.q?.trim() ?? "";
-  const family = !term && lookup.famille ? getFamily(lookup.famille) : null;
-  const listing = Boolean(term || family || lookup.produit);
-  const choices = family ? facetChoices(family.key, items, filter) : [];
+  const browsing = !term && Boolean(lookup.categorie);
+  const listing = Boolean(term || browsing || lookup.produit);
+  const choices = browsing ? facetChoices(items, filter) : [];
   const shown = applyFacets(items, filter);
   const unknown = Object.keys(filter).length
     ? items.filter((i) =>
@@ -212,7 +220,7 @@ export function ProductPicker({
                 : term
                   ? "Aucun produit ne correspond à votre recherche. Essayez une marque ou un autre mot."
                   : "Aucune référence pour ce choix."
-              : families.length
+              : categories.length
                 ? ""
                 : "Aucun produit validé pour le moment"}
       </p>
@@ -276,7 +284,7 @@ export function ProductPicker({
     </>
   );
 
-  if (family)
+  if (browsing)
     return (
       <>
         <section aria-labelledby="etape-produit">
@@ -284,7 +292,9 @@ export function ProductPicker({
             Produit
           </StepTitle>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4">
-            <p className="font-semibold">{family.label}</p>
+            <p className="min-w-0 break-words font-semibold">
+              {category?.path.join(" › ") ?? "…"}
+            </p>
             <Button
               type="button"
               variant="outline"
@@ -416,29 +426,17 @@ export function ProductPicker({
           />
         </div>
       </div>
-      {!listing && families.length > 0 && (
+      {!listing && categories.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-semibold">Ou choisissez un type</p>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {families.map(({ key, label, count }) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  className="flex h-full min-h-16 w-full flex-col justify-center rounded-xl border border-border px-4 py-3 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
-                  onClick={() => {
-                    setMissing(false);
-                    search({ famille: key });
-                    focus("etape-caracteristiques");
-                  }}
-                >
-                  <span className="font-semibold">{label}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {count} produit{count > 1 ? "s" : ""}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <p className="mb-2 text-sm font-semibold">Ou parcourez les rayons</p>
+          <CategoryTree
+            categories={categories}
+            onSelect={(categorie) => {
+              setMissing(false);
+              search({ categorie });
+              focus("etape-caracteristiques");
+            }}
+          />
         </div>
       )}
       {status}

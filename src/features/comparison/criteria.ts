@@ -1,13 +1,20 @@
 import { z } from "zod";
-import { familyKeys } from "@/features/catalog/guide";
 
 // Critères du parcours unique de comparaison, portés par l'adresse de
 // /comparaison. Toutes les pages y mènent avec `comparisonHref`.
+/** Slug d'une catégorie du catalogue. */
+export const categorySlug = z
+  .string()
+  .max(140)
+  .regex(/^[a-z0-9-]+$/);
+/** `famille` est l'ancien nom du critère : les liens déjà partagés l'utilisent. */
+export const readCategory = (params: URLSearchParams) =>
+  params.get("categorie") ?? params.get("famille") ?? undefined;
 const fields = {
   /** Recherche libre. */
   q: z.string().trim().min(1).max(120),
   /** Première étape de la recherche guidée. */
-  famille: z.enum(familyKeys),
+  categorie: categorySlug,
   /** Fiche produit (slug) : la variante reste à choisir s'il y en a plusieurs. */
   produit: z.string().min(1).max(200),
   variante: z.uuid(),
@@ -26,7 +33,11 @@ export type ComparisonCriteria = {
 export function parseCriteria(params: URLSearchParams): ComparisonCriteria {
   return Object.fromEntries(
     keys.flatMap((key) => {
-      const parsed = fields[key].safeParse(params.get(key) ?? undefined);
+      const parsed = fields[key].safeParse(
+        key === "categorie"
+          ? readCategory(params)
+          : (params.get(key) ?? undefined),
+      );
       return parsed.success ? [[key, parsed.data]] : [];
     }),
   );

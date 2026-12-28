@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: Props) {
     "@type": "Product",
     name: product.name,
     description: summary(product.description, product.name),
-    category: product.category.name,
+    category: product.path.map((c) => c.name).join(" > "),
     ...(product.brand
       ? { brand: { "@type": "Brand", name: product.brand.name } }
       : {}),
@@ -67,14 +67,19 @@ export default async function ProductPage({ params }: Props) {
         <nav aria-label="Fil d’Ariane" className="text-sm">
           <Link href="/catalogue" className="text-primary underline">
             Catalogue
-          </Link>{" "}
-          /{" "}
-          <Link
-            href={`/catalogue?famille=${product.family}`}
-            className="text-primary underline"
-          >
-            {product.familyLabel}
           </Link>
+          {product.path.map(({ slug, name }) => (
+            <span key={slug}>
+              {" "}
+              /{" "}
+              <Link
+                href={`/catalogue?categorie=${slug}`}
+                className="text-primary underline"
+              >
+                {name}
+              </Link>
+            </span>
+          ))}
         </nav>
         <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold md:text-4xl">
           {product.title}

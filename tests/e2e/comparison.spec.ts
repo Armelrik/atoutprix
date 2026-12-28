@@ -47,8 +47,12 @@ async function mock(page: Page, products: object[] = [product]) {
   });
   await page.route("**/api/public/guide*", (route) =>
     route.fulfill({
-      json: route.request().url().includes("famille=ordinateur")
+      json: route.request().url().includes("categorie=ordinateur")
         ? {
+            category: {
+              slug: "ordinateur",
+              path: ["Informatique", "Ordinateurs"],
+            },
             configured: true,
             truncated: false,
             items: [
@@ -76,7 +80,40 @@ async function mock(page: Page, products: object[] = [product]) {
           }
         : {
             configured: true,
-            families: [{ key: "ordinateur", label: "Ordinateurs", count: 3 }],
+            categories: [
+              {
+                slug: "informatique",
+                name: "Informatique",
+                count: 4,
+                children: [
+                  {
+                    slug: "ordinateur",
+                    name: "Ordinateurs",
+                    count: 3,
+                    children: [
+                      {
+                        slug: "ordinateurs-portables",
+                        name: "Ordinateurs portables",
+                        count: 2,
+                        children: [],
+                      },
+                      {
+                        slug: "serveurs",
+                        name: "Serveurs",
+                        count: 1,
+                        children: [],
+                      },
+                    ],
+                  },
+                  {
+                    slug: "tablette",
+                    name: "Tablettes",
+                    count: 1,
+                    children: [],
+                  },
+                ],
+              },
+            ],
           },
     }),
   );
@@ -211,7 +248,11 @@ test("recherche en étapes : type, caractéristiques, puis quantité", async ({
   // Aucune référence n'est chargée avant le premier choix.
   await expect(page.getByRole("button", { name: /Ordinateurs/ })).toBeVisible();
   await expect(page.getByText("PC B")).toHaveCount(0);
-  await page.getByRole("button", { name: /Ordinateurs/ }).click();
+  await expect(page.getByRole("button", { name: /portables/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Ordinateurs/ }).click();
+  await expect(page.getByRole("button", { name: /portables/ })).toBeVisible();
+  await page.getByRole("button", { name: "Tout voir : Ordinateurs" }).click();
+  await expect(page.getByText("Informatique › Ordinateurs")).toBeVisible();
   await expect(page.getByText("3 références trouvées")).toBeVisible();
   await page.getByRole("button", { name: /^Mémoire RAM : 8 Go/ }).click();
   await expect(page.getByText("1 référence trouvée")).toBeVisible();
@@ -254,4 +295,21 @@ test("l’ancien second comparateur mène au parcours unique", async ({
 }) => {
   await page.goto("/demo/instat");
   await expect(page).toHaveURL(/\/comparaison$/);
+});
+
+test("un ancien lien de type et une catégorie disparue restent utilisables", async ({
+  page,
+}) => {
+  await mock(page);
+  await page.goto("/comparaison?famille=ordinateur");
+  await expect(page.getByText("3 références trouvées")).toBeVisible();
+  await page.route("**/api/public/guide?categorie=disparue", (route) =>
+    route.fulfill({
+      json: { configured: true, category: null, items: [], truncated: false },
+    }),
+  );
+  await page.goto("/comparaison?categorie=disparue");
+  await expect(
+    page.getByRole("button", { name: /^Informatique/ }),
+  ).toBeVisible();
 });

@@ -13,7 +13,7 @@ concurrency:
   group: uptime
   cancel-in-progress: false
 env:
-  BASE_URL: ${{ vars.PRODUCTION_URL || 'https://atoutprix-app.vercel.app' }}
+  BASE_URL: ${{ vars.PRODUCTION_URL || 'https://www.atoutprix.site' }}
   TITLE: "Incident : production indisponible"
 jobs:
   probe:

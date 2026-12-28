@@ -118,7 +118,7 @@ it("ne propose que des choix utiles, triés et recomptés", () => {
     "Ordinateur Dell RAM 4 Go",
     "Ordinateur Dell",
   ].map((name) => ({ name, facets: facets(name) }));
-  expect(facetChoices("ordinateur", items, {})).toEqual([
+  expect(facetChoices(items, {})).toEqual([
     {
       key: "marque",
       options: [
@@ -135,9 +135,8 @@ it("ne propose que des choix utiles, triés et recomptés", () => {
     },
   ]);
   expect(
-    facetChoices("ordinateur", items, { marque: "Dell" }).find(
-      (c) => c.key === "ram",
-    )?.options,
+    facetChoices(items, { marque: "Dell" }).find((c) => c.key === "ram")
+      ?.options,
   ).toEqual([{ value: "4 Go", count: 1 }]);
   expect(applyFacets(items, { marque: "HP", ram: "4 Go" })).toHaveLength(1);
 });

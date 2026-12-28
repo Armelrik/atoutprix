@@ -28,6 +28,8 @@
     "seed:archive": "node --import tsx scripts/seed-atoutprix.ts --archive",
     "seed:comparison:preview": "node --import tsx scripts/seed-atoutprix.ts --set=comparison",
     "seed:comparison:apply": "node --import tsx scripts/seed-atoutprix.ts --set=comparison --apply",
+    "categories:preview": "node --import tsx scripts/categories.ts",
+    "categories:apply": "node --import tsx scripts/categories.ts --apply",
     "reference:preview": "node --import tsx scripts/reference-prices.ts",
     "reference:apply": "node --import tsx scripts/reference-prices.ts --apply",
     "reference:archive": "node --import tsx scripts/reference-prices.ts --archive"

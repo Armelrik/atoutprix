@@ -4,22 +4,22 @@ import { AdCarousel } from "@/components/home/ad-carousel";
 import { Showcase } from "@/components/home/showcase";
 import { Brand } from "@/components/layout/brand";
 import { CountrySelector } from "@/components/layout/country-selector";
-import { FamilyLinks } from "@/components/home/family-links";
+import { CategoryLinks } from "@/components/home/category-links";
 import { Header } from "@/components/layout/header";
 import { Visit } from "@/components/visit";
 import { currentUserId } from "@/lib/permissions";
-import { listFamilies } from "@/server/services/public-catalog";
+import { listCategories } from "@/server/services/public-catalog";
 
 export default async function Home() {
   if (await currentUserId()) redirect("/compte");
   // Une panne du catalogue ne doit pas emporter la page d’accueil.
-  const families = await listFamilies().catch(() => []);
+  const categories = await listCategories().catch(() => []);
   return (
     <>
       <Visit event="home" />
       <Header />
       <main id="contenu">
-        <Showcase families={<FamilyLinks families={families} />}>
+        <Showcase categories={<CategoryLinks categories={categories} />}>
           <AdCarousel />
         </Showcase>
       </main>
