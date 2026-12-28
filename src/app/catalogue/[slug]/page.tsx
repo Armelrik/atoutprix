@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/catalog/product-card";
 import { Header } from "@/components/layout/header";
 import { comparisonHref } from "@/features/comparison/criteria";
 import { absoluteUrl } from "@/lib/site";
-import { getPublicProduct } from "@/server/services/public-catalog";
+import {
+  getPublicProduct,
+  listSimilarProducts,
+} from "@/server/services/public-catalog";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
@@ -43,6 +47,8 @@ export default async function ProductPage({ params }: Props) {
     decodeURIComponent((await params).slug),
   );
   if (!product) notFound();
+  // Complément facultatif : une panne ici ne masque pas la fiche.
+  const similar = await listSimilarProducts(product).catch(() => []);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -137,6 +143,16 @@ export default async function ProductPage({ params }: Props) {
             disponible.
           </p>
         </div>
+        {similar.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-2xl font-semibold">Produits similaires</h2>
+            <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {similar.map((p) => (
+                <ProductCard key={p.id} product={p} heading="h3" />
+              ))}
+            </div>
+          </section>
+        )}
         <script
           type="application/ld+json"
           // Données structurées : texte échappé, aucun script exécutable.

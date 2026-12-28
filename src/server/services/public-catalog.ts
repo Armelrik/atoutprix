@@ -67,6 +67,38 @@ export async function getPublicProduct(slug: string) {
   return product && { ...product, ...sheetSummary(product) };
 }
 
+export type CatalogCard = ReturnType<typeof sheetSummary> & {
+  id: string;
+  slug: string;
+};
+/** Même type de produit, le plus de caractéristiques communes d'abord. */
+export async function listSimilarProducts(
+  product: Pick<CatalogCard, "id" | "family" | "specs">,
+  count = 3,
+): Promise<CatalogCard[]> {
+  if (!databaseConfigured()) return [];
+  const ids = (await familyIds(product.family))
+    .filter((id) => id !== product.id)
+    .slice(0, FAMILY_LIMIT);
+  if (!ids.length) return [];
+  const products = await getDb().product.findMany({
+    where: { ...publicProduct, id: { in: ids } },
+    select: { ...sheetSelect, slug: true },
+    // À égalité, les références récentes.
+    orderBy: [{ createdAt: "desc" }, { name: "asc" }, { id: "asc" }],
+  });
+  const own = new Set(product.specs.map((s) => `${s.key}:${s.value}`));
+  return products
+    .map((p) => {
+      const card = { id: p.id, slug: p.slug, ...sheetSummary(p) };
+      const common = card.specs.filter((s) => own.has(`${s.key}:${s.value}`));
+      return { card, common: common.length };
+    })
+    .sort((a, b) => b.common - a.common)
+    .slice(0, count)
+    .map(({ card }) => card);
+}
+
 export async function listPublicProductSlugs() {
   if (!databaseConfigured()) return [];
   return getDb().product.findMany({

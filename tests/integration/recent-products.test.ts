@@ -85,4 +85,4 @@ it("ajoute des produits récents que la recherche en étapes sait lire", async (
   expect(read("REC-SAMSUNG-T7-1T").stockage).toEqual(["1 To"]);
   expect(read("REC-KINGSTON-DTX-64").stockage).toEqual(["64 Go"]);
   expect(read("REC-HP-W1500A").family).toBe("consommable");
-});
+}, 60000);

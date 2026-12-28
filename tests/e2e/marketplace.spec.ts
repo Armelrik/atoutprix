@@ -636,3 +636,23 @@ test("les devis restent privés et inactifs sans activation", async ({
   expect((await request.get(base)).status()).toBe(401);
   expect((await request.get(`${base}/dossiers/${org}`)).status()).toBe(401);
 });
+
+test("la page fournisseur mène à la demande et au modèle Excel", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/devenir-fournisseur");
+  await expect(
+    page.getByRole("link", { name: "Envoyer ma demande" }),
+  ).toHaveAttribute("href", "/demande?profil=Fournisseur");
+  const file = await page
+    .getByRole("link", { name: "Télécharger le modèle Excel" })
+    .getAttribute("href");
+  expect((await request.get(file!)).status()).toBe(200);
+  // Aperçu du lien partagé.
+  const image = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  const response = await request.get(new URL(image!).pathname);
+  expect(response.headers()["content-type"]).toContain("image/png");
+});
